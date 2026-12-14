@@ -95,7 +95,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             if len(parts) == 4 and parts[3].isdigit():
                 msgs = core.on_game(parts[2], int(parts[3]))
                 return self._json({"msgs": msgs, "state": core.public_state()})
-        if self.path.startswith("/api/say") or self.path.startswith("/api/claude") or self.path.startswith("/api/todo"):
+        if self.path.startswith(("/api/say", "/api/claude", "/api/agent", "/api/todo")):
             try:
                 n = int(self.headers.get("Content-Length") or 0)
                 body = json.loads(self.rfile.read(n)) if 0 < n <= 8192 else {}
@@ -106,9 +106,11 @@ class StartPageHandler(SimpleHTTPRequestHandler):
                 if text and PET:
                     GLib.idle_add(lambda: PET.announce(text, body.get("trick", "jump"), bool(body.get("notify"))) and False)
                 return self._json({"ok": bool(text)})
-            if self.path.startswith("/api/claude"):  # Claude Code hooks
+            if self.path.startswith(("/api/agent", "/api/claude")):  # agent hooks (agent_hook.py)
+                if self.path.startswith("/api/claude"):
+                    body.setdefault("label", "Claude")  # hooks from before the agent board
                 if PET:
-                    GLib.idle_add(lambda: PET.claude_event(body) and False)
+                    GLib.idle_add(lambda: PET.agent_event(body) and False)
                 return self._json({"ok": True})
             parts = self.path.split("?")[0].strip("/").split("/")  # api/todo/<id>/<done|remove> or api/todo/add
             if parts[2:3] == ["add"]:

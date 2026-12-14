@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun agents       what Claude, Codex, Gemini are doing (fun agents connect)
   fun plugins      add-ons: new quests, cards and reactions (fun plugins add FOLDER)
   fun brain        which AI powers Ricky; switch with: fun brain use ollama|gemini|claude|groq|...
   fun chat         open the chat window
@@ -137,6 +138,40 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def agents_cmd(args):
+    """fun agents [connect|disconnect [NAMES] | status | clear]"""
+    import agents
+    import connect_agents
+    sub = args[0] if args else "board"
+    if sub == "connect":
+        connect_agents.main(args[1:])
+    elif sub == "disconnect":
+        connect_agents.main(args[1:] + ["--undo"])
+    elif sub == "status":
+        connect_agents.main(["--status"])
+    elif sub == "clear":
+        agents.clear_done()
+        print("  🧹 Cleared finished jobs from the board.")
+    else:
+        now = time.time()
+        rows = agents.sessions(now)
+        print(f"  🤖 Agent board: {agents.summary(now)}")
+        for s in rows:
+            if s["state"] == "working":
+                st = f"⏳ working {agents.ago(now - s.get('start', now))}"
+            elif s["state"] == "needs_you":
+                st = "👋 needs you"
+            else:
+                st = f"✅ done in {agents.ago(s.get('secs', 0))}, {agents.ago(now - s['t'])} ago"
+            where = f" [{s['project']}]" if s.get("project") else ""
+            print(f"   {s['icon']} {s['label']:8}{where} {st}")
+            line = s.get("note") if s["state"] == "needs_you" and s.get("note") else s.get("what")
+            if line:
+                print(f"      {line}")
+        if not rows:
+            print("  Connect your agents:  fun agents connect   (status: fun agents status)")
 
 
 def plugins_cmd(args):
@@ -339,6 +374,8 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd in ("agents", "agent"):
+        agents_cmd(argv[2:])
     elif cmd in ("plugins", "plugin"):
         plugins_cmd(argv[2:])
     elif cmd == "place":

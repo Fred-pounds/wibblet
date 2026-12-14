@@ -5,8 +5,9 @@ A plugin is a folder ~/.funbox/plugins/<name>/ with a plugin.py that may define 
     QUESTS = [{"id": "water_plants", "name": "Water the plants", "icon": "🪴", "goal": 1, "xp": 20}]
     LINES = ["Did you know octopuses have three hearts? 🐙"]
 
-    def on_event(event, data):          # "start", "todo_done", "quest_done", "level_up",
-        if event == "level_up":         # "commit", "test_pass", "test_fail", "cmd_fail", "long_done"
+    def on_event(event, data):          # "start", "todo_done", "quest_done", "level_up", "commit",
+        if event == "level_up":         # "test_pass", "test_fail", "cmd_fail", "long_done",
+                                        # "agent_done", "agent_needs_you" (data: agent, what, project)
             return f"Level {data['level']}! 🎉"   # return text for Ricky to say, or None
 
     def cards():                        # desktop widget cards (see ui/card.py)
@@ -36,7 +37,7 @@ import core
 DIR = os.path.join(core.HOME, "plugins")
 LOG = os.path.join(core.HOME, "plugins.log")
 EVENTS = ("start", "todo_done", "quest_done", "level_up", "commit", "test_pass", "test_fail", "cmd_fail",
-          "long_done")
+          "long_done", "agent_done", "agent_needs_you")
 _cache = {"key": None, "mods": {}}
 _lock = threading.Lock()
 

@@ -13,6 +13,7 @@ from gi.repository import GLib, Gdk, GdkX11, Gio, Gtk
 
 import core
 
+from ui.cards.agents import AgentsWidget
 from ui.cards.arcade import ArcadeWidget
 from ui.cards.clock import ClockWidget
 from ui.cards.gallery import GalleryWidget
@@ -38,11 +39,11 @@ LAYOUT_VERSION = 5
 # its own way so nothing lines up too neatly. Sun, rainbow and meadow stay visible.
 GRID = {"clock": (44, 28), "quests": (72, 288), "health": (30, 646),
         "launch": (488, 52), "music": (482, 428), "arcade": (512, 650),
-        "note": (1126, 34), "gallery": (1104, 396), "today": (1590, 404)}
+        "note": (1126, 34), "gallery": (1104, 396), "today": (1590, 404), "agents": (1500, 40)}
 
 
 TILT = {"clock": -3.2, "quests": 2.4, "health": -2.6, "launch": 1.5, "music": -2.0, "arcade": 2.2,
-        "note": 0.0, "gallery": 3.0, "today": -2.4}
+        "note": 0.0, "gallery": 3.0, "today": -2.4, "agents": 1.8}
 
 
 # Little hand-drawn doodles around the cards: (kind, x, y, colour, size) in card coordinates;
@@ -328,7 +329,7 @@ class WidgetWindow(Gtk.Window):
 
 class Manager:
     CLASSES = [ClockWidget, QuestWidget, LaunchWidget, MusicWidget, ArcadeWidget, HealthWidget, NoteWidget,
-               GalleryWidget, TodayWidget]
+               GalleryWidget, TodayWidget, AgentsWidget]
 
     def __init__(self):
         css = Gtk.CssProvider()

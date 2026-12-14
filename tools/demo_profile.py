@@ -6,6 +6,7 @@
 Never point FUNBOX_HOME at your real ~/.funbox: this overwrites settings, to-dos and the diary.
 """
 import datetime
+import time
 import json
 import os
 import sys
@@ -55,4 +56,14 @@ with open(os.path.join(HOME, "chat.json"), "w") as f:
                          "starts Saturday. Want me to put study blocks on your to-do list?"],
                ["user", "yes please"],
                ["model", "Done! Three study blocks are on your list. I'll cheer for every one ✅"]], f)
+import agents  # noqa: E402  (some AI agents at work, for the agent board)
+now = time.time()
+for agent, sid, what, cwd, start, end in [
+        ("claude", "d1", "Add password reset to the login page", "/demo/campus-app", 540, None),
+        ("codex", "d2", "Write tests for the payments module", "/demo/campus-app", 300, None),
+        ("gemini", "d3", "Summarise this week's lecture notes", "/demo/notes", 1500, 400)]:
+    agents.record(agent, "start", sid, what, cwd, now=now - start)
+    if end:
+        agents.record(agent, "done", sid, now=now - end)
+agents.record("codex", "needs_you", "d2", "Allow running: npm test?", now=now - 20)
 print(f"Demo profile ready in {HOME}")

@@ -229,14 +229,25 @@ class BrainMixin:
             core.notify("💙 Ricky", text)
         return False
 
-    def claude_event(self, ev):
+    def agent_event(self, ev):
+        """An AI agent finished a long job or needs you (from agent_hook.py)."""
         kind = ev.get("kind")
-        what = str(ev.get("text", ""))[:60]
+        who = str(ev.get("label") or "Your agent")[:20]
+        what = str(ev.get("what") or ev.get("text") or "")[:60]
+        where = str(ev.get("project") or "")[:30]
         if kind == "done":
             mins = int(ev.get("secs", 0) // 60)
-            self.announce(f"✅ Claude finished{f' ({mins} min)' if mins else ''}:\n{what}" if what else "✅ Claude finished!", "dance")
+            head = f"✅ {who} finished{f' ({mins} min)' if mins else ''}" + (f" in {where}" if where else "")
+            self.announce(f"{head}:\n{what}" if what else head + "!", "dance", notify=mins >= 5)
         elif kind == "needs_you":
-            self.announce(f"👋 Claude needs you!\n{what}" if what else "👋 Claude needs you!", "jump", notify=True)
+            note = str(ev.get("note") or ev.get("text") or "")[:70]
+            head = f"👋 {who} needs you" + (f" in {where}" if where else "") + "!"
+            self.announce(f"{head}\n{note}" if note else head, "jump", notify=True)
+        try:
+            import plugins
+            plugins.emit("agent_" + str(kind), agent=ev.get("agent", ""), what=what, project=where)
+        except Exception:
+            pass
         return False
 
     def friend_visit(self, v):

@@ -52,7 +52,8 @@ if has widgets; then
 fi
 
 if has pet; then
-  [ -f "$APP/connect_claude.py" ] && python3 "$APP/connect_claude.py" --undo >/dev/null 2>&1  # Claude MCP + hooks
+  [ -f "$APP/connect_agents.py" ] && python3 "$APP/connect_agents.py" --undo >/dev/null 2>&1  # agent hooks + MCP
+  [ -f "$APP/connect_agents.py" ] || { [ -f "$APP/connect_claude.py" ] && python3 "$APP/connect_claude.py" --undo >/dev/null 2>&1; }
   pkill -f "^(/usr/bin/)?python3 $APP/pet.py$" 2>/dev/null
   rm -f "$HOME/.local/bin/fun" "$HOME/.local/bin/fun-pet" "$HOME/.config/autostart/funbox-pet.desktop"
   gnome-extensions disable funbox-tracker@funbox.local 2>/dev/null

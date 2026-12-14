@@ -18,7 +18,9 @@ breaks, and turns your to-dos into quests with XP, trophies and a storybook adve
 **For your AI agents.** Ricky is an [MCP](https://modelcontextprotocol.io) server. Ask Claude to
 "plan my exam week" and the steps land on Ricky's to-do list, with due dates. Agents can check
 your day (`get_my_day`), add and tick off to-dos, and ping you through Ricky when a long job
-finishes. Claude Code's hooks make him react while it works.
+finishes. And with the **agent board**, Ricky keeps an eye on every coding agent you have running
+(Claude Code, Codex, Gemini CLI): who's working on what, who needs your permission, and a
+dance when a long job is done, so you can step away while they work.
 
 <p align="center"><img src="docs/ricky.gif" width="520" alt="Ricky dancing: Claude added 3 to-dos for you!"></p>
 
@@ -118,15 +120,28 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
-### Connect Claude and other agents (optional)
+### Connect your AI agents (optional)
 
 ```bash
-python3 ~/.funbox/app/connect_claude.py      # adds Ricky's MCP server + Claude Code hooks
-python3 ~/.funbox/app/connect_claude.py --undo
+fun agents connect            # every agent found: Claude Code, Codex, Gemini CLI, Cursor
+fun agents connect codex      # or just some
+fun agents                    # the agent board in your terminal
+fun agents status             # what's connected
+fun agents disconnect         # take Ricky out again (settings files are backed up first)
 ```
 
-This registers Ricky with Claude Code and the Claude desktop app. Any other MCP client can run
-the same server over stdio: `python3 ~/.funbox/app/ricky_mcp.py`. Its tools:
+<p align="center"><img src="docs/agent-board.png" width="400" alt="The agent board: Codex needs you, Claude is working, Gemini finished"></p>
+
+| Agent | Agent board (hooks) | Ricky's tools (MCP) |
+|---|---|---|
+| Claude Code + Claude desktop app | ✔ | ✔ |
+| Codex | ✔ (Codex asks you to trust the hook once) | ✔ |
+| Gemini CLI | ✔ | ✔ |
+| Cursor | not yet | ✔ |
+
+Only the first few words of each prompt are kept, only on your computer, and only for a day.
+Any other MCP client can run Ricky's server over stdio: `python3 ~/.funbox/app/ricky_mcp.py`.
+Its tools:
 
 | Tool | What it does |
 |---|---|
@@ -194,7 +209,8 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `brain.py` | persona, diary, journal, budget; calls the chosen model |
 | `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
-| `sorter.py`, `friends.py`, `ricky_mcp.py`, `claude_hook.py` | Downloads tidy, friends mode, MCP server, Claude Code hooks |
+| `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
+| `agents.py`, `agent_hook.py`, `connect_agents.py` | the agent board: hooks for Claude Code, Codex, Gemini CLI; connecting and undoing them |
 | `fun.py` | the `fun` command |
 | `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |
 
