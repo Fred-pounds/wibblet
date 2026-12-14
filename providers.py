@@ -22,6 +22,7 @@ import urllib.request
 import core
 
 SECRETS = os.path.join(core.HOME, "secrets")
+UA = "Funbox-Ricky/1.0"  # some providers (Groq) block Python's default "Python-urllib" User-Agent
 
 
 class BrainError(Exception):
@@ -118,21 +119,24 @@ def ready(p):
 # ---------------------------------------------------------------- HTTP (Gemini + OpenAI-compatible)
 def _http(url, body=None, headers=None, timeout=40, who="the brain", retry=True):
     req = urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"Content-Type": "application/json", **(headers or {})},
+                                 headers={"Content-Type": "application/json", "User-Agent": UA, **(headers or {})},
                                  method="POST" if body is not None else "GET")
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
+        raw = e.read()[:400]
         try:
-            err = json.load(e).get("error", {})
+            err = json.loads(raw).get("error", {})
             msg = err.get("message", "") if isinstance(err, dict) else str(err)
         except Exception:
-            msg = ""
+            msg = raw.decode("utf-8", "replace").strip()  # e.g. a firewall page, not the provider's API
         if e.code == 429:
             raise BrainError(f"I'm out of brain juice for a bit ({who} rate limit). Try again later! 😴")
-        if e.code in (401, 403) or (e.code == 400 and "api key" in msg.lower()):
-            raise BrainError(f"{who} didn't accept that key 🔑")
+        if e.code == 401 or ("api key" in msg.lower() or "api_key" in msg.lower()):
+            raise BrainError(f"{who} didn't accept that key 🔑 ({msg[:80] or e.code})")
+        if e.code == 403:
+            raise BrainError(f"{who} blocked the request (403: {msg[:100]})")
         if e.code == 404:
             raise BrainError(f"{who}: model not found (404). {msg[:100]}")
         if e.code >= 500:

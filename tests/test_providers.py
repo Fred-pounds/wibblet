@@ -113,6 +113,7 @@ class TestOpenAICompatible(ProviderTest):
         self.assertEqual(path, "/v1/chat/completions")
         self.assertEqual(headers["Authorization"], "Bearer gsk-secret")
         self.assertNotIn("gsk-secret", path)  # never in the URL
+        self.assertNotIn("Python-urllib", headers.get("User-Agent", ""))  # Groq's firewall blocks it
         self.assertEqual(body["messages"][0]["role"], "system")
 
     def test_generate_strips_local_thinking_and_maps_roles(self):
