@@ -375,23 +375,28 @@ class LookMixin:
             cr.set_line_width(2.5)
             cr.stroke()
 
+        ch = self.character()
+        sx, sy, eye_dy = ch["sx"], ch["sy"], ch["eye_y"] + 6
+        self._creature_back(cr, ch["head"], (r, g, b), squash, t)
+
         # antenna
         wob = math.sin(t * 4) * 6
-        cr.move_to(0, -BODY_R * (1 - squash) + 2)
-        cr.curve_to(0, -BODY_R - 14, wob, -BODY_R - 18, wob * 1.4, -BODY_R - 26)
-        cr.set_source_rgb(*OUTLINE)
-        cr.set_line_width(3)
-        cr.stroke()
-        cr.arc(wob * 1.4, -BODY_R - 28, 6, 0, 2 * math.pi)
-        cr.set_source_rgb(1, 0.85, 0.2)
-        cr.fill_preserve()
-        cr.set_source_rgb(*OUTLINE)
-        cr.set_line_width(2.5)
-        cr.stroke()
+        if ch["head"] == "antenna":
+            cr.move_to(0, -BODY_R * (1 - squash) + 2)
+            cr.curve_to(0, -BODY_R - 14, wob, -BODY_R - 18, wob * 1.4, -BODY_R - 26)
+            cr.set_source_rgb(*OUTLINE)
+            cr.set_line_width(3)
+            cr.stroke()
+            cr.arc(wob * 1.4, -BODY_R - 28, 6, 0, 2 * math.pi)
+            cr.set_source_rgb(1, 0.85, 0.2)
+            cr.fill_preserve()
+            cr.set_source_rgb(*OUTLINE)
+            cr.set_line_width(2.5)
+            cr.stroke()
 
         # body
         cr.save()
-        cr.scale(1 + squash, 1 - squash)
+        cr.scale((1 + squash) * sx, (1 - squash) * sy)
         cr.move_to(-BODY_R, 8)
         cr.curve_to(-BODY_R, -BODY_R * 1.25, BODY_R, -BODY_R * 1.25, BODY_R, 8)
         cr.curve_to(BODY_R, BODY_R * 1.0, -BODY_R, BODY_R * 1.0, -BODY_R, 8)
@@ -416,11 +421,18 @@ class LookMixin:
         cr.set_source_rgba(1, 1, 1, 0.7)
         cr.fill()
 
+        if ch["head"] == "sprout":
+            self._sprout(cr, squash, sy, t)
+
         # cheeks
         for side in (-1, 1):
-            cr.arc(side * 22, 6, 6, 0, 2 * math.pi)
+            cr.arc(side * 22 * sx, 6, 6, 0, 2 * math.pi)
             cr.set_source_rgba(1, 0.4, 0.55, 0.45)
             cr.fill()
+        self._creature_face(cr, ch["head"])
+
+        cr.save()
+        cr.translate(0, eye_dy)  # eyes (and shades) sit higher on some creatures
 
         # eyes
         blinking = time.time() > self.blink_at
@@ -463,8 +475,14 @@ class LookMixin:
                     cr.move_to(side * 6, -17)
                     cr.line_to(side * 18, -14)
                     cr.stroke()
+        if "shades" in unlocked and not sleeping:
+            self._shades(cr)
+        cr.restore()
 
         # mouth
+        cr.save()
+        if ch["head"] == "frog":
+            cr.scale(1.7, 1)
         cr.set_line_width(2.5)
         cr.set_source_rgb(*OUTLINE)
         if self.trick or self.mode == "eat":
@@ -485,24 +503,9 @@ class LookMixin:
         else:
             cr.arc(0, 6, 6, 0.3, math.pi - 0.3)
             cr.stroke()
+        cr.restore()
 
-        # accessories
-        if "shades" in unlocked and not sleeping:
-            cr.set_source_rgba(0.08, 0.08, 0.12, 0.92)
-            for side in (-1, 1):
-                cr.rectangle(side * 12 - 9, -12, 18, 11)
-            cr.fill()
-            cr.move_to(-3, -8)
-            cr.line_to(3, -8)
-            cr.set_line_width(2)
-            cr.stroke()
-            cr.set_source_rgba(1, 1, 1, 0.6)
-            cr.move_to(-18, -10)
-            cr.line_to(-13, -10)
-            cr.move_to(6, -10)
-            cr.line_to(11, -10)
-            cr.stroke()
-        top = -BODY_R * 1.05
+        top = -BODY_R * 1.05 * sy - (16 if ch["head"] == "frog" else 0)
         if self.outfit:
             self._outfit(cr, top)
             if self.focusing:
@@ -510,6 +513,25 @@ class LookMixin:
             return
         if self.focusing:
             self._helmet_brows(cr)
+        self._hat(cr, top, unlocked)
+
+    def _shades(self, cr):
+        cr.set_source_rgba(0.08, 0.08, 0.12, 0.92)
+        for side in (-1, 1):
+            cr.rectangle(side * 12 - 9, -12, 18, 11)
+        cr.fill()
+        cr.move_to(-3, -8)
+        cr.line_to(3, -8)
+        cr.set_line_width(2)
+        cr.stroke()
+        cr.set_source_rgba(1, 1, 1, 0.6)
+        cr.move_to(-18, -10)
+        cr.line_to(-13, -10)
+        cr.move_to(6, -10)
+        cr.line_to(11, -10)
+        cr.stroke()
+
+    def _hat(self, cr, top, unlocked):
         if "wizard" in unlocked:
             cr.move_to(-26, top + 6)
             cr.line_to(8, top - 42)
@@ -552,6 +574,120 @@ class LookMixin:
             cr.set_source_rgb(1, 0.9, 0.2)
             cr.fill()
             cr.restore()
+
+    # ---------------------------------------------------------------- creatures (characters.py)
+    def _outlined(self, cr, rgb, lw=2.5):
+        cr.set_source_rgb(*rgb)
+        cr.fill_preserve()
+        cr.set_source_rgb(*OUTLINE)
+        cr.set_line_width(lw)
+        cr.stroke()
+
+    def _creature_back(self, cr, head, rgb, squash, t):
+        """What sits behind the body: ears, a tail, eye bumps."""
+        r, g, b = rgb
+        dark = (r * 0.85, g * 0.85, b * 0.85)
+        top = -BODY_R * (1 - squash)
+        if head == "cat":
+            twitch = max(0.0, math.sin(t * 0.9)) ** 30 * 0.25  # a flick every few seconds
+            for side in (-1, 1):
+                cr.save()
+                cr.translate(side * 17, top + 12)
+                cr.rotate(side * (0.25 + (twitch if side > 0 else 0)))
+                cr.move_to(-11, 4)
+                cr.line_to(0, -24)
+                cr.line_to(11, 4)
+                cr.close_path()
+                self._outlined(cr, rgb)
+                cr.move_to(-5, 0)
+                cr.line_to(0, -14)
+                cr.line_to(5, 0)
+                cr.close_path()
+                cr.set_source_rgba(1, 0.55, 0.65, 0.8)
+                cr.fill()
+                cr.restore()
+            sway = math.sin(t * 2) * 5
+            cr.move_to(-24, 22)
+            cr.curve_to(-50, 26, -56, 4 + sway, -44, -10 + sway)
+            cr.set_line_cap(cairo.LINE_CAP_ROUND)
+            cr.set_source_rgb(*OUTLINE)
+            cr.set_line_width(12)
+            cr.stroke_preserve()
+            cr.set_source_rgb(*dark)
+            cr.set_line_width(7)
+            cr.stroke()
+            cr.set_line_cap(cairo.LINE_CAP_BUTT)
+        elif head == "bunny":
+            flop = math.sin(t * 1.7) * 0.06
+            for side in (-1, 1):
+                cr.save()
+                cr.translate(side * 12, top + 6)
+                cr.rotate(side * (0.18 + (0.35 if side > 0 else 0) + flop))  # one ear flops a bit
+                cr.save()
+                cr.scale(0.36, 1)
+                cr.arc(0, -22, 24, 0, 2 * math.pi)
+                cr.restore()
+                self._outlined(cr, rgb)
+                cr.save()
+                cr.scale(0.18, 1)
+                cr.arc(0, -20, 18, 0, 2 * math.pi)
+                cr.restore()
+                cr.set_source_rgba(1, 0.6, 0.72, 0.8)
+                cr.fill()
+                cr.restore()
+        elif head == "frog":
+            for side in (-1, 1):
+                cr.arc(side * 13, -27, 14, 0, 2 * math.pi)
+                self._outlined(cr, (min(1, r + 0.08), min(1, g + 0.08), min(1, b + 0.08)), 3)
+
+    def _sprout(self, cr, squash, sy, t):
+        sway = math.sin(t * 2.2) * 0.18
+        base = -BODY_R * (1 - squash) * sy * 0.97
+        cr.save()
+        cr.translate(0, base)
+        cr.rotate(sway)
+        cr.move_to(0, 2)
+        cr.curve_to(1, -6, -1, -10, 0, -16)
+        cr.set_source_rgb(*OUTLINE)
+        cr.set_line_width(3)
+        cr.stroke()
+        for side in (-1, 1):
+            cr.save()
+            cr.translate(0, -16)
+            cr.rotate(side * 0.6)
+            cr.move_to(0, 0)
+            cr.curve_to(side * 6, -12, side * 18, -12, side * 22, -2)
+            cr.curve_to(side * 14, 4, side * 6, 4, 0, 0)
+            cr.close_path()
+            self._outlined(cr, (0.35, 0.8, 0.4))
+            cr.move_to(side * 3, -1)
+            cr.line_to(side * 15, -3)
+            cr.set_source_rgba(1, 1, 1, 0.5)
+            cr.set_line_width(1.5)
+            cr.stroke()
+            cr.restore()
+        cr.restore()
+
+    def _creature_face(self, cr, head):
+        """Little face extras: a cat's nose and whiskers, a bunny's nose."""
+        if head in ("cat", "bunny"):
+            cr.move_to(-3.5, 0)
+            cr.line_to(3.5, 0)
+            cr.line_to(0, 3.5)
+            cr.close_path()
+            cr.set_source_rgb(1, 0.5, 0.62)
+            cr.fill_preserve()
+            cr.set_source_rgb(*OUTLINE)
+            cr.set_line_width(1.5)
+            cr.stroke()
+        if head == "cat":
+            cr.set_source_rgba(*OUTLINE, 0.8)
+            cr.set_line_width(1.6)
+            for side in (-1, 1):
+                for k in (-1, 1):
+                    cr.move_to(side * 26, 4 + k * 2)
+                    cr.line_to(side * 44, 1 + k * 6)
+            cr.stroke()
 
     def _star(self, cr, x, y, r, rgb, alpha):
         cr.save()

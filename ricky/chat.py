@@ -6,6 +6,7 @@ import time
 from gi.repository import GLib, Gdk, Gtk, Pango
 
 import brain
+import characters
 import core
 
 
@@ -28,7 +29,7 @@ class ChatWindow(Gtk.Window):
     """Talk to Ricky (powered by the brain you connected)."""
 
     def __init__(self, pet):
-        super().__init__(title="Chat with Ricky")
+        super().__init__(title=characters.named("Chat with Ricky"))
         self.pet = pet
         self.history = brain.load_chat()
         self.set_default_size(440, 620)
@@ -39,7 +40,7 @@ class ChatWindow(Gtk.Window):
                                                  Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         box.get_style_context().add_class("rchat")
-        head = Gtk.Label(label="💙  Ricky", xalign=0)
+        head = Gtk.Label(label=characters.named("💙  Ricky"), xalign=0)
         head.get_style_context().add_class("rchat-head")
         box.pack_start(head, False, False, 0)
         self.scroll = Gtk.ScrolledWindow(vexpand=True)
@@ -51,7 +52,7 @@ class ChatWindow(Gtk.Window):
         tip.get_style_context().add_class("rchat-tip")
         box.pack_start(tip, False, False, 0)
         row = Gtk.Box(spacing=8, margin_start=10, margin_end=10, margin_bottom=10)
-        self.entry = Gtk.Entry(placeholder_text="Say something to Ricky...")
+        self.entry = Gtk.Entry(placeholder_text=characters.named("Say something to Ricky..."))
         self.entry.get_style_context().add_class("rchat-entry")
         self.entry.connect("activate", self.send)
         btn = Gtk.Button(label="Send ➤")
@@ -62,7 +63,7 @@ class ChatWindow(Gtk.Window):
         box.pack_start(row, False, False, 0)
         self.add(box)
         if not self.history:
-            self.bubble("model", "Hiii! I'm Ricky 💙 What are we doing today?")
+            self.bubble("model", characters.named("Hiii! I'm Ricky 💙 What are we doing today?"))
         for r, t in self.history[-20:]:
             self.bubble(r, t)
         self.busy = False
@@ -92,7 +93,7 @@ class ChatWindow(Gtk.Window):
             return
         self.entry.set_text("")
         self.bubble("user", msg)
-        wait = self.bubble("model", "Ricky is thinking... 🤔", wait=True)
+        wait = self.bubble("model", characters.named("Ricky is thinking... 🤔"), wait=True)
         self.busy = True
         self.pet.say("🤔💭", 30)
 

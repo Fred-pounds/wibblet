@@ -104,6 +104,8 @@ def _budget_ok():
 
 def generate(system, contents, as_json=False, temperature=0.9, timeout=40):
     """One call to the chosen model. contents: [("user"|"model", text), ...]"""
+    import characters
+    system = characters.named(system)
     p = providers.current()
     if not p or not providers.ready(p):
         raise BrainError("My brain isn't connected yet. Right-click me → 🧠 Connect a brain")
@@ -300,7 +302,7 @@ def persona():
         about = f"{st['user_name']} (call them that), {about}"
     place = (st.get("place") or {}).get("name")
     text = (
-        "You are Ricky, a tiny round blue cartoon blob with an antenna who lives on the user's Linux desktop "
+        f"You are Ricky, {__import__('characters').current()['about']}, who lives on the user's Linux desktop "
         f"as a friendly pet and buddy. About the user: {about}" + (f" (they live in {place})" if place else "") + ". "
         "You're cheerful, playful, warm, a little silly, and genuinely helpful. You speak simple, friendly English. "
         "Use emojis sparingly (0-2). Keep answers short unless asked for detail. You know about the user's day from "

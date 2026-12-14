@@ -17,6 +17,7 @@ import cairo
 from gi.repository import GLib, Gdk, Gio, Gtk, Pango, PangoCairo
 
 import brain
+import characters
 import core
 import friends
 import sorter
@@ -72,6 +73,7 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         self.mode, self.mode_until = "walk", time.time() + 6
         self.t = 0.0
         self.blink_at = time.time() + 3
+        self._char, self._char_at = None, 0.0
         self.trick, self.trick_start = None, 0.0
         self.bubble, self.bubble_until = None, 0.0
         self.particles = []
@@ -236,15 +238,25 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         return False
 
     def say(self, text, secs=4.5):
-        self.bubble, self.bubble_until = text, time.time() + secs
+        self.bubble, self.bubble_until = characters.named(text), time.time() + secs
+
+    def character(self):
+        """The chosen creature, re-read every few seconds (the picker changes it)."""
+        if time.time() - self._char_at > 3:
+            self._char, self._char_at = characters.current(), time.time()
+        return self._char
 
     def skin(self):
+        ch = self.character()
         unlocked = core.unlocked(self.level)
-        if "rainbow" in unlocked:
+        want = ch["skin"]
+        if want == "auto":  # setups from before you could choose: the newest unlocked skin
+            want = "rainbow" if "rainbow" in unlocked else "bubblegum" if "bubblegum" in unlocked else "natural"
+        if want == "rainbow" and "rainbow" in unlocked:
             return hsv((self.t * 0.08) % 1, 0.55)
-        if "bubblegum" in unlocked:
+        if want == "bubblegum" and "bubblegum" in unlocked:
             return SKINS["bubblegum"]
-        return SKINS["default"]
+        return ch["color"]
 
     def hungry(self):
         return time.time() - self.last_break > HUNGRY_AFTER and self.mode != "sleep"

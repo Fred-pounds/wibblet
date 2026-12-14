@@ -90,6 +90,20 @@ def open_setup(pet, first_run=False):
     y = _row(grid, y, "Brain", brain_box, "Lets me chat, plan smart quests and write a diary. Use your own "
                                           "key; it never leaves this computer except to that provider.")
 
+    import characters
+    pet_box = Gtk.Box(spacing=10)
+    pet_lbl = Gtk.Label(xalign=0)
+    pet_btn = Gtk.Button(label="Choose…")
+
+    def refresh_pet():
+        ch = characters.current()
+        pet_lbl.set_text(f"{ch['emoji']} {ch['name']} the {ch['label'].lower()}")
+    refresh_pet()
+    pet_btn.connect("clicked", lambda *_: __import__("ricky.pick_ui", fromlist=["x"]).open_picker(pet, refresh_pet))
+    pet_box.pack_start(pet_lbl, True, True, 0)
+    pet_box.pack_start(pet_btn, False, False, 0)
+    y = _row(grid, y, "Your pet", pet_box, "A blob, cat, bunny, frog or sprout, with any name you like.")
+
     import phone
     phone_box = Gtk.Box(spacing=10)
     phone_lbl = Gtk.Label(xalign=0, wrap=True)

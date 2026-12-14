@@ -271,6 +271,8 @@ def _desktop_notify(title, body):
 def notify(title, body, phone=False):
     """A real desktop notification. phone=True: it's a reminder, so it may also go to the phone
     (only if phone reminders are set up; see phone.py)."""
+    import characters
+    title, body = characters.named(title), characters.named(body)
     if settings().get("notify", True):
         _desktop_notify(title, body)
     if phone:
@@ -968,7 +970,7 @@ def public_state():
         "stats": s["stats"],
         "history": s["history"][-8:][::-1],
         "battery": battery(),
-        "pet_name": PET_NAME,
+        "pet_name": __import__("characters").name(),
         "stickers": s.get("stickers", {}),
         "sticker_catalog": [{"id": a, "emoji": b, "name": c, "rarity": d} for a, b, c, d in STICKERS],
         "boss_week": boss_info(s),

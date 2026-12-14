@@ -88,6 +88,7 @@ and read the top of [plugins.py](plugins.py). Share yours in an issue and we may
 | Ricky without a compositor: shape the window so there's no black box on plain X11 | `ricky/pet.py` | medium |
 | Move Ricky's lines into one file, ready for translations | `ricky/config.py` `LINES` | medium |
 | Native Wayland on KDE / wlroots with gtk-layer-shell | `ricky/`, `ui/` | large |
-| Packaging: pipx, .deb or Flatpak | new | large |
+| A new creature to choose (owl? hedgehog? snail?) | `characters.py`, `ricky/look.py` `_creature_back` | small |
+| Flatpak or Snap (Ricky floats over the desktop, so the sandbox needs care) | `packaging/` | large |
 
 Not sure where to start? Open an issue and say hi. Ricky will be thrilled. 🫧

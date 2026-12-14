@@ -99,6 +99,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 ### Phase 3: everywhere
 - [ ] Cross-platform core (Tauri or similar) so Ricky runs on Windows and macOS
 - [ ] Keep the full Funbox desktop theme as the Linux "deluxe" experience
+- [x] Choose your pet: blob, cat, bunny, frog or sprout, with any name
 - [ ] Skins, places and stories made by the community
 
 ## Open questions

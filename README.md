@@ -135,6 +135,23 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
+### Choose your pet
+
+![Choose your pet](docs/choose-pet.png)
+
+Ricky is a blob by default, but you can have a 🐱 cat, 🐰 bunny, 🐸 frog or 🌱 sprout instead, and
+call it anything you like. Right-click → 🐾 **Choose your pet…** (or Settings → Your pet), or:
+
+```bash
+fun pet cat                 # Mochi the cat
+fun pet name Kofi           # any name, up to 20 letters
+fun pet colour bubblegum    # natural, or the skins you've unlocked (bubblegum at level 4, rainbow at 8)
+```
+
+It's the same buddy inside: XP, quests, chats and to-dos stay. Its speech, notifications and
+brain use the new name. Hats, shades and holiday outfits fit every creature. A new creature is a
+row in `characters.py` and a few lines of drawing in `ricky/look.py`: a nice first contribution.
+
 ### Reminders on your phone (optional)
 
 ```bash
@@ -300,6 +317,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
 | `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
+| `characters.py`, `ricky/pick_ui.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
 | `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |
 | `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |
 | `doer.py`, `ricky/doer_ui.py` | Ricky's agent loop: fenced tools, confirm cards, journal and `fun undo` |

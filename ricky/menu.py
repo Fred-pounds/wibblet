@@ -65,7 +65,7 @@ class MenuMixin:
         menu = Gtk.Menu()
 
         def item(label, cb):
-            mi = Gtk.MenuItem(label=label)
+            mi = Gtk.MenuItem(label=__import__("characters").named(label))
             mi.connect("activate", lambda *_: cb())
             menu.append(mi)
 
@@ -104,6 +104,7 @@ class MenuMixin:
             item("✍️  Write today's diary now", self.diary_now)
             item("🧠  Switch brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
             item("🔌  Disconnect brain", self.disconnect_brain)
+        item("🐾  Choose your pet…", lambda: __import__("ricky.pick_ui", fromlist=["x"]).open_picker(self))
         item("⚙️  Settings", lambda: __import__("ricky.setup", fromlist=["open_setup"]).open_setup(self))
         item("👋  Bye Ricky (quit)", Gtk.main_quit)
         menu.show_all()

@@ -435,7 +435,7 @@ def system_prompt():
     tools = "\n".join(f"- {name}({', '.join(f'{k}: {v}' for k, v in args.items())}): {desc}  [{kind}]"
                       for name, (kind, _, args, desc) in TOOLS.items())
     st = core.settings()
-    return f"""You are {core.PET_NAME}, a friendly desktop pet who helps {st.get('user_name') or 'the user'} get things
+    return f"""You are {__import__('characters').name()}, a friendly desktop pet who helps {st.get('user_name') or 'the user'} get things
 done on their Linux computer. Their home folder is {home()}. You work one step at a time with these tools:
 {tools}
 

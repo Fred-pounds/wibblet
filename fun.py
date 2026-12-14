@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun pet          choose your pet: fun pet cat | bunny | frog | sprout | ricky, fun pet name Mochi
   fun phone        reminders on your phone when you're away (opt-in: fun phone setup)
   fun review       your week in review (fun review now to write one)
   fun study        revision plans for your exams (fun study plan "Algorithms exam")
@@ -143,6 +144,32 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def pet_cmd(args):
+    """fun pet [<kind>] [name <name...>] [colour natural|bubblegum|rainbow]"""
+    import characters
+    try:
+        if args and args[0] in characters.CHARACTERS:
+            characters.choose(kind=args.pop(0))
+        if len(args) >= 2 and args[0] == "name":
+            characters.choose(name=" ".join(args[1:]))
+            args = []
+        if len(args) == 2 and args[0] in ("colour", "color", "skin"):
+            level = core.level_info(core.read_state()["xp"])["level"]
+            if args[1] in characters.SKINS and args[1] not in characters.skins_for(level):
+                raise ValueError(f"{characters.SKINS[args[1]]} unlocks at a higher level: keep going!")
+            characters.choose(skin=args[1])
+            args = []
+        if args:
+            raise ValueError("Try: fun pet cat   |   fun pet name Mochi   |   fun pet colour bubblegum")
+    except ValueError as e:
+        print(f"  {e}")
+        return
+    ch = characters.current()
+    print(f"  {ch['emoji']}  Your pet: {ch['name']} the {ch['label'].lower()}  (colour: {ch['skin']})")
+    print("  Choose from: " + "  ".join(f"{characters.CHARACTERS[k]['emoji']} {k}" for k in characters.ORDER))
+    print("  Or right-click your pet → 🐾 Choose your pet…")
 
 
 def phone_cmd(args):
@@ -581,6 +608,8 @@ def main(argv):
         brain_cmd(argv[2:])
     elif cmd == "phone":
         phone_cmd(argv[2:])
+    elif cmd == "pet":
+        pet_cmd(argv[2:])
     elif cmd == "review":
         review_cmd(argv[2:])
     elif cmd == "study":
