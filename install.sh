@@ -56,10 +56,12 @@ mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
 cp -r "$SRC"/core.py "$SRC"/fun.py "$SRC"/pet.py "$SRC"/arcade.py "$SRC"/widgets.py "$SRC"/world.py "$SRC"/brain.py \
   "$SRC"/providers.py "$SRC"/plugins.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/agent_hook.py "$SRC"/agents.py "$SRC"/connect_agents.py "$SRC"/doer.py "$SRC"/study.py "$SRC"/review.py "$SRC"/phone.py \
   "$SRC"/connect_claude.py "$SRC"/gallery_sync.py "$SRC"/snapshot.py "$SRC"/funbox.bash "$SRC"/startpage \
-  "$SRC"/ui "$SRC"/ricky "$SRC"/uninstall.sh "$APP/"
+  "$SRC"/ui "$SRC"/ricky "$SRC"/uninstall.sh "$SRC"/VERSION "$SRC"/launcher.py "$APP/"
+chmod +x "$APP"/*.sh "$APP"/*.py 2>/dev/null || true  # a wheel or zip may not keep the executable bits
 chmod +x "$APP/uninstall.sh"
 # desktop helpers (wallpaper sky, sounds, launchers): copied always, applied only by the choices that use them
 mkdir -p "$HOME/.funbox/desktop" && cp "$SRC"/desktop/*.py "$SRC"/desktop/*.sh "$HOME/.funbox/desktop/"
+chmod +x "$HOME"/.funbox/desktop/*.sh 2>/dev/null || true
 echo "$MODE" > "$MODE_FILE"
 python3 -c "import sys; sys.path.insert(0, '$APP'); import core; core.set_setting('install_mode', '$MODE'); core.api_token()"
 
@@ -171,4 +173,8 @@ case "$MODE" in
 esac
 echo "   Try:  fun   •   fun brain   •   start page http://127.0.0.1:7777"
 [ "$MODE" != "pet" ] && echo "   Open a new terminal to see the fun prompt."
-echo "   Change your mind any time: ./install.sh --pet | --widgets | --full    Remove: ~/.funbox/app/uninstall.sh"
+if [ -n "${FUNBOX_VIA_LAUNCHER:-}" ]; then
+  echo "   Change your mind any time: funbox setup --pet | --widgets | --full    Remove: funbox uninstall"
+else
+  echo "   Change your mind any time: ./install.sh --pet | --widgets | --full    Remove: ~/.funbox/app/uninstall.sh"
+fi

@@ -80,7 +80,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [x] Split `widgets.py` (3,000 lines) and `pet.py` into the `ui/` and `ricky/` packages; add a test suite
 - [x] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
 - [ ] Wayland-native windows where possible (today: XWayland + a GNOME extension)
-- [ ] Packaging: `.deb`, Flatpak, or `pipx install funbox`
+- [x] Packaging: `.deb` and `pipx` (a `funbox` launcher that sets each user up). Flatpak later: a pet that floats over the desktop fights its sandbox
 - [x] First-run setup wizard (name, city, brain, which features to turn on)
 - [x] Install choices (pet / widgets / full) and an uninstall that restores the desktop exactly
 

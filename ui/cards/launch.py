@@ -33,7 +33,10 @@ class LaunchWidget(Widget):
         theme = Gtk.IconTheme.get_default()
         self.apps = []
         for app_id in self.APPS:
-            info = Gio.DesktopAppInfo.new(app_id)
+            try:
+                info = Gio.DesktopAppInfo.new(app_id)
+            except TypeError:  # PyGObject raises (instead of returning None) when the app isn't installed
+                info = None
             if not info:
                 continue
             pix = None

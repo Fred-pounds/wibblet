@@ -66,11 +66,26 @@ reports and fixes from real KDE/XFCE users are very welcome.
 
 ## Install
 
+Pick one. All three end the same way: Ricky lives in your home folder (`~/.funbox`), so each
+person on the computer gets their own.
+
 ```bash
-git clone <this repo> funbox
-cd funbox
-./install.sh
+# Ubuntu / Debian: download funbox_<version>_all.deb from Releases, then
+sudo apt install ./funbox_*_all.deb
+funbox                       # or open "Funbox" from the app menu
+
+# Any distro, with pipx (Ricky uses your system's GTK: install python3-gi-cairo first)
+pipx install ./funbox_ricky-*.whl
+funbox
+
+# From source
+git clone <this repo> funbox && cd funbox && ./install.sh
 ```
+
+The first `funbox` sets Ricky up (in a terminal it asks there, from the app menu it shows a
+small window). After that it starts him, and updates him when the package is newer.
+`funbox setup` changes how much you have, and `funbox uninstall` removes him. Build the
+packages yourself with `python3 packaging/build.py` (they land in `dist/`).
 
 The installer asks how much Funbox you want:
 
@@ -245,7 +260,7 @@ and needs a shared friend code.
 ## Uninstall
 
 ```bash
-~/.funbox/app/uninstall.sh           # remove Funbox, keep your XP, diary and to-dos
+~/.funbox/app/uninstall.sh           # remove Funbox, keep your XP, diary and to-dos (or: funbox uninstall)
 ~/.funbox/app/uninstall.sh --purge   # also move ~/.funbox (data and saved keys) to the Trash
 ```
 

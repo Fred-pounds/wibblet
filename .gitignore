@@ -8,3 +8,5 @@ funbox-new-features.png
 .env
 secrets/
 *.key
+# built packages
+dist/

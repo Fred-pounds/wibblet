@@ -16,7 +16,7 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = core.VERSION
 PET_URL = os.environ.get("FUNBOX_PET_URL", "http://127.0.0.1:7777")  # Ricky's local server
 INSTRUCTIONS = (
     "Ricky is the user's desktop pet and personal to-do agent on their Ubuntu laptop. "

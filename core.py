@@ -18,6 +18,11 @@ LOCK_FILE = os.path.join(HOME, ".lock")
 LEVEL_FILE = os.path.join(HOME, "level")  # tiny cache read by the bash prompt
 
 PET_NAME = "Ricky"
+try:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "VERSION")) as _f:
+        VERSION = _f.read().strip()
+except OSError:
+    VERSION = "dev"
 
 QUEST_POOL = [
     {"id": "water", "name": "Drink water", "icon": "💧", "goal": 3, "xp": 30, "manual": True},
