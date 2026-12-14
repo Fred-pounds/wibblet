@@ -271,6 +271,16 @@ def notify(title, body):
 
 def _bump(state, key, n=1):
     state["stats"][key] = state["stats"].get(key, 0) + n
+    _tally(state, key, n)
+
+
+def _tally(state, key, n=1):
+    """Per-day counts for the weekly review (kept 70 days): xp, quests_done, breaks, commits..."""
+    days = state.setdefault("daily", {})
+    today = _today()
+    days.setdefault(today, {})[key] = days.get(today, {}).get(key, 0) + n
+    for old in sorted(days)[:-70]:
+        days.pop(old)
 
 
 # Trophy room: (id, icon, name, how, value(state, stats) -> number, goal)
@@ -342,6 +352,7 @@ def _check_trophies(state):
 def _award(state, xp, reason):
     before = level_info(state["xp"])["level"]
     state["xp"] += xp
+    _tally(state, "xp", xp)
     state["history"] = (state.get("history", []) + [{"t": time.time(), "xp": xp, "reason": reason}])[-40:]
     after = level_info(state["xp"])["level"]
     msgs = [f"+{xp} XP  {reason}"]
@@ -503,7 +514,7 @@ def progress(quest_id, n=1):
 
 def on_commit():
     with state_lock() as s:
-        s["stats"]["commits"] = s["stats"].get("commits", 0) + 1
+        _bump(s, "commits")
         msgs = _award(s, COMMIT_XP, "git commit")
         msgs += _progress(s, "commits")
         msgs += _boss_hit(s, "commits")
@@ -515,7 +526,7 @@ def on_commit():
 def on_break():
     with state_lock() as s:
         s["last_break"] = time.time()
-        s["stats"]["breaks"] = s["stats"].get("breaks", 0) + 1
+        _bump(s, "breaks")
         return _award(s, BREAK_XP, "took a break") + _progress(s, "breaks")
 
 
@@ -660,7 +671,7 @@ def boss_info(state=None):
 
 def on_focus_session(minutes=25):
     with state_lock() as s:
-        s["stats"]["focus_sessions"] = s["stats"].get("focus_sessions", 0) + 1
+        _bump(s, "focus_sessions")
         msgs = _award(s, FOCUS_XP, f"{minutes} min focus session 🍅")
         msgs += _progress(s, "focus")
         msgs += _drop_sticker(s, "focus")

@@ -72,6 +72,20 @@ class BrainMixin:
         if (20 <= hr < 24 and core.settings().get("journal", True) and not brain.journal(today)
                 and not self.brain_tried.get(f"journal-{today}") and self.mode != "drag" and not self.focusing):
             self.ask_journal()
+        # Sunday evening (or Monday morning if missed): the week in review
+        if not self.focusing:
+            try:
+                import review
+                end = review.due()
+            except Exception:
+                end = None
+            if end:
+                def ready(r):
+                    self.confetti()
+                    self.announce(f"📜 Your week in review is ready!\n{r['title']}", "dance", notify=True)
+                    GLib.timeout_add_seconds(4, lambda: __import__("ricky.review_ui", fromlist=["x"])
+                                             .open_review(self, r) and False)
+                self._think(f"review-{end}", lambda: review.make(end), ready)
         # study plans: today's sessions in the morning, a gentle nudge in the evening (no brain needed)
         for when, lo, hi in (("am", 8, 12), ("pm", 18, 21)):
             if lo <= hr < hi and not self.brain_tried.get(f"study-{when}-{today}") and not self.focusing:

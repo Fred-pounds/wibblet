@@ -178,6 +178,14 @@ def t_make_study_plan(args):
             + "\n".join(f"  {d}: " + "; ".join(v) for d, v in days.items()))
 
 
+def t_get_week_review(args):
+    import review
+    r = review.make() if args.get("fresh") else review.latest()
+    if not r:
+        r = review.make()
+    return review.as_text(r)
+
+
 TOOLS = {
     "get_my_day": (t_get_my_day, "Everything the user has on: open to-dos, deadlines, upcoming calendar events, "
                    "today's Funbox quests and the focus timer. Use before planning the user's time.",
@@ -209,6 +217,12 @@ TOOLS = {
                             "topics": {"type": "array", "minItems": 1, "maxItems": 30,
                                        "items": {"type": "string"}, "description": "in learning order"},
                             "minutes_per_day": {"type": "integer", "description": "default 90"}}}),
+    "get_week_review": (t_get_week_review, "The user's week in review: XP, quests, focus, breaks, finished and "
+                        "overdue to-dos, study progress, minutes per kind of app, and Ricky's write-up of what went "
+                        "well, what slipped and one suggestion. Use for 'how was my week' or weekly planning.",
+                        {"type": "object", "properties": {
+                            "fresh": {"type": "boolean", "description": "Write a new one for the last 7 days "
+                                                                        "instead of returning the latest saved one"}}}),
     "notify_me": (t_notify_me, "Have Ricky tell the user something right now: speech bubble on the desktop plus a "
                   "desktop notification (which may reach their phone). Use sparingly.",
                   {"type": "object", "required": ["message"], "properties": {

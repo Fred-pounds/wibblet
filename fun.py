@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun review       your week in review (fun review now to write one)
   fun study        revision plans for your exams (fun study plan "Algorithms exam")
   fun do "..."     ask Ricky to do something: find, tidy, open, run tests (asks before changing)
   fun undo         put back what Ricky's last job changed (fun undo list)
@@ -141,6 +142,22 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def review_cmd(args):
+    """fun review: the latest week in review · fun review now: write one for the last 7 days"""
+    import review
+    if args[:1] == ["now"]:
+        print("  📜 Looking back at your week…")
+        r = review.make()
+    else:
+        r = review.latest()
+        if not r:
+            print("  Your first week in review arrives on Sunday evening. Can't wait?  fun review now")
+            return
+    print("\n".join("  " + x for x in review.as_text(r).splitlines()))
+    if r.get("todo"):
+        print(f"\n  ➕ Want it on your list?  fun todo add \"{r['todo']}\" --due monday")
 
 
 def study_cmd(args):
@@ -503,6 +520,8 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd == "review":
+        review_cmd(argv[2:])
     elif cmd == "study":
         study_cmd(argv[2:])
     elif cmd == "do":
