@@ -153,7 +153,7 @@ def t_notify_me(args):
         raise ValueError("message is empty")
     r = _post("/api/say", {"text": msg, "trick": "jump", "notify": True})
     if r is None:
-        core.notify("💙 Ricky", msg)
+        core.notify("💙 Ricky", msg, phone=True)
         return "Ricky isn't running, so I sent a plain desktop notification."
     return "Ricky told the user (speech bubble + notification)."
 

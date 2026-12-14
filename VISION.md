@@ -85,6 +85,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [x] Install choices (pet / widgets / full) and an uninstall that restores the desktop exactly
 
 ### Phase 2: the agentic pet
+- [x] Opt-in phone reminders through ntfy (only reminders, only when away, details can be hidden)
 - [x] Weekly review every Sunday: wins, what slipped, one suggestion (`fun review`, `get_week_review`)
 - [x] Study mode: exams become spaced revision plans (to-dos, 📚 quest, nudges, `make_study_plan` for agents)
 - [x] Agent board: Claude Code, Codex and Gemini CLI report to Ricky (working / needs you / done)

@@ -255,7 +255,7 @@ class BrainMixin:
             self.do_trick(trick)
         self.say(text, 7)
         if notify:
-            core.notify("💙 Ricky", text)
+            core.notify("💙 Ricky", text, phone=True)
         return False
 
     def agent_event(self, ev):

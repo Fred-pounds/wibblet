@@ -120,6 +120,23 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
+### Reminders on your phone (optional)
+
+```bash
+fun phone setup      # makes your private channel; subscribe to it in the free ntfy app
+fun phone test
+fun phone details off   # the phone only gets "Ricky has a reminder for you"
+fun phone off
+```
+
+Uses [ntfy](https://ntfy.sh), a free open-source push service (Android, iPhone, F-Droid), or
+your own ntfy server (`fun phone setup --server https://...`, `fun phone token`). Only
+reminders go to the phone: an agent needs you or finished a long job, today's study session,
+focus timers, the weekly review, and messages agents send with `notify_me`. By default only
+while you're away from the laptop (idle 5+ minutes or locked), at most 40 a day. The channel
+name is random, but messages pass through the ntfy server and aren't end-to-end encrypted:
+turn details off, or host your own. Also in right-click → ⚙️ Settings → Phone.
+
 ### Your week in review
 
 Every Sunday evening (or Monday morning if your laptop was off) Ricky looks back at the last 7
@@ -267,6 +284,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
+| `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
 | `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |
 | `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |
 | `doer.py`, `ricky/doer_ui.py` | Ricky's agent loop: fenced tools, confirm cards, journal and `fun undo` |

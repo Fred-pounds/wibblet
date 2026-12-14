@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun phone        reminders on your phone when you're away (opt-in: fun phone setup)
   fun review       your week in review (fun review now to write one)
   fun study        revision plans for your exams (fun study plan "Algorithms exam")
   fun do "..."     ask Ricky to do something: find, tidy, open, run tests (asks before changing)
@@ -142,6 +143,64 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def phone_cmd(args):
+    """fun phone [setup [--server URL] | test | on | off | details on|off | away on|off | token | new]"""
+    import getpass
+    import phone
+    sub = args[0] if args else "status"
+    val = args[1] if len(args) > 1 else ""
+    try:
+        if sub == "setup":
+            c = phone.setup(args[args.index("--server") + 1] if "--server" in args[:-1] else None)
+            own = c["server"] != phone.DEFAULT_SERVER
+            print("  📱 Phone reminders are on. To get them on your phone:")
+            print("     1. Install the free ntfy app (Google Play, F-Droid or the App Store).")
+            print(f"     2. Tap + and subscribe to:  {c['topic']}"
+                  + (f"\n        (tick \"Use another server\" and enter {c['server']})" if own else ""))
+            print(f"        or open this link on your phone:  {phone.link(c)}")
+            print("     3. Then:  fun phone test")
+            print("  🔒 Your channel name is random: keep it to yourself. Reminders pass through "
+                  + ("your server." if own else "ntfy.sh and aren't end-to-end encrypted.\n"
+                     "     Want only \"Ricky has a reminder for you\"?  fun phone details off"))
+            return
+        if sub == "test":
+            ok, why = phone.push("💙 Ricky says hi!", "Phone reminders work. I'll ping you here when you're away. 🫧",
+                                 force=True, wait=True)
+            print("  📱 Sent! Check your phone." if ok else f"  Not sent: {why}")
+            return
+        if sub in ("on", "off"):
+            if sub == "on" and not phone.config()["topic"]:
+                print("  Set it up first:  fun phone setup")
+                return
+            phone._save(on=sub == "on")
+        elif sub == "details" and val in ("on", "off"):
+            phone._save(details=val == "on")
+        elif sub == "away" and val in ("on", "off"):
+            phone._save(away_only=val == "on")
+        elif sub == "token":
+            phone.save_token(getpass.getpass("  Access token for your ntfy server (Enter to remove): "))
+            print("  🔑 Saved in ~/.funbox/secrets (readable only by you)." if phone.token() else "  Token removed.")
+            return
+        elif sub == "new":
+            phone._save(topic=phone.new_topic())
+            print("  🔁 New channel made. Subscribe to it on your phone (and remove the old one):")
+            print(f"     {phone.config()['topic']}   ({phone.link()})")
+            return
+        elif sub != "status":
+            print("  " + phone_cmd.__doc__)
+            return
+    except ValueError as e:
+        print(f"  {e}")
+        return
+    c = phone.config()
+    if not c["topic"]:
+        print("  📱 Phone reminders are off. Get reminders on your phone when you're away:  fun phone setup")
+        return
+    print(f"  📱 Phone reminders: {'on' if c['on'] else 'off'}   ·   channel {c['topic']} on {c['server']}")
+    print(f"     details {'shown' if c['details'] else 'hidden'} (fun phone details on|off)   ·   "
+          f"{'only when you are away' if c['away_only'] else 'always'} (fun phone away on|off)")
 
 
 def review_cmd(args):
@@ -520,6 +579,8 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd == "phone":
+        phone_cmd(argv[2:])
     elif cmd == "review":
         review_cmd(argv[2:])
     elif cmd == "study":

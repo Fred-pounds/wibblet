@@ -86,13 +86,13 @@ class Focus:
             if not quiet:
                 core.sound("done")
                 self.mgr.toast("🍅 Focus done! " + (msgs[0] if msgs else "") + "  ☕ 5 min break")
-                core.notify("🍅 Focus done!", "Take a 5 min break: stand up, stretch, drink water 💧")
+                core.notify("🍅 Focus done!", "Take a 5 min break: stand up, stretch, drink water 💧", phone=True)
             self.phase, self.until, self.paused_left = "break", time.time() + BREAK_MIN * 60, None
         else:
             if not quiet:
                 core.sound("chime")
                 self.mgr.toast("Break's over! Ready for another 🍅?")
-                core.notify("☕ Break's over", "Ready for another focus round? 🍅")
+                core.notify("☕ Break's over", "Ready for another focus round? 🍅", phone=True)
             self.phase, self.until, self.paused_left = None, 0, None
         self.save()
 

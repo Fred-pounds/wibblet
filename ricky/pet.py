@@ -265,6 +265,9 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         ms = self.idle.ms()
         if ms is not None:
             self.idle_ms = ms
+        if (core.settings().get("phone") or {}).get("on"):  # lets phone reminders wait until you're away
+            import phone
+            phone.note_presence(self.idle_ms)
         idle = self.idle_ms / 1000
         self.idle_peak = max(self.idle_peak, idle)
 

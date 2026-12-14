@@ -263,10 +263,17 @@ def _desktop_notify(title, body):
         pass
 
 
-def notify(title, body):
-    """A real desktop notification (GSConnect mirrors these to your phone)."""
+def notify(title, body, phone=False):
+    """A real desktop notification. phone=True: it's a reminder, so it may also go to the phone
+    (only if phone reminders are set up; see phone.py)."""
     if settings().get("notify", True):
         _desktop_notify(title, body)
+    if phone:
+        try:
+            import phone as _phone
+            _phone.push(title, body)
+        except Exception:
+            pass
 
 
 def _bump(state, key, n=1):

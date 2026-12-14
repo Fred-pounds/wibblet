@@ -90,6 +90,24 @@ def open_setup(pet, first_run=False):
     y = _row(grid, y, "Brain", brain_box, "Lets me chat, plan smart quests and write a diary. Use your own "
                                           "key; it never leaves this computer except to that provider.")
 
+    import phone
+    phone_box = Gtk.Box(spacing=10)
+    phone_lbl = Gtk.Label(xalign=0, wrap=True)
+    phone_lbl.set_max_width_chars(34)
+    phone_btn = Gtk.Button()
+
+    def refresh_phone():
+        on = phone.config()["on"]
+        phone_lbl.set_text("✅ On (when you're away)" if on and phone.config()["away_only"] else
+                           "✅ On" if on else "Off. Reminders on your phone when you step away.")
+        phone_btn.set_label("Change…" if on else "Set up…")
+    refresh_phone()
+    phone_btn.connect("clicked", lambda *_: __import__("ricky.phone_ui", fromlist=["x"])
+                      .open_phone(pet, refresh_phone))
+    phone_box.pack_start(phone_lbl, True, True, 0)
+    phone_box.pack_start(phone_btn, False, False, 0)
+    y = _row(grid, y, "Phone", phone_box, "Optional, through the free ntfy app.")
+
     status = Gtk.Label(xalign=0, wrap=True)
     status.set_max_width_chars(56)
     outer.add(status)
