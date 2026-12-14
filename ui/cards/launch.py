@@ -19,7 +19,7 @@ class LaunchWidget(Widget):
             "org.gnome.Rhythmbox3.desktop", "org.gnome.Settings.desktop"]
     FOLDERS = [("🏠", "Home", "~"), ("📥", "Downloads", "~/Downloads"), ("📄", "Docs", "~/Documents"),
                ("🛠️", "Projects", "~/Documents/Projects"), ("🏆", "Hacks", "~/Documents/hackathons"),
-               ("🖼️", "Photos", "~/Pictures")]
+               ("🖼️", "Photos", "~/Pictures"), ("🎵", "Music", "~/Music"), ("🖥️", "Desktop", "~/Desktop")]
     WEB = [("🐙", "GitHub", "https://github.com"), ("📺", "YouTube", "https://youtube.com"),
            ("💌", "Gmail", "https://mail.google.com"), ("🤖", "Claude", "https://claude.ai"),
            ("📅", "Calendar", "https://calendar.google.com"), ("🎮", "Fun Zone", "funzone")]
