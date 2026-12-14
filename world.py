@@ -7,6 +7,8 @@ import os
 import random
 import time
 
+import core
+
 import cairo
 
 INK = (0.17, 0.13, 0.25)
@@ -91,9 +93,9 @@ class Life:
         self.place, self.actors, self.smoke = place, [], []
         self.anchors = {}
         try:
-            with open(os.path.expanduser("~/.funbox/place.json")) as f:
+            with open(os.path.join(core.HOME, "place.json")) as f:
                 theme = json.load(f).get("theme", "classic")
-            with open(os.path.expanduser(f"~/.funbox/desktop/scenes/{place}-{theme}/anchors.json")) as f:
+            with open(os.path.join(core.HOME, "desktop", "scenes", f"{place}-{theme}", "anchors.json")) as f:
                 self.anchors = json.load(f)
         except (OSError, ValueError):
             pass

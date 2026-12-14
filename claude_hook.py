@@ -14,7 +14,7 @@ import sys
 import time
 import urllib.request
 
-HOME = os.path.expanduser("~/.funbox")
+HOME = os.environ.get("FUNBOX_HOME") or os.path.expanduser("~/.funbox")
 SESSIONS = os.path.join(HOME, "claude-sessions.json")
 MIN_SECS = 45
 

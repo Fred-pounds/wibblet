@@ -12,7 +12,7 @@ import sys
 import time
 from contextlib import contextmanager
 
-HOME = os.path.expanduser("~/.funbox")
+HOME = os.environ.get("FUNBOX_HOME") or os.path.expanduser("~/.funbox")  # tests point this elsewhere
 STATE_FILE = os.path.join(HOME, "state.json")
 LOCK_FILE = os.path.join(HOME, ".lock")
 LEVEL_FILE = os.path.join(HOME, "level")  # tiny cache read by the bash prompt
