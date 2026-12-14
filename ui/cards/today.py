@@ -377,11 +377,8 @@ class TodayWidget(Widget):
         core.sound("chime")
 
         def work():
-            try:  # through Ricky, so he celebrates
-                import urllib.request
-                urllib.request.urlopen(urllib.request.Request(
-                    f"http://127.0.0.1:7777/api/todo/{item['id']}/done", data=b"{}", method="POST"), timeout=3).read()
-            except Exception:
+            # through Ricky, so he celebrates (or straight to the list if he isn't running)
+            if core.pet_post(f"/api/todo/{item['id']}/done") is None:
                 core.complete_todo(item["id"])
             GLib.idle_add(lambda: self.app.redraw(self) or False)
         threading.Thread(target=work, daemon=True).start()

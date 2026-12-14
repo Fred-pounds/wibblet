@@ -749,6 +749,40 @@ def story_info(state=None):
 
 
 # ---------------------------------------------------------------- settings + sounds
+TOKEN_FILE = os.path.join(HOME, "secrets", "api.token")
+
+
+def api_token():
+    """Secret for programs talking to Ricky's local server (MCP, hooks, fun, VS Code). Made once, 0600."""
+    try:
+        with open(TOKEN_FILE) as f:
+            t = f.read().strip()
+        if t:
+            return t
+    except OSError:
+        pass
+    import secrets as _secrets
+    os.makedirs(os.path.dirname(TOKEN_FILE), mode=0o700, exist_ok=True)
+    t = _secrets.token_urlsafe(32)
+    fd = os.open(TOKEN_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(t)
+    return t
+
+
+def pet_post(path, payload=None, timeout=3, url=None):
+    """POST to Ricky's local server with the token. Returns the JSON reply, or None if Ricky isn't running."""
+    import urllib.request
+    url = url or os.environ.get("FUNBOX_PET_URL", "http://127.0.0.1:7777")
+    try:
+        req = urllib.request.Request(url + path, data=json.dumps(payload or {}).encode(), method="POST",
+                                     headers={"Content-Type": "application/json", "X-Funbox-Token": api_token()})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except Exception:
+        return None
+
+
 def settings():
     try:
         with open(SETTINGS_FILE) as f:

@@ -388,9 +388,7 @@ def main(argv):
                 due, words = " ".join(words[k + 1:]), words[:k]
             it = core.add_todo(" ".join(words), due)
             print(f"  📝 Added #{it['id']}: {it['text']}" + (f"  (due {it['due']})" if it["due"] else ""))
-            subprocess.run(["curl", "-s", "-m", "1", "-X", "POST", "-H", "Content-Type: application/json",
-                            "-d", json.dumps({"text": f"📝 New to-do: {it['text'][:50]}", "trick": "jump"}),
-                            "http://127.0.0.1:7777/api/say"], capture_output=True)
+            core.pet_post("/api/say", {"text": f"📝 New to-do: {it['text'][:50]}", "trick": "jump"}, timeout=1)
         elif sub in ("done", "rm", "remove") and len(argv) > 3 and argv[3].isdigit():
             if sub == "done":
                 hit, msgs = core.complete_todo(int(argv[3]))

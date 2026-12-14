@@ -19,10 +19,19 @@ SESSIONS = os.path.join(HOME, "claude-sessions.json")
 MIN_SECS = 45
 
 
+def token():
+    try:
+        with open(os.path.join(HOME, "secrets", "api.token")) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
 def post(payload):
     try:
         req = urllib.request.Request("http://127.0.0.1:7777/api/claude", data=json.dumps(payload).encode(),
-                                     headers={"Content-Type": "application/json"}, method="POST")
+                                     headers={"Content-Type": "application/json", "X-Funbox-Token": token()},
+                                     method="POST")
         urllib.request.urlopen(req, timeout=1).read()
     except Exception:
         pass

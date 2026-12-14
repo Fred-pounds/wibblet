@@ -84,13 +84,13 @@ __funbox_react() {
   __funbox_t0=""
   if (( dur >= 60 )); then
     printf '\e[38;5;118m  ⏱️  done in %dm %02ds\e[0m\n' $((dur / 60)) $((dur % 60))
-    (curl -s -m 1 -X POST http://127.0.0.1:7777/api/react/long_done >/dev/null 2>&1 &)
+    (curl -s -m 1 -X POST -H "X-Funbox-Token: $(cat "${FUNBOX_HOME:-$HOME/.funbox}/secrets/api.token" 2>/dev/null)" http://127.0.0.1:7777/api/react/long_done >/dev/null 2>&1 &)
     command -v notify-send >/dev/null &&
       notify-send -a Funbox -i utilities-terminal "$([[ $rc == 0 ]] && echo ✅ || echo ❌) Finished: ${cmd:0:60}" \
         "Took $((dur / 60))m $((dur % 60))s" 2>/dev/null
   elif (( rc != 0 && rc != 130 && rc != 148 && SECONDS - __funbox_last_fail > 120 )); then
     __funbox_last_fail=$SECONDS
-    (curl -s -m 1 -X POST http://127.0.0.1:7777/api/react/cmd_fail >/dev/null 2>&1 &)
+    (curl -s -m 1 -X POST -H "X-Funbox-Token: $(cat "${FUNBOX_HOME:-$HOME/.funbox}/secrets/api.token" 2>/dev/null)" http://127.0.0.1:7777/api/react/cmd_fail >/dev/null 2>&1 &)
   fi
 }
 trap '__funbox_preexec' DEBUG

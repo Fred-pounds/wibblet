@@ -52,7 +52,10 @@ function react(face, text, secs = 5, bad = false, desktop = null) {
   render();
   setTimeout(render, secs * 1000 + 50);
   if (desktop && vscode.workspace.getConfiguration('ricky').get('desktopReactions')) {
-    const req = http.request({ host: '127.0.0.1', port: 7777, method: 'POST', path: `/api/react/${desktop}`, timeout: 1500 });
+    let token = '';
+    try { token = fs.readFileSync(path.join(os.homedir(), '.funbox', 'secrets', 'api.token'), 'utf8').trim(); } catch (e) {}
+    const req = http.request({ host: '127.0.0.1', port: 7777, method: 'POST', path: `/api/react/${desktop}`,
+                               timeout: 1500, headers: { 'X-Funbox-Token': token } });
     req.on('error', () => {});
     req.end();
   }

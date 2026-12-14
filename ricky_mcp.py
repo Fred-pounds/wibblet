@@ -12,7 +12,6 @@ import json
 import os
 import sys
 import time
-import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
@@ -30,13 +29,7 @@ INSTRUCTIONS = (
 
 
 def _post(path, payload):
-    try:
-        req = urllib.request.Request(PET_URL + path, data=json.dumps(payload).encode(),
-                                     headers={"Content-Type": "application/json"}, method="POST")
-        with urllib.request.urlopen(req, timeout=3) as r:
-            return json.load(r)
-    except Exception:
-        return None
+    return core.pet_post(path, payload, url=PET_URL)
 
 
 def _when(t):

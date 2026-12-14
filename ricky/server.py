@@ -1,6 +1,7 @@
 """Ricky's local web server (127.0.0.1): the start page, Fun Zone and the /api used by
 the games, VS Code, the terminal, Claude hooks and the MCP server."""
 import ricky  # noqa: F401  (GTK setup)
+import hmac
 import json
 import os
 import random
@@ -28,6 +29,26 @@ class StartPageHandler(SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")  # no other site can frame Ricky's buttons
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
+    def _host_ok(self):
+        """Only answer requests addressed to this machine (stops DNS-rebinding sites reading your data)."""
+        return self.headers.get("Host", "") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+
+    def _caller_ok(self):
+        """Who may change things: Ricky's own pages, or local programs that know the secret token."""
+        origin = self.headers.get("Origin")
+        if origin:
+            return origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}")
+        if self.headers.get("Sec-Fetch-Site") == "same-origin":
+            return True
+        tok = self.headers.get("X-Funbox-Token", "")
+        return bool(tok) and hmac.compare_digest(tok, core.api_token())
+
     def _json(self, obj, code=200):
         body = json.dumps(obj).encode()
         self.send_response(code)
@@ -38,6 +59,8 @@ class StartPageHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if not self._host_ok():
+            return self._json({"error": "forbidden"}, 403)
         if self.path.startswith("/api/state"):
             return self._json(core.public_state())
         if self.path.startswith("/api/todos"):
@@ -61,9 +84,8 @@ class StartPageHandler(SimpleHTTPRequestHandler):
         return super().do_GET()
 
     def do_POST(self):
-        # Only accept requests from our own page (blocks drive-by posts from other sites).
-        origin = self.headers.get("Origin")
-        if origin and origin not in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
+        # Only Ricky's own pages and local programs with the token (blocks other sites and other users).
+        if not self._host_ok() or not self._caller_ok():
             return self._json({"error": "forbidden"}, 403)
         if self.path.startswith("/api/quest/"):
             msgs = core.manual_quest(self.path.rsplit("/", 1)[-1])
@@ -155,6 +177,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
 
 
 def start_server():
+    core.api_token()  # make sure the token exists before anyone needs it
     try:
         srv = ThreadingHTTPServer(("127.0.0.1", PORT), StartPageHandler)
     except OSError:
