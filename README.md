@@ -166,9 +166,23 @@ for good: your data stays, or goes to the Trash with `--purge`.
 
 ## Contributing
 
-Ideas, bug reports and pull requests are welcome. Good first areas: new mini-games
-(`startpage/play/`), new story places (`desktop/places.py`), and the roadmap in
-[VISION.md](VISION.md).
+Ideas, bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for
+how to run Funbox from source without touching your own Ricky, the "safe paws" rules, and a
+list of good first tasks. The roadmap is in [VISION.md](VISION.md).
+
+### Plugins
+
+Add quests, things Ricky says, desktop cards and reactions without changing Funbox itself:
+
+```bash
+fun plugins add examples/plugins/hello    # copies it in and asks before turning it on
+fun plugins                                # list · fun plugins on|off|remove NAME
+```
+
+A plugin is one `plugin.py` file; see [examples/plugins/hello](examples/plugins/hello/plugin.py)
+and the notes at the top of [plugins.py](plugins.py). Plugins are code that runs as you, so
+each one stays off until you turn it on, and a broken one is skipped and logged to
+`~/.funbox/plugins.log`.
 
 ### Where things live
 
@@ -179,6 +193,7 @@ Ideas, bug reports and pull requests are welcome. Good first areas: new mini-gam
 | `core.py` | XP, quests, to-dos, story, settings: the shared state |
 | `brain.py` | persona, diary, journal, budget; calls the chosen model |
 | `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
+| `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py`, `claude_hook.py` | Downloads tidy, friends mode, MCP server, Claude Code hooks |
 | `fun.py` | the `fun` command |
 | `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |

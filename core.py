@@ -31,6 +31,28 @@ QUEST_POOL = [
     {"id": "focus", "name": "2 focus hours", "icon": "🎯", "goal": 2, "xp": 40},
 ]
 QUESTS_BY_ID = {q["id"]: q for q in QUEST_POOL}
+
+
+def _pool():
+    """Built-in quests plus any from enabled plugins."""
+    try:
+        import plugins
+        return QUEST_POOL + plugins.quests()
+    except Exception:
+        return QUEST_POOL
+
+
+def _quest_def(quest_id):
+    return QUESTS_BY_ID.get(quest_id) or next((q for q in _pool() if q["id"] == quest_id), None)
+
+
+def _emit(event, **data):
+    """Let plugins react (they run in the background; errors are logged, never raised)."""
+    try:
+        import plugins
+        plugins.emit(event, **data)
+    except Exception:
+        pass
 SMART_XP = 35
 
 
@@ -40,7 +62,9 @@ def quest_meta(state, quest_id):
         sq = state.get("smart_quest") or {}
         return {"id": "smart", "name": sq.get("name", "Smart quest"), "icon": sq.get("icon", "🧠"), "goal": 1,
                 "xp": SMART_XP, "manual": True, "smart": True, "why": sq.get("why", "")}
-    return QUESTS_BY_ID[quest_id]
+    # a quest from a plugin that has since been turned off still shows, it just can't be found
+    return _quest_def(quest_id) or {"id": quest_id, "name": "Quest from a removed plugin", "icon": "🧩",
+                                     "goal": 1, "xp": 5, "manual": True}
 QUESTS_PER_DAY = 4
 
 # Unlocks: level -> (key, label). The pet and start page read these.
@@ -162,8 +186,9 @@ def _roll_quests(state):
     else:
         state["streak"] = 0
     rng = random.Random(today)
-    manual = [q for q in QUEST_POOL if q.get("manual")]
-    auto = [q for q in QUEST_POOL if not q.get("manual")]
+    pool = _pool()
+    manual = [q for q in pool if q.get("manual")]
+    auto = [q for q in pool if not q.get("manual")]
     picks = [rng.choice(manual)] + rng.sample(auto, QUESTS_PER_DAY - 1)
     state["day"] = today
     state["quests"] = [{"id": q["id"], "progress": 0, "done": False} for q in picks]
@@ -320,6 +345,7 @@ def _award(state, xp, reason):
         msgs.append(line)
         _push(state, "levelup", line)
         _desktop_notify(f"🎉 Level {after}!", line)
+        _emit("level_up", level=after)
         msgs += _drop_sticker(state, "level up", min_rarity="rare")
     else:
         _push(state, "xp", msgs[0])
@@ -338,6 +364,7 @@ def _progress(state, quest_id, n=1):
             _bump(state, "quests_done")
             text = f"Quest complete: {meta['icon']} {meta['name']}"
             _push(state, "quest", text)
+            _emit("quest_done", id=quest_id, name=meta["name"])
             msgs.append(text)
             msgs += _award(state, meta["xp"], f"quest: {meta['name']}")
             msgs += _drop_sticker(state, "quest")
@@ -447,6 +474,7 @@ def complete_todo(tid):
     with state_lock() as s:
         _bump(s, "todos_done")
         msgs = _award(s, TODO_XP, f"done: {hit['text'][:40]}")
+    _emit("todo_done", text=hit["text"], source=hit.get("source", "you"))
     return hit, msgs
 
 
@@ -853,7 +881,7 @@ def sound(name):
 
 
 def manual_quest(quest_id):
-    meta = QUESTS_BY_ID.get(quest_id)
+    meta = _quest_def(quest_id)
     if quest_id != "smart" and (not meta or not meta.get("manual")):
         return []
     return progress(quest_id)
@@ -865,7 +893,7 @@ def set_smart_quest(name, icon, why=""):
         if s.get("smart_day") == _today():
             return False
         slot = next((i for i, q in enumerate(s["quests"])
-                     if (q["id"] == "smart" or QUESTS_BY_ID.get(q["id"], {}).get("manual")) and not q["done"]), None)
+                     if (q["id"] == "smart" or (_quest_def(q["id"]) or {}).get("manual")) and not q["done"]), None)
         if slot is None:
             return False
         s["smart_quest"] = {"name": name[:48], "icon": icon[:4] or "🧠", "why": why[:160]}

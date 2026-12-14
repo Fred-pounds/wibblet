@@ -350,8 +350,21 @@ class Manager:
         self.stickers = {}
         self.sticker_mtime = None
         self.windows = []
-        for cls in self.CLASSES:
-            win = WidgetWindow(self, cls)
+        try:  # cards from enabled plugins
+            import plugins
+            extra = plugins.cards()
+        except Exception:
+            extra = []
+        for i, cls in enumerate(extra):
+            GRID.setdefault(cls.id, (820 + 36 * i, 640 + 30 * i))
+        for cls in self.CLASSES + extra:
+            try:
+                win = WidgetWindow(self, cls)
+            except Exception:  # a broken plugin card must not take the desktop down
+                if cls in extra:
+                    plugins._log(cls.id.split(".")[0], "card failed to start")
+                    continue
+                raise
             self.windows.append(win)
         for win in self.windows:
             entry = self.saved.get(win.card.id, {})

@@ -130,6 +130,7 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         GLib.timeout_add_seconds(4, self.panel_tick)
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGUSR1, lambda: self.open_chat() or True)
         GLib.idle_add(lambda: self.world_tick() and False)
+        core._emit("start")
         self.say(random.choice(["Hi! I'm Ricky! 💙 Right-click me!", "Ricky reporting for duty! 🫡"]), 5)
 
     # ---------- following the active window
@@ -400,7 +401,12 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
                     return True
                 except Exception:
                     pass
-            self.say(random.choice(LINES["idle"]), 4)
+            try:
+                import plugins
+                extra = plugins.lines()
+            except Exception:
+                extra = []
+            self.say(random.choice(LINES["idle"] + extra), 4)
         return True
 
     def tick(self):

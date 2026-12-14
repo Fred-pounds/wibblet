@@ -131,6 +131,8 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             lines = {"commit": ("dance", "Commit! 🕺 Ship it!"), "test_pass": ("jump", "Tests passed! 🎉"),
                      "test_fail": (None, "Tests failed... we fix it together 💪"),
                      "cmd_fail": (None, "Oops, that command failed 😬"), "long_done": ("jump", "Your long command finished! ✅")}
+            if kind in lines:
+                core._emit(kind)
             if kind in lines and PET:
                 trick, line = lines[kind]
                 GLib.idle_add(lambda: (PET.do_trick(trick) if trick else None, PET.say(line, 5)) and False)

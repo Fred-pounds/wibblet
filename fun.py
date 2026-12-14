@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun plugins      add-ons: new quests, cards and reactions (fun plugins add FOLDER)
   fun brain        which AI powers Ricky; switch with: fun brain use ollama|gemini|claude|groq|...
   fun chat         open the chat window
   fun tidy         sort Downloads into folders (all · undo · on|off)
@@ -136,6 +137,63 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def plugins_cmd(args):
+    """fun plugins [add FOLDER | on NAME | off NAME | remove NAME]"""
+    import shutil
+    import plugins
+    sub = args[0] if args else "list"
+    if sub == "list":
+        names, on = plugins.available(), plugins.enabled()
+        if not names:
+            print("  🧩 No plugins yet. Try the example:  fun plugins add examples/plugins/hello")
+        for n in names:
+            print(f"  {'✔' if n in on else ' '} {n}")
+        print("  fun plugins add FOLDER · on NAME · off NAME · remove NAME   (restart Ricky after: fun-pet)")
+        return
+    if sub == "add" and len(args) > 1:
+        src = os.path.abspath(os.path.expanduser(args[1]))
+        name = os.path.basename(src.rstrip("/")).lower()
+        if not os.path.isfile(os.path.join(src, "plugin.py")):
+            print(f"  No plugin.py in {src}")
+            return
+        import re
+        if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,40}", name):
+            print("  Plugin folder names use a-z, 0-9, - and _ only.")
+            return
+        dest = os.path.join(plugins.DIR, name)
+        if os.path.exists(dest):
+            print(f"  {name} is already installed (remove it first: fun plugins remove {name})")
+            return
+        os.makedirs(plugins.DIR, exist_ok=True)
+        shutil.copytree(src, dest)
+        print(f"  🧩 Copied {name} into {dest}")
+        print("  ⚠️  A plugin is Python code that runs as you, with your files. Only turn on plugins you trust.")
+        try:
+            ok = input(f"  Turn {name} on now? [y/N] ").strip().lower() == "y"
+        except (EOFError, KeyboardInterrupt):
+            ok = False
+        if ok:
+            plugins.set_enabled(name, True)
+            print(f"  ✔ {name} is on. Restart Ricky to see it: fun-pet")
+        else:
+            print(f"  Left off. Turn it on later: fun plugins on {name}")
+        return
+    if sub in ("on", "off", "remove") and len(args) > 1:
+        name = args[1]
+        if name not in plugins.available():
+            print(f"  No plugin called {name}. See: fun plugins")
+            return
+        if sub == "remove":
+            plugins.set_enabled(name, False)
+            subprocess.run(["gio", "trash", os.path.join(plugins.DIR, name)])
+            print(f"  🗑️ {name} moved to the Trash.")
+            return
+        plugins.set_enabled(name, sub == "on")
+        print(f"  {'✔' if sub == 'on' else '✖'} {name} is {sub}. Restart Ricky to apply: fun-pet")
+        return
+    print("  fun plugins [add FOLDER | on NAME | off NAME | remove NAME]")
 
 
 def brain_cmd(args):
@@ -281,6 +339,8 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd in ("plugins", "plugin"):
+        plugins_cmd(argv[2:])
     elif cmd == "place":
         if len(argv) < 3:
             p = core.settings().get("place")
