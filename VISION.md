@@ -77,7 +77,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [ ] Optional, clearly opt-in screen-time tracking
 
 ### Phase 1: fix the gaps
-- [ ] Split `widgets.py` (3,000 lines) and `pet.py` into modules; add a test suite
+- [x] Split `widgets.py` (3,000 lines) and `pet.py` into the `ui/` and `ricky/` packages; add a test suite
 - [ ] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
 - [ ] Wayland-native windows where possible (today: XWayland + a GNOME extension)
 - [ ] Packaging: `.deb`, Flatpak, or `pipx install funbox`

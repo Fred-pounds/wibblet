@@ -9,7 +9,7 @@ python3 -c "import gi; gi.require_foreign('cairo')" 2>/dev/null || {
   echo "Ricky needs one package first:  sudo apt install python3-gi-cairo"; exit 1; }
 
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
-cp -r "$SRC"/core.py "$SRC"/fun.py "$SRC"/pet.py "$SRC"/arcade.py "$SRC"/widgets.py "$SRC"/world.py "$SRC"/brain.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/connect_claude.py "$SRC"/gallery_sync.py "$SRC"/funbox.bash "$SRC"/startpage "$SRC"/uninstall.sh "$APP/"
+cp -r "$SRC"/core.py "$SRC"/fun.py "$SRC"/pet.py "$SRC"/arcade.py "$SRC"/widgets.py "$SRC"/world.py "$SRC"/brain.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/connect_claude.py "$SRC"/gallery_sync.py "$SRC"/funbox.bash "$SRC"/startpage "$SRC"/ui "$SRC"/ricky "$SRC"/uninstall.sh "$APP/"
 
 cat > "$HOME/.local/bin/fun" <<EOF
 #!/usr/bin/env bash

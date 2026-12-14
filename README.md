@@ -93,6 +93,27 @@ Ideas, bug reports and pull requests are welcome. Good first areas: new mini-gam
 (`startpage/play/`), new story places (`desktop/places.py`), and the roadmap in
 [VISION.md](VISION.md).
 
+### Where things live
+
+| Path | What it is |
+|---|---|
+| `ricky/` | Ricky the pet: `pet.py` (window, moods, timers), `look.py` (drawing), `smarts.py` (brain, diary), `menu.py`, `server.py` (local API + start page), `chat.py`, `music.py` |
+| `ui/` | The desktop layer: one file per card in `ui/cards/`, plus `sky.py`, `popups.py`, `focus.py`, `manager.py` |
+| `core.py` | XP, quests, to-dos, story, settings: the shared state |
+| `brain.py` | Gemini calls, persona, diary and journal |
+| `sorter.py`, `friends.py`, `ricky_mcp.py`, `claude_hook.py` | Downloads tidy, friends mode, MCP server, Claude Code hooks |
+| `fun.py` | the `fun` command |
+| `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |
+
+### Tests
+
+```bash
+python3 -m unittest -v
+```
+
+Tests use throwaway folders (`FUNBOX_HOME`, `FUNBOX_DOWNLOADS`) and never touch your real
+Funbox data. `tools/check_names.py` catches names used without being imported.
+
 ## License
 
 MIT. Ricky is an original character made for this project.

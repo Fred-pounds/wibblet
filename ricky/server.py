@@ -1,0 +1,162 @@
+"""Ricky's local web server (127.0.0.1): the start page, Fun Zone and the /api used by
+the games, VS Code, the terminal, Claude hooks and the MCP server."""
+import ricky  # noqa: F401  (GTK setup)
+import json
+import os
+import random
+import subprocess
+import sys
+import threading
+import time
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from gi.repository import GLib
+
+import brain
+import core
+
+from ricky.config import LIVE, PORT, read_live
+
+
+PET = None  # the Ricky window, for the local server's reactions
+
+
+# ---------------------------------------------------------------- web server
+class StartPageHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=os.path.join(ricky.ROOT, "startpage"), **kw)
+
+    def log_message(self, *a):
+        pass
+
+    def _json(self, obj, code=200):
+        body = json.dumps(obj).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        if self.path.startswith("/api/state"):
+            return self._json(core.public_state())
+        if self.path.startswith("/api/todos"):
+            return self._json({"todos": core.todos(include_done=True)})
+        if self.path.startswith("/api/trophies"):
+            return self._json({"trophies": core.trophies(), "stats": core.read_state().get("stats", {})})
+        if self.path.startswith("/api/diary"):
+            return self._json({"entries": brain.diary_entries(), "connected": brain.connected()})
+        if self.path.split("?")[0] == "/dark.css":  # dark mode for every page (empty when it's off)
+            body = b""
+            if core.settings().get("dark", True):
+                with open(os.path.join(ricky.ROOT, "startpage", "dark.css"), "rb") as f:
+                    body = f.read()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/css")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        return super().do_GET()
+
+    def do_POST(self):
+        # Only accept requests from our own page (blocks drive-by posts from other sites).
+        origin = self.headers.get("Origin")
+        if origin and origin not in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}"):
+            return self._json({"error": "forbidden"}, 403)
+        if self.path.startswith("/api/quest/"):
+            msgs = core.manual_quest(self.path.rsplit("/", 1)[-1])
+            return self._json({"msgs": msgs, "state": core.public_state()})
+        if self.path.startswith("/api/play/"):  # /api/play/<game>/<score>
+            parts = self.path.split("?")[0].strip("/").split("/")
+            if len(parts) == 4 and parts[3].isdigit():
+                msgs = core.on_game(parts[2], int(parts[3]))
+                return self._json({"msgs": msgs, "state": core.public_state()})
+        if self.path.startswith("/api/say") or self.path.startswith("/api/claude") or self.path.startswith("/api/todo"):
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n)) if 0 < n <= 8192 else {}
+            except ValueError:
+                body = {}
+            if self.path.startswith("/api/say"):  # Ricky says something (from Claude, scripts...)
+                text = str(body.get("text", ""))[:160]
+                if text and PET:
+                    GLib.idle_add(lambda: PET.announce(text, body.get("trick", "jump"), bool(body.get("notify"))) and False)
+                return self._json({"ok": bool(text)})
+            if self.path.startswith("/api/claude"):  # Claude Code hooks
+                if PET:
+                    GLib.idle_add(lambda: PET.claude_event(body) and False)
+                return self._json({"ok": True})
+            parts = self.path.split("?")[0].strip("/").split("/")  # api/todo/<id>/<done|remove> or api/todo/add
+            if parts[2:3] == ["add"]:
+                try:
+                    item = core.add_todo(body.get("text", ""), body.get("due"), "you")
+                except ValueError:
+                    return self._json({"error": "empty"}, 400)
+                return self._json({"item": item})
+            if len(parts) == 4 and parts[2].isdigit():
+                if parts[3] == "done":
+                    hit, msgs = core.complete_todo(int(parts[2]))
+                    if hit and PET:
+                        GLib.idle_add(lambda: PET.announce(f"✅ {hit['text'][:50]}\n+{core.TODO_XP} XP!", "dance") and False)
+                    return self._json({"ok": bool(hit), "msgs": msgs})
+                if parts[3] == "remove":
+                    return self._json({"ok": core.remove_todo(int(parts[2]))})
+            return self._json({"error": "unknown"}, 404)
+        if self.path.startswith("/api/react/"):  # VS Code / terminal reactions
+            kind = self.path.split("?")[0].rsplit("/", 1)[-1]
+            lines = {"commit": ("dance", "Commit! 🕺 Ship it!"), "test_pass": ("jump", "Tests passed! 🎉"),
+                     "test_fail": (None, "Tests failed... we fix it together 💪"),
+                     "cmd_fail": (None, "Oops, that command failed 😬"), "long_done": ("jump", "Your long command finished! ✅")}
+            if kind in lines and PET:
+                trick, line = lines[kind]
+                GLib.idle_add(lambda: (PET.do_trick(trick) if trick else None, PET.say(line, 5)) and False)
+            return self._json({"ok": kind in lines})
+        if self.path.startswith("/api/stick/"):  # put a sticker on the desktop
+            sid = self.path.split("?")[0].rsplit("/", 1)[-1]
+            st = core.read_state()
+            if sid not in core.STICKERS_BY_ID or st.get("stickers", {}).get(sid, 0) < 1:
+                return self._json({"error": "you don't have that sticker yet"}, 400)
+            placed = (read_live("stickers") or {}).get("placed", [])
+            if sum(1 for p in placed if p["id"] == sid) >= st["stickers"][sid]:
+                return self._json({"msgs": ["All your copies of that one are already on the desktop!"]})
+            # land in the open meadow (bottom right), clear of the cards; drag it anywhere after
+            placed.append({"id": sid, "x": random.randint(1160, 1760), "y": random.randint(760, 850),
+                           "rot": random.uniform(-14, 14), "key": f"{sid}-{time.time():.0f}"})
+            with open(LIVE["stickers"], "w") as f:
+                json.dump({"placed": placed}, f)
+            return self._json({"msgs": ["Stuck it on your desktop! Drag it anywhere ✨"]})
+        if self.path.startswith("/api/place/"):  # revisit a place from the journey (or follow the story again)
+            pid = self.path.split("?")[0].rsplit("/", 1)[-1]
+            info = core.story_info()
+            if pid == "story":
+                core.set_setting("place_view", None)
+            elif pid in info["visited"] or pid == "meadow":
+                core.set_setting("place_view", pid)
+            else:
+                return self._json({"error": "Ricky hasn't been there yet!"}, 400)
+            subprocess.Popen([sys.executable, os.path.expanduser("~/.funbox/desktop/wallpaper.py"), "--apply"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return self._json({"msgs": ["Travelling there... 🧳 (the wallpaper repaints in about 20 seconds)"]})
+        if self.path.startswith("/api/scene/"):
+            sid = self.path.split("?")[0].rsplit("/", 1)[-1]
+            if sid not in core.read_state().get("scenes", ["classic"]):
+                return self._json({"error": "locked"}, 400)
+            core.set_setting("scene", sid)
+            subprocess.Popen([sys.executable, os.path.expanduser("~/.funbox/desktop/wallpaper.py"), "--apply"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            return self._json({"msgs": ["Painting your new wallpaper... 🎨 (about 20 seconds)"]})
+        if self.path.startswith("/api/sounds/"):
+            on = self.path.rstrip("/").endswith("on")
+            core.set_setting("sounds", on)
+            return self._json({"msgs": ["Sounds on 🔊" if on else "Sounds muted 🔇"]})
+        return self._json({"error": "not found"}, 404)
+
+
+def start_server():
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", PORT), StartPageHandler)
+    except OSError:
+        return
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
