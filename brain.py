@@ -296,6 +296,8 @@ FLAVOURS = {
 def persona():
     st = core.settings()
     about = st.get("about_me") or "a person who uses this computer every day"
+    if st.get("user_name"):
+        about = f"{st['user_name']} (call them that), {about}"
     place = (st.get("place") or {}).get("name")
     text = (
         "You are Ricky, a tiny round blue cartoon blob with an antenna who lives on the user's Linux desktop "

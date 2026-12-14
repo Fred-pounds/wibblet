@@ -13,6 +13,8 @@ if [ "$1" = "--remove" ]; then
   rm -rf "$THEME"
   echo "Folder icons back to $before."; exit 0
 fi
+# remember the look before Funbox (only the first time) so uninstall can put it back
+python3 "$HOME/.funbox/app/snapshot.py" save >/dev/null 2>&1 || true
 
 current="$(gsettings get $KEY)"
 base="$(echo "$current" | tr -d "'")"

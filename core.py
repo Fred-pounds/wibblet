@@ -749,6 +749,41 @@ def story_info(state=None):
 
 
 # ---------------------------------------------------------------- settings + sounds
+def geocode(q):
+    """Look up a city (Open-Meteo, free, no key). Returns {"name","country","lat","lon"} or None.
+    Raises OSError when offline."""
+    import urllib.parse
+    import urllib.request
+    url = "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + urllib.parse.quote(q.strip())
+    with urllib.request.urlopen(url, timeout=15) as r:
+        hit = (json.load(r).get("results") or [None])[0]
+    if not hit:
+        return None
+    return {"name": hit["name"], "country": hit.get("country", ""), "lat": hit["latitude"], "lon": hit["longitude"]}
+
+
+def apply_dark(on):
+    """Switch dark mode: setting, system colour scheme, wallpaper sky, and restart the widgets."""
+    set_setting("dark", bool(on))
+    try:  # remember the look before Funbox first changes it
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import snapshot
+        snapshot.save()
+    except Exception:
+        pass
+    subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+                    "prefer-dark" if on else "default"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    wp = os.path.join(HOME, "desktop", "wallpaper.py")
+    if os.path.exists(wp) and settings().get("install_mode", "full") == "full":  # only the fun desktop owns the wallpaper
+        subprocess.Popen([sys.executable, wp, "--apply"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+    subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py$"])
+    fw = os.path.expanduser("~/.local/bin/fun-widgets")
+    if os.path.exists(fw):
+        time.sleep(0.8)
+        subprocess.Popen([fw], start_new_session=True)
+
+
 TOKEN_FILE = os.path.join(HOME, "secrets", "api.token")
 
 

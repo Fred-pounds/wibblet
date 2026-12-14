@@ -108,6 +108,9 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         import atexit
         atexit.register(self.beats.stop)
         self.dance_move, self.dance_bar = "bounce", -1
+        if not core.settings().get("setup_done"):  # first run: say hi and open the setup window
+            from ricky.setup import open_setup
+            GLib.timeout_add_seconds(4, lambda: open_setup(self, first_run=True) and False)
         if greet:
             GLib.timeout_add_seconds(8, lambda: (self.confetti(), self.do_trick("dance"), self.say(greet, 6))[0] and False)
         core.ensure_since()

@@ -1,0 +1,157 @@
+"""The first-run setup window, which is also Ricky's Settings window (right-click → ⚙️ Settings)."""
+import ricky  # noqa: F401  (GTK setup)
+import threading
+from gi.repository import GLib, Gtk
+
+import brain
+import core
+import providers
+
+FLAVOURS = [("", "None"), ("ghana", "Ghana 🇬🇭 (holidays, a bit of local slang)")]
+
+
+def _row(grid, y, label, widget, hint=None):
+    lbl = Gtk.Label(label=label, xalign=1)
+    lbl.get_style_context().add_class("dim-label")
+    grid.attach(lbl, 0, y, 1, 1)
+    grid.attach(widget, 1, y, 1, 1)
+    if hint:
+        h = Gtk.Label(xalign=0, wrap=True)
+        h.set_max_width_chars(48)
+        h.set_markup(f"<small>{hint}</small>")
+        h.get_style_context().add_class("dim-label")
+        grid.attach(h, 1, y + 1, 1, 1)
+        return y + 2
+    return y + 1
+
+
+def open_setup(pet, first_run=False):
+    from ricky.chat import connect_brain_dialog
+    st = core.settings()
+    win = Gtk.Window(title="Welcome to Funbox 👋" if first_run else "Ricky's settings ⚙️")
+    win.set_default_size(560, -1)
+    win.set_position(Gtk.WindowPosition.CENTER)
+    win.set_keep_above(True)
+    outer = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    for side in ("start", "end", "top", "bottom"):
+        getattr(outer, f"set_margin_{side}")(22)
+    win.add(outer)
+
+    head = Gtk.Label(xalign=0, wrap=True)
+    head.set_max_width_chars(56)
+    head.set_markup("<span size='x-large' weight='bold'>Hi! I'm Ricky 💙</span>\n"
+                    "Let's set things up. Everything here is optional and you can change it any time "
+                    "(right-click me → ⚙️ Settings)." if first_run else
+                    "<span size='large' weight='bold'>Settings</span>")
+    outer.add(head)
+
+    grid = Gtk.Grid(column_spacing=14, row_spacing=8)
+    outer.add(grid)
+    y = 0
+    name = Gtk.Entry(text=st.get("user_name") or "", placeholder_text="e.g. Ama")
+    y = _row(grid, y, "What should I call you?", name)
+    place = Gtk.Entry(text=(st.get("place") or {}).get("name", ""), placeholder_text="e.g. Accra, Nairobi, Berlin")
+    place.set_hexpand(True)
+    y = _row(grid, y, "Your city", place, "For the weather and the sky on your desktop. Leave empty to skip.")
+    about = Gtk.Entry(text=st.get("about_me") or "", placeholder_text="e.g. a nursing student who loves football")
+    y = _row(grid, y, "About you", about, "One line, so my chats and diary fit your life. Stays with the "
+                                         "brain you choose.")
+    look = Gtk.ComboBoxText()
+    look.append("dark", "Dark 🌙 (easy on the eyes)")
+    look.append("light", "Light ☀️ (sky follows the clock)")
+    look.set_active_id("dark" if st.get("dark", True) else "light")
+    y = _row(grid, y, "Look", look)
+    flav = Gtk.ComboBoxText()
+    for fid, flabel in FLAVOURS:
+        flav.append(fid or "none", flabel)
+    flav.set_active_id(st.get("flavour") or "none")
+    y = _row(grid, y, "Local touches", flav)
+    sounds = Gtk.Switch(active=bool(st.get("sounds", True)), halign=Gtk.Align.START)
+    y = _row(grid, y, "Sounds", sounds)
+
+    brain_box = Gtk.Box(spacing=10)
+    brain_lbl = Gtk.Label(xalign=0, wrap=True)
+    brain_lbl.set_max_width_chars(34)
+    brain_btn = Gtk.Button()
+
+    def refresh_brain():
+        p = providers.current()
+        if brain.connected():
+            brain_lbl.set_markup(f"✅ {GLib.markup_escape_text(providers.label(p))}")
+            brain_btn.set_label("Change…")
+        else:
+            brain_lbl.set_markup("Not connected. Free options: Groq, Gemini, or Ollama on this computer.")
+            brain_btn.set_label("Connect…")
+    refresh_brain()
+    brain_btn.connect("clicked", lambda *_: connect_brain_dialog(pet))
+    win.connect("focus-in-event", lambda *_: refresh_brain() and False)
+    brain_box.pack_start(brain_lbl, True, True, 0)
+    brain_box.pack_start(brain_btn, False, False, 0)
+    y = _row(grid, y, "Brain", brain_box, "Lets me chat, plan smart quests and write a diary. Use your own "
+                                          "key; it never leaves this computer except to that provider.")
+
+    status = Gtk.Label(xalign=0, wrap=True)
+    status.set_max_width_chars(56)
+    outer.add(status)
+    buttons = Gtk.Box(spacing=10, halign=Gtk.Align.END)
+    later = Gtk.Button(label="Skip for now" if first_run else "Close")
+    save = Gtk.Button(label="Let's go! ✨" if first_run else "Save")
+    save.get_style_context().add_class("suggested-action")
+    buttons.add(later)
+    buttons.add(save)
+    outer.add(buttons)
+
+    def finish(*_):
+        core.set_setting("setup_done", True)
+        win.destroy()
+
+    later.connect("clicked", finish)
+
+    def on_save(*_):
+        save.set_sensitive(False)
+        status.set_markup("<i>Saving…</i>")
+        want = {"user_name": name.get_text().strip()[:40] or None,
+                "about_me": about.get_text().strip()[:200] or None,
+                "flavour": None if flav.get_active_id() == "none" else flav.get_active_id(),
+                "sounds": sounds.get_active()}
+        city = place.get_text().strip()
+        dark = look.get_active_id() == "dark"
+
+        def work():
+            err = None
+            old = (core.settings().get("place") or {}).get("name", "")
+            if city and city != old:
+                try:
+                    hit = core.geocode(city)
+                    if hit:
+                        core.set_setting("place", {"name": hit["name"], "lat": hit["lat"], "lon": hit["lon"]})
+                    else:
+                        err = f"I couldn't find “{city}”. Try a bigger city nearby."
+                except Exception:
+                    err = "I couldn't look up your city (offline?). Everything else is saved."
+            elif not city:
+                core.set_setting("place", None)
+            for k, v in want.items():
+                core.set_setting(k, v)
+            if dark != bool(core.settings().get("dark", True)):
+                core.apply_dark(dark)
+            GLib.idle_add(lambda: done(err) and False)
+        threading.Thread(target=work, daemon=True).start()
+
+    def done(err):
+        if err:
+            save.set_sensitive(True)
+            status.set_markup(f"<span foreground='#e0405a'>{GLib.markup_escape_text(err)}</span>")
+            return
+        core.set_setting("setup_done", True)
+        win.destroy()
+        who = core.settings().get("user_name")
+        pet.confetti()
+        pet.do_trick("jump")
+        pet.say(f"All set{', ' + who if who else ''}! 💙" + ("" if brain.connected() else
+                " Right-click me any time to connect a brain."), 7)
+
+    save.connect("clicked", on_save)
+    win.show_all()
+    win.present()
+    return win

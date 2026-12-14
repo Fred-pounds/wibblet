@@ -649,6 +649,9 @@ def apply_scene(place=None):
             xml = xml[:-4] + "-dark.xml"
             with open(xml, "w") as f:
                 f.write(xml_text)
+    snap = os.path.join(os.path.expanduser("~/.funbox/app"), "snapshot.py")
+    if os.path.exists(snap):  # remember the wallpaper before Funbox (first time only)
+        subprocess.run([sys.executable, snap, "save"], capture_output=True)
     for key in ("picture-uri", "picture-uri-dark"):
         subprocess.run(["gsettings", "set", "org.gnome.desktop.background", key, "file://" + xml])
     with open(os.path.join(home, "place.json"), "w") as f:

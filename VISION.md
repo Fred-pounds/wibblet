@@ -73,7 +73,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [x] No personal data in the code; city, local flavour and "about me" are settings
 - [x] Single `install.sh`, `uninstall.sh`
 - [ ] Fresh screenshots + a 60-second demo video
-- [ ] Settings window (city, brain, dark mode, privacy) instead of only `fun` commands
+- [x] Settings window (city, brain, dark mode, privacy) instead of only `fun` commands
 - [ ] Optional, clearly opt-in screen-time tracking
 
 ### Phase 1: fix the gaps
@@ -81,7 +81,8 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [x] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
 - [ ] Wayland-native windows where possible (today: XWayland + a GNOME extension)
 - [ ] Packaging: `.deb`, Flatpak, or `pipx install funbox`
-- [ ] First-run setup wizard (name, city, brain, which features to turn on)
+- [x] First-run setup wizard (name, city, brain, which features to turn on)
+- [x] Install choices (pet / widgets / full) and an uninstall that restores the desktop exactly
 
 ### Phase 2: the agentic pet
 - [ ] Agent loop with tool calling, a confirmation card for risky steps, and live progress on the pet

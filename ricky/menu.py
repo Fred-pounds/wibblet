@@ -98,6 +98,7 @@ class MenuMixin:
             item("✍️  Write today's diary now", self.diary_now)
             item("🧠  Switch brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
             item("🔌  Disconnect brain", self.disconnect_brain)
+        item("⚙️  Settings", lambda: __import__("ricky.setup", fromlist=["open_setup"]).open_setup(self))
         item("👋  Bye Ricky (quit)", Gtk.main_quit)
         menu.show_all()
         menu.popup_at_pointer(ev)

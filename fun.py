@@ -286,21 +286,17 @@ def main(argv):
             p = core.settings().get("place")
             print(f"  📍 Your place: {p['name']}" if p else '  📍 No place set yet. Try: fun place "Nairobi"')
             return
-        import urllib.parse
-        import urllib.request
         q = " ".join(argv[2:])
-        url = "https://geocoding-api.open-meteo.com/v1/search?count=1&name=" + urllib.parse.quote(q)
         try:
-            with urllib.request.urlopen(url, timeout=15) as r:
-                hit = (json.load(r).get("results") or [None])[0]
+            hit = core.geocode(q)
         except Exception as e:
             print(f"  Couldn't look that up ({e}). Are you online?")
             return
         if not hit:
             print(f"  Hmm, I couldn't find “{q}”. Try a bigger nearby city.")
             return
-        core.set_setting("place", {"name": hit["name"], "lat": hit["latitude"], "lon": hit["longitude"]})
-        print(f"  📍 Set to {hit['name']}, {hit.get('country', '')}. The sky updates within ~20 min "
+        core.set_setting("place", {"name": hit["name"], "lat": hit["lat"], "lon": hit["lon"]})
+        print(f"  📍 Set to {hit['name']}, {hit['country']}. The sky updates within ~20 min "
               "(or restart widgets: fun-widgets).")
     elif cmd == "about":
         core.set_setting("about_me", " ".join(argv[2:])[:200] or None)
@@ -316,12 +312,7 @@ def main(argv):
         if len(argv) < 3 or argv[2] not in ("on", "off"):
             print(f"  🌙 Dark mode is {'ON' if core.settings().get('dark', True) else 'OFF'}.  fun dark on|off")
             return
-        core.set_setting("dark", argv[2] == "on")
-        subprocess.run(["python3", os.path.join(core.HOME, "desktop", "wallpaper.py"), "--apply"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py"])
-        time.sleep(0.8)
-        subprocess.Popen([os.path.expanduser("~/.local/bin/fun-widgets")], start_new_session=True)
+        core.apply_dark(argv[2] == "on")
         print("  🌙 Dark mode ON: night sky, dark cards and pages." if argv[2] == "on"
               else "  ☀️ Dark mode OFF: the sky follows the clock again.")
     elif cmd == "tidy":

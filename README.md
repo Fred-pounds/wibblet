@@ -34,19 +34,24 @@ cd funbox
 ./install.sh
 ```
 
-Then log out and back in (for the GNOME extension), and set a few things:
+The installer asks how much Funbox you want:
 
-```bash
-fun place "Your City"     # real weather on the desktop
-fun about "a CS student who loves football"   # optional, helps Ricky's chat
-fun flavour ghana         # optional local flavour + holidays (or: none)
-```
+| Choice | What you get | Your desktop |
+|---|---|---|
+| `--pet` **Just Ricky** | the pet, chat, to-dos, quests, diary, the `fun` command | unchanged |
+| `--widgets` **Ricky + widgets** | adds desktop cards, the fun terminal prompt, games in the app grid | wallpaper and theme unchanged |
+| `--full` **Full fun desktop** | adds the Ricky Land wallpaper, cartoon cursor and folder icons, bubbly dock, VS Code buddy, Chrome new tab | made over (and fully restored on uninstall) |
 
-Optional extras (they need `sudo`, so you run them yourself):
+Change your mind any time by running `./install.sh --pet`, `--widgets` or `--full` again;
+moving to a smaller choice removes the extras. On first start Ricky opens a short setup window
+(your name, city, look, brain); it's in the menu later as **⚙️ Settings**. Log out and back in
+once so GNOME loads Ricky's small helper extension.
+
+Optional extras for the full desktop (they need `sudo`, so you run them yourself):
 
 ```bash
 sudo ~/.funbox/system/login-screen.sh     # Ricky on the login screen (--undo to revert)
-sudo ~/.funbox/system/boot-animation.sh   # Ricky boot animation
+sudo ~/.funbox/system/boot-animation.sh   # Ricky boot animation (--undo to revert)
 ```
 
 ### Connect the brain (optional)
@@ -105,10 +110,13 @@ and needs a shared friend code.
 ## Uninstall
 
 ```bash
-~/.funbox/app/uninstall.sh
+~/.funbox/app/uninstall.sh           # remove Funbox, keep your XP, diary and to-dos
+~/.funbox/app/uninstall.sh --purge   # also move ~/.funbox (data and saved keys) to the Trash
 ```
 
-Your XP is kept in `~/.funbox/state.json` in case you come back.
+Before Funbox changes your wallpaper, theme, dock or cursor it records how they were
+(`~/.funbox/restore.json`), and the uninstaller puts every one back exactly. Nothing is deleted
+for good: your data stays, or goes to the Trash with `--purge`.
 
 ## Contributing
 
