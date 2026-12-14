@@ -23,8 +23,20 @@ lives on your screen, knows your day, and cheers you on.
 
 ## Requirements
 
-- Ubuntu 24.04 (GNOME 46). Other GNOME distros may work; others are untested.
-- Python 3 with GTK: `sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0`
+- Linux with Python 3 and GTK 3:
+  - Ubuntu/Debian: `sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0`
+  - Fedora: `sudo dnf install python3-gobject gtk3`
+  - Arch: `sudo pacman -S python-gobject gtk3`
+- X11, or Wayland with XWayland (installed by default on Ubuntu and Fedora).
+
+| Desktop | Ricky + widgets | Which app is in front (quests, diary) | Full makeover |
+|---|---|---|---|
+| GNOME (X11 or Wayland) | ✅ | ✅ via the small Funbox GNOME extension | ✅ |
+| KDE, XFCE, Cinnamon, MATE, i3… on X11 | ✅ | ✅ via X11 | skipped (GNOME only) |
+| KDE / wlroots on Wayland | ✅ via XWayland | only for XWayland apps | skipped |
+
+Developed on Ubuntu 24.04 (GNOME 46, Wayland). Other desktops are tested in a nested X server;
+reports and fixes from real KDE/XFCE users are very welcome.
 
 ## Install
 

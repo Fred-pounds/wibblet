@@ -17,7 +17,7 @@ ITEMS=(
   "doodle|Doodle Pad|doodle|fun-play doodle|Rainbow drawing toy"
   "wheel|Break Wheel|wheel|fun-play wheel|Spin for a healthy break"
   "fortune|Fortune Cookie|fortune|fun-play fortune|Crack a cookie"
-  "stars|Star Catcher|stars|gnome-terminal --title=Star\\sCatcher -- python3 $HOME/.funbox/app/arcade.py|Terminal arcade game"
+  "stars|Star Catcher|stars|python3 $HOME/.funbox/app/arcade.py|Terminal arcade game"
   "quests|Quest Board|quests|fun-play start|Your level, quests and start page"
   "album|Sticker Album|album|fun-play album|Your stickers, weekly boss and wallpaper scenes"
   "diary|Ricky's Diary|diary|fun-play diary|Ricky writes about your day every night"
@@ -64,7 +64,7 @@ Name=$name
 Comment=$comment
 Exec=$cmd
 Icon=$ICONS/$icon.png
-Terminal=false
+Terminal=$([ "$id" = stars ] && echo true || echo false)
 Categories=Game;
 StartupNotify=true
 EOF

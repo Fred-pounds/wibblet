@@ -33,7 +33,9 @@ class Focus:
         GLib.timeout_add_seconds(1, self.tick)
 
     def notif(self):
-        return Gio.Settings.new("org.gnome.desktop.notifications")
+        """GNOME's notification settings, or None on desktops without them (then focus just doesn't mute)."""
+        from ricky.sensors import gnome_setting
+        return gnome_setting("org.gnome.desktop.notifications")
 
     def save(self):
         with open(FOCUS_FILE, "w") as f:

@@ -609,6 +609,8 @@ class Manager:
 
 
 def main():
+    from ricky.sensors import need_x11
+    need_x11()
     os.makedirs(core.HOME, exist_ok=True)
     lock = open(os.path.join(core.HOME, ".widgets.lock"), "w")
     try:

@@ -60,8 +60,8 @@ class ArcadeWidget(Widget):
                 self.pressed = gid
                 GLib.timeout_add(160, lambda: setattr(self, "pressed", None) or self.app.redraw(self) or False)
                 if gid == "stars":
-                    cmd = ["gnome-terminal", "--title=Star Catcher", "--", "python3",
-                           os.path.join(ui.ROOT, "arcade.py")]
+                    from ricky.sensors import terminal
+                    cmd = terminal(["python3", os.path.join(ui.ROOT, "arcade.py")]) or ["false"]
                 else:
                     cmd = [os.path.expanduser("~/.local/bin/fun-play"), gid]
                 try:

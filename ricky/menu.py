@@ -144,11 +144,12 @@ class MenuMixin:
 
     def launch_arcade(self):
         cmd = [sys.executable, os.path.join(ricky.ROOT, "arcade.py")]
-        for term in (["gnome-terminal", "--"], ["x-terminal-emulator", "-e"], ["kgx", "--"]):
-            if shutil.which(term[0]):
-                subprocess.Popen(term + cmd)
-                self.say("Good luck! Catch those stars! ⭐", 3)
-                return
+        from ricky.sensors import terminal
+        full = terminal(cmd)
+        if full:
+            subprocess.Popen(full, start_new_session=True)
+            self.say("Good luck! Catch those stars! ⭐", 3)
+            return
         self.say("Run `fun arcade` in a terminal!", 4)
 
     def toggle_stay(self):

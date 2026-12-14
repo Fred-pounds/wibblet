@@ -23,7 +23,16 @@ for a in "$@"; do
 done
 
 python3 -c "import gi; gi.require_foreign('cairo')" 2>/dev/null || {
-  echo "Ricky needs one package first:  sudo apt install python3-gi-cairo"; exit 1; }
+  echo "Ricky needs one package first:  sudo apt install python3-gi-cairo   (Fedora: python3-gobject, Arch: python-gobject)"
+  exit 1; }
+
+# Which desktop? The full makeover (wallpaper, theme, dock, cursor) is made for GNOME; everything else works anywhere.
+case "${XDG_CURRENT_DESKTOP:-}" in *GNOME*|*gnome*|*Unity*|*ubuntu*) GNOME=1 ;; *) GNOME="" ;; esac
+if [ "${XDG_SESSION_TYPE:-}" = wayland ] && ! command -v Xwayland >/dev/null && [ ! -x /usr/bin/Xwayland ]; then
+  echo "⚠️  Ricky floats on your desktop through XWayland, which isn't installed."
+  echo "   Ubuntu/Debian: sudo apt install xwayland   Fedora: sudo dnf install xorg-x11-server-Xwayland"
+  echo "   Arch: sudo pacman -S xorg-xwayland   (then log out and in)"
+fi
 
 if [ -z "$MODE" ]; then
   if [ -t 0 ]; then
@@ -78,7 +87,7 @@ X-GNOME-Autostart-Delay=5
 EOF
 
 # GNOME Shell helper: tells Ricky which *kind* of app is in front (for quests). GNOME only.
-if command -v gnome-extensions >/dev/null && gsettings get org.gnome.shell enabled-extensions >/dev/null 2>&1; then
+if [ -n "$GNOME" ] && command -v gnome-extensions >/dev/null && gsettings get org.gnome.shell enabled-extensions >/dev/null 2>&1; then
   EXT="$HOME/.local/share/gnome-shell/extensions/funbox-tracker@funbox.local"
   mkdir -p "$EXT" && cp "$SRC"/extension/* "$EXT/"
   if ! gsettings get org.gnome.shell enabled-extensions | grep -q funbox-tracker; then
@@ -124,9 +133,14 @@ fi
 
 # ---------------------------------------------------------------- the full fun desktop
 if [ "$MODE" = "full" ]; then
-  python3 "$APP/snapshot.py" save >/dev/null   # remember your look first, so uninstall restores it
-  [ -f "$HOME/.funbox/desktop/bloopland.xml" ] || "$HOME/.funbox/desktop/apply-desktop.sh"
-  "$HOME/.funbox/desktop/apply-extras.sh"
+  if [ -n "$GNOME" ]; then
+    python3 "$APP/snapshot.py" save >/dev/null   # remember your look first, so uninstall restores it
+    [ -f "$HOME/.funbox/desktop/bloopland.xml" ] || "$HOME/.funbox/desktop/apply-desktop.sh"
+    "$HOME/.funbox/desktop/apply-extras.sh"
+  else
+    echo "ℹ️  The wallpaper, theme, dock and cursor makeover is made for GNOME, so it's skipped on"
+    echo "   ${XDG_CURRENT_DESKTOP:-this desktop}. You still get Ricky, the widgets, VS Code buddy and Chrome new tab."
+  fi
   # login screen + boot animation (they need sudo, so you run them yourself)
   mkdir -p "$HOME/.funbox/system" && cp "$SRC"/system/* "$HOME/.funbox/system/" && chmod +x "$HOME"/.funbox/system/*.sh
   # Chrome: new tab page + Rickyland theme (load them from chrome://extensions → "Load unpacked")

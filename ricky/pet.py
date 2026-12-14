@@ -115,13 +115,9 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
             GLib.timeout_add_seconds(8, lambda: (self.confetti(), self.do_trick("dance"), self.say(greet, 6))[0] and False)
         core.ensure_since()
 
-        self.idle_proxy = None
-        try:
-            self.idle_proxy = Gio.DBusProxy.new_for_bus_sync(
-                Gio.BusType.SESSION, Gio.DBusProxyFlags.NONE, None, "org.gnome.Mutter.IdleMonitor",
-                "/org/gnome/Mutter/IdleMonitor/Core", "org.gnome.Mutter.IdleMonitor", None)
-        except GLib.Error:
-            pass
+        from ricky.sensors import Idle, X11Focus
+        self.idle = Idle()           # GNOME, KDE/freedesktop or X11, whichever answers
+        self.x11_focus = X11Focus()  # used when the GNOME extension isn't there
 
         self.move(int(self.x), int(self.y))
         GLib.timeout_add(33, self.tick)
@@ -152,7 +148,10 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         except (GLib.Error, ValueError):
             if self.tracker_ok is None:
                 self.tracker_ok = False
-            return None
+        if self.tracker_ok is False:  # no GNOME extension: ask X11 (KDE, XFCE, Cinnamon, MATE...)
+            f = self.x11_focus.get()
+            return f if self.x11_focus.ok else None
+        return None
 
     def focus_tick(self):
         if self.visit:
@@ -262,11 +261,9 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
     # ---------- timers
     def slow_tick(self):
         now = time.time()
-        if self.idle_proxy:
-            try:
-                self.idle_ms = self.idle_proxy.call_sync("GetIdletime", None, 0, 500, None).unpack()[0]
-            except GLib.Error:
-                pass
+        ms = self.idle.ms()
+        if ms is not None:
+            self.idle_ms = ms
         idle = self.idle_ms / 1000
         self.idle_peak = max(self.idle_peak, idle)
 
@@ -463,6 +460,8 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
 
 
 def main():
+    from ricky.sensors import need_x11
+    need_x11()
     os.makedirs(core.HOME, exist_ok=True)
     lock = open(os.path.join(core.HOME, ".pet.lock"), "w")
     try:
