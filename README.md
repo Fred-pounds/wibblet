@@ -1,21 +1,45 @@
-# 🎮 Funbox: meet Ricky, your desktop pet
+# 🫧 Funbox: Ricky, the desktop pet your AI agents can talk to
 
-Funbox turns an Ubuntu desktop into a cosy cartoon world with **Ricky**, a little blue blob who
-lives on your screen, knows your day, and cheers you on.
+**A cosy cartoon desktop for Linux, with a little pet who knows your day, cheers you on, and
+takes to-dos from Claude and other AI agents.** Local-first, open source, bring your own AI.
 
-- **A real desktop pet.** Ricky walks along the bottom of your screen, dances to your music,
-  gasps when your tests fail and celebrates your commits.
+![Ricky Land: a dark cartoon desktop with clock, quests, to-dos, games and Ricky the pet](docs/desktop.jpg)
+
+```bash
+git clone <this repo> funbox && cd funbox && ./install.sh
+```
+
+## Why Ricky?
+
+**For you.** A tiny friend on your screen who makes the day feel lighter. Ricky perches on the
+window you're working in, celebrates your commits, gasps when tests fail, reminds you to take
+breaks, and turns your to-dos into quests with XP, trophies and a storybook adventure.
+
+**For your AI agents.** Ricky is an [MCP](https://modelcontextprotocol.io) server. Ask Claude to
+"plan my exam week" and the steps land on Ricky's to-do list, with due dates. Agents can check
+your day (`get_my_day`), add and tick off to-dos, and ping you through Ricky when a long job
+finishes. Claude Code's hooks make him react while it works.
+
+<p align="center"><img src="docs/ricky.gif" width="520" alt="Ricky dancing: Claude added 3 to-dos for you!"></p>
+
+**Private by design.** Everything lives in `~/.funbox` on your computer. The optional brain uses
+*your* key (Gemini, Groq, OpenRouter, Claude, OpenAI) or a free local model (Ollama, LM Studio).
+Ricky's local API only answers his own pages and programs holding a secret token. Uninstalling
+puts your desktop back exactly as it was.
+
+## What's inside
+
+- **A real desktop pet.** Walks, perches, dances to your music, wears seasonal outfits, sleeps
+  when you're away. Works on GNOME, KDE, XFCE, Cinnamon and more (see Requirements).
 - **Your day at a glance.** Cartoon cards for the clock, quests, to-dos, deadlines, calendar,
   laptop health, music and a photo slideshow. Dark mode by default.
 - **Quests, XP and a story.** Daily quests, a weekly boss, trophies, and *Ricky's Journey*, a
   storybook adventure that moves forward as you get things done.
-- **A brain (optional, bring your own).** Connect Gemini, Claude, OpenAI, Groq, OpenRouter, or a
-  free local model (Ollama, LM Studio), and Ricky can chat, suggest smart quests, ask you one
-  question each evening and write a diary about your day.
-- **Works with your AI agents.** Claude (and any MCP client) can add to-dos to Ricky's list and
-  ping you through him. Claude Code tells him when a long job is done.
+- **A brain (optional, bring your own).** Chat, smart quests, one gentle question each evening
+  and a diary Ricky writes about your day.
 - **Little helpers.** Tidies your Downloads into folders (never deletes, always undoable),
   focus timer, terminal reactions, a VS Code buddy, Chrome new-tab page, mini-games.
+- **Pick how much.** Just the pet, pet + widgets, or the full cartoon desktop makeover.
 
 > **Where it's going:** an *agent-first* desktop where you ask Ricky to find files, run your
 > project or tidy things up, and he does it safely, visibly and undoably.
@@ -94,12 +118,22 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
-### Connect Claude (optional)
+### Connect Claude and other agents (optional)
 
 ```bash
 python3 ~/.funbox/app/connect_claude.py      # adds Ricky's MCP server + Claude Code hooks
 python3 ~/.funbox/app/connect_claude.py --undo
 ```
+
+This registers Ricky with Claude Code and the Claude desktop app. Any other MCP client can run
+the same server over stdio: `python3 ~/.funbox/app/ricky_mcp.py`. Its tools:
+
+| Tool | What it does |
+|---|---|
+| `get_my_day` | your to-dos, deadlines, calendar and quests, so the agent can plan around them |
+| `add_todos` | put a plan's steps on Ricky's list (with due dates) |
+| `list_todos`, `complete_todo`, `remove_todo` | keep the list tidy |
+| `notify_me` | Ricky says it on screen and sends a desktop notification |
 
 ## Everyday commands
 

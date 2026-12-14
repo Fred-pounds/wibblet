@@ -11,7 +11,7 @@ LAYOUT_FILE = os.path.join(core.HOME, "widgets.json")
 NOTE_FILE = os.path.join(core.HOME, "note.txt")
 
 
-PORT = 7777
+PORT = int(os.environ.get("FUNBOX_PORT", "7777"))  # change for a second Ricky (demos, development)
 
 
 # ---------------------------------------------------------------- one small window per widget
