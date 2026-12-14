@@ -62,10 +62,15 @@ def connect(p, k=None, model_name=None, url=None):
     """Check a provider works (one tiny request), then save it as Ricky's brain. Returns the model."""
     if url is not None:
         core.set_setting("brain_custom_url", url.strip().rstrip("/"))
-    k = (k or "").strip() or (providers.get_key(p) if providers.PROVIDERS[p]["needs_key"] else None)
-    m = model_name or providers.pick_model(p, k)
-    reply = providers.call(p, "Reply with one word.", [("user", "Say hi")], temperature=0.2, timeout=60,
-                           k=k, model_name=m)
+    k = providers.clean_key(k) or (providers.get_key(p) if providers.PROVIDERS[p]["needs_key"] else None)
+    try:
+        m = model_name or providers.pick_model(p, k)
+        reply = providers.call(p, "Reply with one word.", [("user", "Say hi")], temperature=0.2, timeout=60,
+                               k=k, model_name=m)
+    except BrainError as e:
+        raise BrainError(providers.scrub(e, k))
+    except Exception as e:  # e.g. a malformed header: say what went wrong without the key in it
+        raise BrainError(f"Something went wrong ({type(e).__name__}): {providers.scrub(e, k)[:150]}")
     if not reply:
         raise BrainError(f"{providers.label(p)} answered with nothing. Try another model?")
     if k:

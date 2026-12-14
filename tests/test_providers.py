@@ -205,3 +205,23 @@ class TestClaude(ProviderTest):
             with self.assertRaises(brain.BrainError) as e:
                 providers.call("claude", "s", [("user", "x")], k="k", model_name="claude-opus-5-5")
         self.assertIn("pip install", str(e.exception))
+
+
+class TestPastedKeys(ProviderTest):
+    def test_key_is_pulled_out_of_a_pasted_curl_example(self):
+        fake = "gsk_" + "A1b2C3d4" * 6
+        pasted = ('curl https://api.groq.com/openai/v1/chat/completions -s \\\n-H "Content-Type: application/json" '
+                  f'\\\n-H "Authorization: Bearer {fake}" -d \'{{"model": "x"}}\'')
+        self.assertEqual(providers.clean_key(pasted), fake)
+        self.assertEqual(providers.clean_key(f"  '{fake}'  "), fake)
+        self.assertEqual(providers.clean_key("Bearer abc123"), "abc123")
+        with self.assertRaises(brain.BrainError):
+            providers.clean_key("this is not a key at all")
+
+    def test_errors_never_show_the_key(self):
+        fake = "gsk_" + "Z9y8X7w6" * 6
+        Fake.status = 401
+        with self.assertRaises(brain.BrainError) as e:
+            brain.connect("groq", f"Authorization: Bearer {fake}")
+        self.assertNotIn(fake, str(e.exception))
+        self.assertNotIn(fake, providers.scrub(f"bad header Bearer {fake}", None))

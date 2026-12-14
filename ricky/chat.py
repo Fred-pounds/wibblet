@@ -293,7 +293,7 @@ def connect_brain_dialog(pet):
             except brain.BrainError as e:
                 res, err = None, str(e)
             except Exception as e:  # never crash Ricky over a bad server
-                res, err = None, f"Something went wrong: {e}"
+                res, err = None, "Something went wrong: " + providers.scrub(e, k)[:150]
             GLib.idle_add(lambda: done(pid, res, err) and False)
         threading.Thread(target=work, daemon=True).start()
 

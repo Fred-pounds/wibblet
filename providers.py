@@ -78,6 +78,33 @@ def _key_file(p):
     return os.path.join(SECRETS, f"{p}.key")
 
 
+KEY_SHAPES = re.compile(r"(sk-ant-[\w-]{20,}|sk-or-[\w-]{20,}|gsk_\w{20,}|AIza[\w-]{20,}|sk-[\w-]{20,})")
+
+
+def clean_key(text):
+    """People paste all sorts: a whole curl example, 'Bearer ...', quotes. Pull out just the key."""
+    text = (text or "").strip().strip("'\"")
+    if not text:
+        return None
+    m = KEY_SHAPES.search(text)
+    if m:
+        return m.group(1)
+    m = re.search(r"Bearer\s+([^\s'\"\\]+)", text)
+    if m:
+        return m.group(1)
+    if re.search(r"\s", text) or len(text) > 300:
+        raise BrainError("That doesn't look like a key. Paste just the key itself (one long word, no spaces) 🔑")
+    return text
+
+
+def scrub(msg, k):
+    """Never show a key on screen or in a log."""
+    msg = str(msg)
+    if k:
+        msg = msg.replace(k, "••••")
+    return KEY_SHAPES.sub("••••", msg)
+
+
 def get_key(p):
     try:
         with open(_key_file(p)) as f:
