@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🧠 Memory Match</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: linear-gradient(150deg, #5ee27a, #3ec5ff 55%, #7b5cff); overflow: auto; }
+  .board { display: grid; gap: 14px; margin: 90px auto 40px; padding: 0 20px; justify-content: center; }
+  .card { width: 108px; height: 128px; perspective: 700px; cursor: pointer; }
+  .card .inner { position: relative; width: 100%; height: 100%; transition: transform .45s cubic-bezier(.3,1.4,.5,1); transform-style: preserve-3d; }
+  .card.up .inner, .card.done .inner { transform: rotateY(180deg); }
+  .face { position: absolute; inset: 0; border: 4px solid var(--ink); border-radius: 20px; backface-visibility: hidden;
+          display: grid; place-items: center; box-shadow: 0 6px 0 var(--ink); }
+  .back { background: repeating-linear-gradient(45deg, #ff5fa2 0 14px, #ff7ab5 14px 28px); font-size: 2.6rem; }
+  .back::after { content: "?"; color: #fff; font-weight: 700; text-shadow: 3px 3px 0 var(--ink); }
+  .front { background: var(--cream); transform: rotateY(180deg); font-size: 3.4rem; }
+  .card:hover:not(.up):not(.done) .inner { transform: translateY(-4px) rotate(-2deg); }
+  .card.done .front { background: #e2ffe6; animation: bounce .5s; }
+  .card.wrong .inner { animation: wiggle .4s; }
+  @keyframes bounce { 50% { transform: rotateY(180deg) scale(1.12); } }
+  @keyframes wiggle { 25% { transform: rotateY(180deg) rotate(-6deg); } 75% { transform: rotateY(180deg) rotate(6deg); } }
+  @media (max-height: 760px) { .card { width: 88px; height: 104px; } .front { font-size: 2.7rem; } }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<div class="board" id="board"></div>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🧠 Memory Match", `<span class="chip" id="moves">👣 0 moves</span><span class="chip" id="clock">⏱ 0s</span><span class="chip" id="pairs">💞 0</span>`);
+const SETS = ["🍩", "🦄", "🍕", "🐙", "🌈", "🚀", "🍉", "🎸", "🐸", "🍦", "👾", "🌵"];
+let first = null, lock = false, moves = 0, matched = 0, pairs = 8, started = 0, tick;
+
+function deal(n) {
+  pairs = n; moves = 0; matched = 0; first = null; lock = false; started = 0; clearInterval(tick);
+  const picks = SETS.slice().sort(() => Math.random() - 0.5).slice(0, n);
+  const deck = picks.concat(picks).sort(() => Math.random() - 0.5);
+  const b = document.getElementById("board");
+  b.style.gridTemplateColumns = `repeat(${n === 8 ? 4 : 6}, auto)`;
+  b.innerHTML = deck.map((e, i) => `<div class="card" data-e="${e}" data-i="${i}"><div class="inner"><div class="face back"></div><div class="face front">${e}</div></div></div>`).join("");
+  hud();
+}
+function hud() {
+  document.getElementById("moves").textContent = `👣 ${moves} moves`;
+  document.getElementById("pairs").textContent = `💞 ${matched}/${pairs}`;
+  document.getElementById("clock").textContent = `⏱ ${started ? Math.floor((Date.now() - started) / 1000) : 0}s`;
+}
+document.getElementById("board").addEventListener("click", (e) => {
+  const c = e.target.closest(".card");
+  if (!c || lock || c.classList.contains("up") || c.classList.contains("done")) return;
+  if (!started) { started = Date.now(); tick = setInterval(hud, 500); }
+  c.classList.add("up"); Fun.sfx.flip();
+  if (!first) { first = c; return; }
+  moves++;
+  if (first.dataset.e === c.dataset.e) {
+    const a = first; first = null;
+    setTimeout(() => {
+      a.classList.add("done"); c.classList.add("done"); matched++; Fun.sfx.coin();
+      const r = c.getBoundingClientRect(); Fun.burst(r.left + r.width / 2, r.top + r.height / 2, 16);
+      hud();
+      if (matched === pairs) win();
+    }, 250);
+  } else {
+    lock = true; const a = first; first = null;
+    setTimeout(() => { a.classList.add("wrong"); c.classList.add("wrong"); }, 350);
+    setTimeout(() => { a.classList.remove("up", "wrong"); c.classList.remove("up", "wrong"); lock = false; }, 900);
+  }
+  hud();
+});
+function win() {
+  clearInterval(tick);
+  const secs = Math.floor((Date.now() - started) / 1000);
+  const score = Math.max(10, (pairs === 8 ? 120 : 220) - (moves - pairs) * 4 - Math.floor(secs / 2));
+  setTimeout(() => Fun.gameOver(pairs === 8 ? "memory" : "memory", score, {
+    title: "You matched them all! 🧠", winning: true, replay: menu, label: `${moves} moves · ${secs}s · score`,
+  }), 500);
+}
+function menu() {
+  Fun.panel({
+    title: "🧠 Memory Match",
+    html: `<p>Flip two cards at a time and find all the matching pairs.</p><p>Fewer moves and less time = higher score!</p>`,
+    buttons: [{ label: "😊 Easy (8 pairs)", onClick: () => deal(8), cls: "pink" }, { label: "🔥 Hard (12 pairs)", onClick: () => deal(12), cls: "blue" }],
+  });
+}
+deal(8); menu();
+</script>
+</body></html>

@@ -1,0 +1,65 @@
+// Funbox boot splash: a bouncy Ricky on a dark purple sky.
+Window.SetBackgroundTopColor(0.08, 0.06, 0.17);
+Window.SetBackgroundBottomColor(0.22, 0.12, 0.33);
+
+cx = Window.GetX() + Window.GetWidth() / 2;
+cy = Window.GetY() + Window.GetHeight() / 2;
+
+for (i = 0; i < 30; i++)
+  frames[i] = Image("ricky-" + i + ".png");
+ricky = Sprite(frames[0]);
+ricky.SetX(cx - frames[0].GetWidth() / 2);
+ricky.SetY(cy - frames[0].GetHeight() / 2 - 40);
+ricky.SetZ(10);
+
+if (Plymouth.GetMode() == "shutdown" || Plymouth.GetMode() == "reboot")
+  msg_img = Image("text-bye.png");
+else
+  msg_img = Image("text-boot.png");
+msg = Sprite(msg_img);
+msg.SetX(cx - msg_img.GetWidth() / 2);
+msg.SetY(cy + frames[0].GetHeight() / 2 - 10);
+msg.SetZ(10);
+
+// a few twinkly stars
+for (s = 0; s < 40; s++) {
+  star_img[s] = Image("dot.png").Scale(4 + (s % 3) * 2, 4 + (s % 3) * 2);
+  stars[s] = Sprite(star_img[s]);
+  stars[s].SetX(Window.GetX() + Math.Random() * Window.GetWidth());
+  stars[s].SetY(Window.GetY() + Math.Random() * Window.GetHeight() * 0.6);
+  stars[s].SetOpacity(0.3);
+}
+
+tick = 0;
+fun refresh_callback() {
+  global.tick++;
+  global.ricky.SetImage(global.frames[Math.Int(global.tick / 2) % 30]);
+  for (s = 0; s < 40; s++)
+    global.stars[s].SetOpacity(0.25 + 0.5 * Math.Abs(Math.Sin(global.tick / 25 + s)));
+}
+Plymouth.SetRefreshFunction(refresh_callback);
+
+// disk password prompt (only used if the disk is encrypted)
+fun display_password_callback(prompt, bullets) {
+  global.pw_prompt = Sprite(Image.Text(prompt, 1, 1, 1));
+  global.pw_prompt.SetX(cx - global.pw_prompt.GetImage().GetWidth() / 2);
+  global.pw_prompt.SetY(cy + 160);
+  for (b = 0; b < 40; b++) {
+    if (global.pw_dots[b]) global.pw_dots[b].SetOpacity(0);
+  }
+  for (b = 0; b < bullets && b < 40; b++) {
+    global.pw_dots[b] = Sprite(Image("dot.png"));
+    global.pw_dots[b].SetX(cx - bullets * 11 + b * 22);
+    global.pw_dots[b].SetY(cy + 200);
+    global.pw_dots[b].SetOpacity(1);
+  }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() {
+  if (global.pw_prompt) global.pw_prompt.SetOpacity(0);
+  for (b = 0; b < 40; b++) {
+    if (global.pw_dots[b]) global.pw_dots[b].SetOpacity(0);
+  }
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);

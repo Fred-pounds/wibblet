@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🛷 Peak Sled Dash</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: #cfe9ff; }
+  canvas#game { position: fixed; inset: 0; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<canvas id="game"></canvas>
+<script src="kit.js"></script>
+<script src="ricky.js"></script>
+<script>
+// Story: Ricky is racing down Frosty Peaks to the cabin before the snowstorm!
+Fun.bar("🛷 Peak Sled Dash", `<span class="chip" id="score">❄️ 0</span><span class="chip" id="lives">❤️❤️❤️</span><span class="chip" id="dist">🏠 0%</span>`);
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
+let W, H;
+function size() { W = innerWidth; H = innerHeight; cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+const INK = "#2b2340", GOAL = 6000;
+const ground = (x) => H * 0.72 + Math.sin((x + dist) / 260) * 14;
+let ricky, things, flakes, dist, speed, lives, got, running = false, last = 0, spawnIn, hurtT, snow, won;
+
+function reset() {
+  dist = 0;
+  ricky = { x: W * 0.25, y: 0, vy: 0, air: false, spin: 0, squash: 0 };
+  ricky.y = ground(ricky.x);
+  things = []; dist = 0; speed = 7; lives = 3; got = 0; spawnIn = 50; hurtT = 0; won = false;
+  snow = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, v: 0.5 + Math.random() * 1.5 }));
+}
+function jump() {
+  if (!running || ricky.air) return;
+  ricky.vy = -15; ricky.air = true; ricky.squash = -0.2; Fun.sfx.jump();
+}
+addEventListener("keydown", (e) => { if (["Space", "ArrowUp", "KeyW"].includes(e.code)) { e.preventDefault(); jump(); } });
+cv.addEventListener("pointerdown", jump);
+
+function spawn() {
+  const r = Math.random();
+  if (r < 0.55) things.push({ x: W + 60, kind: "bad", e: ["🪨", "🌲", "⛄"][Math.floor(Math.random() * 3)], size: 54 });
+  else if (r < 0.9) things.push({ x: W + 60, kind: "flake", e: "❄️", size: 34, h: 60 + Math.random() * 120 });
+  else things.push({ x: W + 60, kind: "gift", e: "🎁", size: 40, h: 90 + Math.random() * 80 });
+}
+
+function drawWorld(t) {
+  const sky = cx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#7cc6ff"); sky.addColorStop(1, "#e9f6ff");
+  cx.fillStyle = sky; cx.fillRect(0, 0, W, H);
+  // far mountains (parallax)
+  for (const [k, col, hh] of [[0.15, "#b9d4f5", 0.42], [0.35, "#9dbde9", 0.52]]) {
+    cx.fillStyle = col; cx.strokeStyle = INK; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(0, H);
+    for (let i = -1; i < 8; i++) {
+      const px = ((i * 320 - dist * k) % (W + 640) + W + 640) % (W + 640) - 320;
+      cx.lineTo(px, H * (1 - hh) + 60); cx.lineTo(px + 160, H * (1 - hh) - 60); cx.lineTo(px + 320, H * (1 - hh) + 60);
+    }
+    cx.lineTo(W, H); cx.fill();
+  }
+  // the cabin appears near the end
+  const cabinX = W * 0.25 + (GOAL - dist) + 140;
+  if (cabinX < W + 200) {
+    const gy = ground(cabinX);
+    cx.fillStyle = "#b9773f"; cx.fillRect(cabinX - 60, gy - 80, 120, 80); cx.strokeRect(cabinX - 60, gy - 80, 120, 80);
+    cx.beginPath(); cx.moveTo(cabinX - 76, gy - 78); cx.lineTo(cabinX, gy - 140); cx.lineTo(cabinX + 76, gy - 78); cx.closePath(); cx.fillStyle = "#fff"; cx.fill(); cx.stroke();
+    cx.fillStyle = "#ffd84a"; cx.fillRect(cabinX - 18, gy - 60, 36, 30); cx.strokeRect(cabinX - 18, gy - 60, 36, 30);
+    emoji(cx, "🏁", cabinX - 110, gy - 50, 50);
+  }
+  // the slope
+  cx.fillStyle = "#ffffff"; cx.strokeStyle = INK; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 16) cx.lineTo(x, ground(x));
+  cx.lineTo(W, H); cx.closePath(); cx.fill(); cx.stroke();
+  cx.fillStyle = "rgba(160,200,255,.35)";
+  for (let x = 0; x <= W; x += 16) cx.fillRect(x, ground(x) + 14, 16, 8);
+}
+
+function frame(ts) {
+  if (!running) return;
+  const dt = last ? Math.min(40, ts - last) / 16.7 : 1; last = ts;
+  speed = Math.min(15, 7 + dist / 900);
+  dist += speed * dt;
+  if (dist >= GOAL) return finish(true);
+  if ((spawnIn -= dt) <= 0) { spawn(); spawnIn = Math.max(26, 70 - dist / 150) + Math.random() * 40; }
+  for (const th of things) th.x -= speed * dt;
+  things = things.filter((th) => th.x > -80 && !th.gone);
+  // physics
+  const g = ground(ricky.x);
+  if (ricky.air) {
+    ricky.vy += 0.8 * dt; ricky.y += ricky.vy * dt; ricky.spin += 0.02 * dt;
+    if (ricky.y >= g) { ricky.y = g; ricky.air = false; ricky.vy = 0; ricky.squash = 0.18; ricky.spin = 0; }
+  } else ricky.y = g;
+  ricky.squash *= 0.85;
+  if (hurtT > 0) hurtT -= dt;
+  // collisions
+  for (const th of things) {
+    const ty = th.kind === "bad" ? ground(th.x) - 24 : ground(th.x) - th.h;
+    if (Math.abs(th.x - ricky.x) < 36 && Math.abs(ty - (ricky.y - 40)) < 46) {
+      if (th.kind === "bad") {
+        if (hurtT <= 0) { lives--; hurtT = 70; Fun.sfx.boom(); Fun.burst(ricky.x, ricky.y - 40, 20, "#ffffff"); th.gone = true; if (lives <= 0) return finish(false); }
+      } else { th.gone = true; got += th.kind === "gift" ? 5 : 1; Fun.sfx.coin(); Fun.burst(th.x, ty, 10, th.kind === "gift" ? "#ff5fa2" : "#bfe6ff"); }
+    }
+  }
+  for (const s of snow) { s.y += s.v * dt; s.x -= speed * 0.3 * dt; if (s.y > H) s.y = -5; if (s.x < 0) s.x = W; }
+
+  drawWorld(ts);
+  for (const th of things) {
+    if (th.gone) continue;
+    if (th.kind === "bad") emoji(cx, th.e, th.x, ground(th.x) - 24, th.size);
+    else emoji(cx, th.e, th.x, ground(th.x) - th.h + Math.sin(ts / 200 + th.x) * 6, th.size, ts / 600);
+  }
+  // sled + Ricky
+  const blink = hurtT > 0 && Math.floor(hurtT / 6) % 2;
+  if (!blink) {
+    cx.save(); cx.translate(ricky.x, ricky.y); cx.rotate(ricky.air ? -0.15 : Math.atan(Math.cos((ricky.x + dist) / 260) * 14 / 260));
+    cx.fillStyle = "#ff5f7a"; cx.strokeStyle = INK; cx.lineWidth = 4;
+    cx.beginPath(); cx.roundRect(-46, -14, 92, 14, 6); cx.fill(); cx.stroke();
+    cx.beginPath(); cx.moveTo(-50, 4); cx.lineTo(44, 4); cx.quadraticCurveTo(62, 4, 58, -14); cx.stroke();
+    cx.restore();
+    drawRicky(cx, ricky.x, ricky.y - 12, 0.85, { hat: "beanie", squash: ricky.squash, mood: hurtT > 0 ? "wow" : ricky.air ? "happy" : "" });
+  }
+  cx.fillStyle = "#fff";
+  for (const s of snow) { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill(); }
+  document.getElementById("score").textContent = `❄️ ${score()}`;
+  document.getElementById("lives").textContent = "❤️".repeat(Math.max(0, lives)) + "🤍".repeat(3 - Math.max(0, lives));
+  document.getElementById("dist").textContent = `🏠 ${Math.floor(100 * dist / GOAL)}%`;
+  requestAnimationFrame(frame);
+}
+const score = () => Math.floor(dist / 30) + got * 10 + (won ? 100 : 0);
+function finish(win) {
+  running = false; won = win;
+  if (!win) { Fun.sfx.boom(); }
+  setTimeout(() => Fun.gameOver("sled", score(), {
+    title: win ? "Made it to the cabin! 🏠🔥" : "Wipeout! 🛷💥", replay: start, winning: win,
+    label: win ? "Ricky beat the snowstorm (+100 bonus)" : `You got ${Math.floor(100 * dist / GOAL)}% of the way down`,
+  }), win ? 200 : 500);
+}
+function start() { reset(); last = 0; running = true; requestAnimationFrame(frame); }
+
+reset(); drawWorld(0); drawRicky(cx, ricky.x, ricky.y - 12, 0.85, { hat: "beanie" });
+Fun.panel({
+  title: "🛷 Peak Sled Dash",
+  html: `<p>A snowstorm is coming to <b>Frosty Peaks</b>! Race Ricky down the mountain to the warm cabin.</p>
+         <p><b>Space</b> / <b>↑</b> / click to jump. Dodge 🪨 🌲 ⛄, grab ❄️ (+10) and 🎁 (+50). You have 3 ❤️.</p>
+         <p>Reach the cabin for +100. Good runs move Ricky's journey forward 🗺️</p>`,
+  buttons: [{ label: "▶ Let's go!", onClick: start }],
+});
+</script>
+</body></html>

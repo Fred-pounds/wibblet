@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🫧 Bubble Pop</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: linear-gradient(180deg, #4fc3ff, #7b5cff 60%, #c056e8); cursor: crosshair; }
+  canvas#game { position: fixed; inset: 0; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<canvas id="game"></canvas>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🫧 Bubble Pop", `<span class="chip" id="score">⭐ 0</span><span class="chip" id="time">⏱ 45</span><span class="chip" id="combo">🔥 x1</span>`);
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
+function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+
+const HUES = ["#ff5fa2", "#ffd23f", "#3ec5ff", "#5ee27a", "#a06bff", "#ff9a3c"];
+let bubbles = [], score = 0, timeLeft = 45, combo = 1, lastPop = 0, running = false, spawnT = 0, last = 0, shake = 0, floaters = [];
+
+function spawn() {
+  const r = 22 + Math.random() * 38, roll = Math.random();
+  const kind = roll < 0.07 ? "gold" : roll < 0.17 ? "spiky" : "normal";
+  bubbles.push({ x: r + Math.random() * (innerWidth - 2 * r), y: innerHeight + r, r, kind,
+    vy: -(1.1 + Math.random() * 1.6 + (45 - timeLeft) / 30), wob: Math.random() * 6, col: HUES[Math.floor(Math.random() * 6)] });
+}
+
+function drawBubble(b, t) {
+  const x = b.x + Math.sin(t / 500 + b.wob) * 8, y = b.y, r = b.r;
+  b.dx = x;
+  cx.lineWidth = 4; cx.strokeStyle = "#2b2340";
+  if (b.kind === "spiky") {
+    cx.beginPath();
+    for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12 + t / 900, rr = i % 2 ? r : r * 0.78; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    cx.closePath(); cx.fillStyle = "#3b2a6b"; cx.fill(); cx.stroke();
+    cx.fillStyle = "#ff4d6d";  // angry eyes
+    for (const s of [-1, 1]) { cx.beginPath(); cx.arc(x + s * r * 0.28, y - r * 0.05, r * 0.12, 0, 7); cx.fill(); }
+    cx.beginPath(); cx.moveTo(x - r * 0.45, y - r * 0.32); cx.lineTo(x - r * 0.12, y - r * 0.18); cx.moveTo(x + r * 0.45, y - r * 0.32); cx.lineTo(x + r * 0.12, y - r * 0.18); cx.strokeStyle = "#ff4d6d"; cx.stroke();
+    return;
+  }
+  const g = cx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+  if (b.kind === "gold") { g.addColorStop(0, "#fff7c2"); g.addColorStop(1, "#ffc21a"); }
+  else { g.addColorStop(0, "rgba(255,255,255,.95)"); g.addColorStop(0.5, b.col + "cc"); g.addColorStop(1, b.col); }
+  cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fillStyle = g; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.ellipse(x - r * 0.38, y - r * 0.42, r * 0.22, r * 0.12, -0.6, 0, 7); cx.fillStyle = "rgba(255,255,255,.85)"; cx.fill();
+  if (b.kind === "gold") { cx.fillStyle = "#2b2340"; cx.font = `700 ${r * 0.8}px Fredoka, sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.fillText("★", x, y + 2); }
+  else if (r > 40) { // cute face on big bubbles
+    cx.fillStyle = "#2b2340";
+    for (const s of [-1, 1]) { cx.beginPath(); cx.arc(x + s * r * 0.25, y, r * 0.08, 0, 7); cx.fill(); }
+    cx.beginPath(); cx.arc(x, y + r * 0.12, r * 0.15, 0.2, Math.PI - 0.2); cx.lineWidth = 3; cx.stroke();
+  }
+}
+
+function frame(t) {
+  if (!running) return;
+  const dt = Math.min(50, t - (last || t)); last = t;
+  timeLeft -= dt / 1000;
+  if (timeLeft <= 0) return end();
+  spawnT -= dt;
+  if (spawnT <= 0) { spawn(); spawnT = Math.max(160, 520 - (45 - timeLeft) * 7); }
+  if (t - lastPop > 900 && combo > 1) combo = 1;
+
+  cx.save();
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  if (shake > 0) { cx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake *= 0.85; if (shake < 0.5) shake = 0; }
+  bubbles = bubbles.filter((b) => b.y > -b.r - 10);
+  for (const b of bubbles) { b.y += b.vy * dt / 16; drawBubble(b, t); }
+  floaters = floaters.filter((f) => f.life > 0);
+  for (const f of floaters) {
+    f.y -= 1; f.life -= 0.02; cx.globalAlpha = Math.max(0, f.life);
+    cx.font = "700 26px Fredoka, sans-serif"; cx.textAlign = "center"; cx.lineWidth = 5; cx.strokeStyle = "#2b2340";
+    cx.strokeText(f.text, f.x, f.y); cx.fillStyle = f.col; cx.fillText(f.text, f.x, f.y); cx.globalAlpha = 1;
+  }
+  cx.restore();
+  hud();
+  requestAnimationFrame(frame);
+}
+function hud() {
+  document.getElementById("score").textContent = `⭐ ${score}`;
+  document.getElementById("time").textContent = `⏱ ${Math.ceil(timeLeft)}`;
+  document.getElementById("combo").textContent = `🔥 x${combo}`;
+}
+
+cv.addEventListener("pointerdown", (e) => {
+  if (!running) return;
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i];
+    if (Math.hypot(e.clientX - (b.dx ?? b.x), e.clientY - b.y) <= b.r + 6) {
+      bubbles.splice(i, 1);
+      if (b.kind === "spiky") {
+        score = Math.max(0, score - 15); combo = 1; shake = 18; Fun.sfx.boom();
+        floaters.push({ x: e.clientX, y: e.clientY, text: "-15 OUCH", col: "#ff4d6d", life: 1 });
+        Fun.burst(e.clientX, e.clientY, 20, "#3b2a6b");
+      } else {
+        const base = b.kind === "gold" ? 25 : Math.round(70 / b.r * 3);
+        if (performance.now() - lastPop < 900) combo = Math.min(8, combo + 1);
+        lastPop = performance.now();
+        const pts = base * combo; score += pts;
+        if (b.kind === "gold") { timeLeft += 3; Fun.sfx.coin(); floaters.push({ x: e.clientX, y: e.clientY - 30, text: "+3s ⏱", col: "#ffd23f", life: 1 }); }
+        else Fun.sfx.pop();
+        floaters.push({ x: e.clientX, y: e.clientY, text: `+${pts}`, col: b.kind === "gold" ? "#ffd23f" : "#fff", life: 1 });
+        Fun.burst(e.clientX, e.clientY, 14, b.kind === "gold" ? "#ffd23f" : b.col);
+      }
+      return;
+    }
+  }
+  combo = 1;
+});
+
+function start() { bubbles = []; floaters = []; score = 0; timeLeft = 45; combo = 1; last = 0; running = true; requestAnimationFrame(frame); }
+function end() { running = false; hud(); Fun.gameOver("bubble", score, { title: "Time's up! 🫧", replay: start }); }
+
+Fun.panel({
+  title: "🫧 Bubble Pop",
+  html: `<p>Pop as many bubbles as you can in 45 seconds!</p>
+    <p>Small bubbles = more points. Pop fast for a <b>🔥 combo</b>.</p>
+    <p>⭐ Gold bubbles give <b>+3 seconds</b>. Don't touch the <b>spiky grumps</b>!</p>`,
+  buttons: [{ label: "▶ Start!", onClick: start, cls: "pink" }],
+});
+</script>
+</body></html>

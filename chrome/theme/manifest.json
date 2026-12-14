@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Rickyland (Funbox theme)",
+  "version": "1.0",
+  "description": "Ricky's dark cartoon colours for Chrome.",
+  "theme": {
+    "images": { "theme_ntp_background": "ntp.png" },
+    "colors": {
+      "frame": [27, 21, 48], "frame_inactive": [21, 16, 40], "frame_incognito": [40, 20, 50],
+      "toolbar": [46, 36, 80], "toolbar_text": [243, 238, 254], "toolbar_button_icon": [255, 216, 74],
+      "tab_text": [255, 255, 255], "tab_background_text": [196, 184, 238], "tab_background_text_inactive": [150, 140, 190],
+      "bookmark_text": [255, 216, 74], "omnibox_background": [30, 23, 54], "omnibox_text": [243, 238, 254],
+      "ntp_background": [27, 21, 48], "ntp_text": [255, 255, 255], "ntp_link": [255, 122, 184],
+      "button_background": [255, 122, 184]
+    },
+    "properties": { "ntp_background_alignment": "bottom", "ntp_background_repeat": "no-repeat" }
+  }
+}

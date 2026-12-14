@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🥠 Fortune Cookie</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: radial-gradient(circle at 50% 40%, #ffe9a8, #ff9a3c 60%, #e0559a); display: grid; place-items: center; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 40px; }
+  .cookie { position: relative; width: 340px; height: 230px; cursor: pointer; }
+  .cookie svg { position: absolute; inset: 0; width: 100%; height: 100%; transition: transform .6s cubic-bezier(.3,1.5,.5,1); filter: drop-shadow(6px 7px 0 #2b2340); }
+  .cookie:hover:not(.open) .l, .cookie:hover:not(.open) .r { animation: jiggle .4s infinite; }
+  .open .l { transform: translate(-90px, 30px) rotate(-28deg); }
+  .open .r { transform: translate(90px, 30px) rotate(28deg); }
+  @keyframes jiggle { 50% { transform: rotate(3deg); } }
+  .slip { background: #fff; border: 3.5px solid var(--ink); border-radius: 8px; padding: 18px 26px; max-width: 560px; text-align: center;
+          font-size: 1.4rem; font-weight: 600; box-shadow: 5px 6px 0 var(--ink); transform: scaleX(0); transition: transform .5s .25s cubic-bezier(.3,1.5,.5,1); min-height: 70px; }
+  .slip.show { transform: scaleX(1); }
+  .slip small { display: block; margin-top: 8px; font-size: .95rem; color: #6a5a8a; font-weight: 500; }
+  .hint { font-size: 1.3rem; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 var(--ink); }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<div class="stage">
+  <div class="hint" id="hint">Tap the cookie to crack it! 🥠</div>
+  <div class="cookie" id="cookie">
+    <svg class="l" viewBox="0 0 340 230"><path d="M170 40 C110 30 40 70 30 150 C60 130 110 150 140 190 C150 150 165 110 170 40Z" fill="#ffc760" stroke="#2b2340" stroke-width="6" stroke-linejoin="round"/><path d="M60 120 C90 110 120 130 140 160" fill="none" stroke="#e8a23a" stroke-width="6" stroke-linecap="round"/></svg>
+    <svg class="r" viewBox="0 0 340 230"><path d="M170 40 C230 30 300 70 310 150 C280 130 230 150 200 190 C190 150 175 110 170 40Z" fill="#ffb94a" stroke="#2b2340" stroke-width="6" stroke-linejoin="round"/><path d="M280 120 C250 110 220 130 200 160" fill="none" stroke="#e8a23a" stroke-width="6" stroke-linecap="round"/></svg>
+  </div>
+  <div class="slip" id="slip"></div>
+  <button class="btn pink" id="again" style="visibility:hidden">🥠 Another cookie!</button>
+</div>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🥠 Fortune Cookie", `<span class="chip" id="count">🍪 0 cracked</span>`);
+const FORTUNES = [
+  "Your next bug will be a one-character fix. 🐛", "A great idea will arrive while you're in the shower. 🚿",
+  "Today, the code compiles on the first try. ✨", "Someone is about to appreciate your work. 💖",
+  "Drink water. Future you says thanks. 💧", "You will find a missing semicolon and feel like a detective. 🕵️",
+  "Adventure awaits beyond your browser tabs. 🗺️", "Your laptop believes in you. 💻",
+  "The answer you seek is on line 42. 🔢", "A nap is a valid debugging strategy. 😴",
+  "Small steps today = giant leaps tomorrow. 🚀", "Your vibe today: main character energy. 🌟",
+  "You will merge without conflicts. Rare. Magical. 🦄", "Snacks are coming into your life. 🍩",
+  "You're one commit away from greatness. 📦", "A friend will make you laugh today. 😂",
+  "The universe is rooting for you. Literally. 🌌", "Be bold: try the weird idea. 🧪",
+  "You will learn something cool before bedtime. 🧠", "Ricky says: you're doing amazing. 🫧",
+  "Rest is part of the work. 🌿", "Your future self is high-fiving you right now. ✋",
+  "Every expert was once a beginner who kept going. 🐢", "Luck favors the curious. 🔍",
+];
+let opened = false, count = +(localStorage.getItem("fun-cookies") || 0);
+const showCount = () => (document.getElementById("count").textContent = `🍪 ${count} cracked`);
+showCount();
+async function crack() {
+  if (opened) return; opened = true;
+  const c = document.getElementById("cookie"); c.classList.add("open"); Fun.sfx.boom(); setTimeout(Fun.sfx.coin, 250);
+  const r = c.getBoundingClientRect(); Fun.burst(r.left + r.width / 2, r.top + 80, 26, "#ffc760");
+  const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+  const lucky = Array.from({ length: 5 }, () => 1 + Math.floor(Math.random() * 60)).join(" · ");
+  const slip = document.getElementById("slip"); slip.innerHTML = `${f}<small>Lucky numbers: ${lucky}</small>`; slip.classList.add("show");
+  document.getElementById("hint").textContent = "✨ Your fortune ✨";
+  document.getElementById("again").style.visibility = "visible";
+  count++; localStorage.setItem("fun-cookies", count); showCount();
+  Fun.award("fortune", 1);
+}
+function reset() {
+  opened = false; document.getElementById("cookie").classList.remove("open");
+  document.getElementById("slip").classList.remove("show"); document.getElementById("again").style.visibility = "hidden";
+  document.getElementById("hint").textContent = "Tap the cookie to crack it! 🥠"; Fun.sfx.flip();
+}
+document.getElementById("cookie").onclick = crack;
+document.getElementById("again").onclick = reset;
+</script>
+</body></html>

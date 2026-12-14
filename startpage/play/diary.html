@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>📔 Ricky's Diary</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  html, body { height: auto; min-height: 100%; overflow-y: auto; }
+  body { user-select: text; }
+  body { background: linear-gradient(160deg, #e9e1ff, #ffe3f1 50%, #fff4d6); }
+  main { max-width: 860px; margin: 0 auto; padding: 84px 24px 48px; }
+  .intro { font-weight: 600; color: #6a5a8a; margin-bottom: 18px; }
+  .page { position: relative; background: #fffdf6; border: 4px solid var(--ink); border-radius: 20px; box-shadow: 7px 8px 0 var(--ink);
+          padding: 22px 28px 22px 64px; margin-bottom: 26px;
+          background-image: repeating-linear-gradient(#fffdf6 0 31px, #d9e8ff 31px 32px); }
+  .page::before { content: ""; position: absolute; left: 40px; top: 0; bottom: 0; width: 3px; background: #ffb3cf; }
+  .page:nth-child(even) { transform: rotate(.6deg); } .page:nth-child(odd) { transform: rotate(-.5deg); }
+  .date { font-weight: 800; color: var(--pink); text-transform: uppercase; letter-spacing: .05em; font-size: .85rem; }
+  h3 { margin: 2px 0 8px; font-size: 1.45rem; }
+  .mood { position: absolute; right: 22px; top: 16px; font-size: 2.2rem; }
+  .text { font-family: "Comic Neue", "Comic Sans MS", "Ubuntu Sans", sans-serif; font-size: 1.12rem; line-height: 32px; white-space: pre-wrap; }
+  .moment { margin-top: 14px; background: #efe8ff; border: 3px solid var(--ink); border-radius: 14px; padding: 10px 14px; font-weight: 600; }
+  .meta { margin-top: 10px; color: #8a7fa6; font-size: .85rem; font-weight: 600; }
+  .empty { text-align: center; padding: 50px 20px; font-size: 1.2rem; font-weight: 700; }
+  .empty .big { font-size: 4rem; display: block; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<main>
+  <div class="intro">Every night after 9pm Ricky writes about your day, plus what happened to him on his journey. 💙</div>
+  <div id="pages"></div>
+</main>
+<script src="kit.js"></script>
+<script>
+Fun.bar("📔 Ricky's Diary");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+fetch("/api/diary").then((r) => r.json()).then((d) => {
+  const el = document.getElementById("pages");
+  if (!d.entries.length) {
+    el.innerHTML = `<div class="page empty"><span class="big">📔</span>${d.connected
+      ? "No pages yet! Ricky writes tonight after 9pm (or right-click Ricky → ✍️ Write today's diary now)."
+      : "Ricky needs his brain to write. Right-click Ricky → 🧠 Connect Gemini brain."}</div>`;
+    return;
+  }
+  el.innerHTML = d.entries.map((e) => {
+    const day = new Date(e.date + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    return `<div class="page"><span class="mood">${esc(e.mood)}</span><div class="date">${day}</div><h3>${esc(e.title)}</h3>
+      <div class="text">${esc(e.diary)}</div>
+      ${e.journal ? `<div class="moment" style="background:#fff1f8">📝 Ricky asked: <i>${esc(e.journal.question)}</i><br>You said: ${esc(e.journal.answer)}</div>` : ""}
+      ${e.story_moment ? `<div class="moment">${esc(e.emoji || "📖")} On the journey (${esc(e.place || "")}): ${esc(e.story_moment)}</div>` : ""}
+      ${e.activity ? `<div class="meta">Screen time: ${esc(e.activity)}</div>` : ""}</div>`;
+  }).join("");
+});
+</script>
+</body></html>

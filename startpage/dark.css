@@ -1,0 +1,48 @@
+/* Funbox dark mode (served only while dark mode is on; empty otherwise) */
+:root {
+  --ink: #0c0818; --cream: #251b3d; --card: #251b3d;
+  --text: #efe9ff; --muted: #b3a6d6; --soft: #33284f;
+  color-scheme: dark;
+}
+/* dim every page's bright background without losing its colours */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: rgba(12, 7, 26, .62); }
+/* game worlds are drawn on canvases: dim them gently */
+canvas:not(.fx) { filter: brightness(.74) saturate(.95); }
+body { color: var(--text) !important; }
+/* the cards and panels go deep purple with light text */
+.card, .chip, .panel, .quest, .pill, .link, .kbd, .btn.white, .toast,
+.badge > div, form.search input, .edit-row .gbtn, .link .x, .offline, .bubble, .say {
+  background-color: var(--card) !important; color: var(--text) !important;
+}
+.quest .ic { background: var(--soft) !important; }
+.quest .mini { background: #1a1230 !important; }
+form.search input::placeholder { color: var(--muted); }
+form.search input:focus { background: #2e2249 !important; }
+.panel .msgs, .muted, small, .sub, .hint { color: var(--muted) !important; }
+.panel h1 { text-shadow: 3px 3px 0 #6b4a00; }
+.hello .time b { background: #efe9ff; color: #2b2340; }
+.overlay { background: rgba(8, 5, 18, .7) !important; }
+input, textarea, select { background: #1c1430; color: var(--text); border-color: #4a3d6e; }
+a { color: #9ad8ff; }
+/* bright buttons keep dark text so they stay readable */
+.btn, .btn.blue { color: #1a1230 !important; }
+.btn.pink { color: #fff !important; }
+.btn.white { color: var(--text) !important; }
+.game, .game b, .topbar { color: var(--text) !important; }
+.game small { color: var(--muted) !important; }
+/* diary + trophy room */
+.intro { color: var(--muted) !important; }
+.t { background: var(--card) !important; color: var(--text) !important; }
+.t.got { background: linear-gradient(160deg, #4a3a12, #6e5410) !important; }
+.t small, .t .num { color: var(--muted) !important; }
+.t .when { color: #ffd84a !important; }
+.t .bar { background: #1a1230 !important; }
+.page { background: #241a38 !important; color: var(--text) !important;
+  background-image: repeating-linear-gradient(#241a38 0 31px, #33295a 31px 32px) !important; }
+.page::before { background: #7a3a5a !important; }
+.moment { background: #2f2450 !important; color: var(--text) !important; }
+/* progress bars, album, doodle paper */
+.bar { background-color: #1a1230 !important; color: var(--text) !important; }
+.sticker.locked, .stop { background-color: #2c2147 !important; color: var(--muted) !important; }
+#paper { background-color: #cfc8de !important; }  /* soft grey paper instead of bright white */

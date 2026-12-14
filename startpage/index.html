@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>★ Funbox</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2b2340;
+    --pink: #ff5fa2; --yellow: #ffd23f; --blue: #3ec5ff; --green: #5ee27a;
+    --purple: #a06bff; --orange: #ff9a3c; --card: #fffdf7;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Fredoka", "Ubuntu", "Comic Sans MS", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 20%, #ffe3f1 0 12%, transparent 13%),
+      radial-gradient(circle at 85% 15%, #e1f6ff 0 10%, transparent 11%),
+      radial-gradient(circle at 70% 85%, #fff4c9 0 14%, transparent 15%),
+      radial-gradient(circle at 20% 90%, #e5ffe9 0 9%, transparent 10%),
+      linear-gradient(160deg, #fff6fb, #f1f6ff 55%, #fffbe9);
+    background-attachment: fixed;
+    overflow-x: hidden;
+    cursor: default;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* chunky cartoon card */
+  .card {
+    background: var(--card);
+    border: 3.5px solid var(--ink);
+    border-radius: 26px;
+    box-shadow: 6px 7px 0 var(--ink);
+    padding: 20px 22px;
+    position: relative;
+  }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; display: flex; align-items: center; gap: 8px; }
+
+  header { display: flex; align-items: center; gap: 26px; margin-bottom: 26px; flex-wrap: wrap; }
+  .clock { width: 150px; height: 150px; flex: none; animation: wobble 4s ease-in-out infinite; }
+  @keyframes wobble { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+  .hello h1 {
+    margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05;
+    text-shadow: 3px 3px 0 var(--yellow), 6px 6px 0 var(--pink);
+  }
+  .hello .time { font-size: 1.4rem; font-weight: 600; margin-top: 10px; }
+  .hello .time b { background: var(--ink); color: var(--yellow); padding: 2px 12px; border-radius: 12px; }
+
+  form.search { flex: 1; min-width: 260px; display: flex; }
+  form.search input {
+    flex: 1; font: inherit; font-size: 1.15rem; padding: 14px 20px;
+    border: 3.5px solid var(--ink); border-radius: 999px 0 0 999px; outline: none;
+    background: #fff; box-shadow: inset 0 -4px 0 #eee;
+  }
+  form.search input:focus { background: #fffdf0; }
+  form.search button {
+    font: inherit; font-weight: 700; font-size: 1.1rem; padding: 0 22px; cursor: pointer;
+    border: 3.5px solid var(--ink); border-left: 0; border-radius: 0 999px 999px 0;
+    background: var(--yellow); color: var(--ink);
+  }
+
+  .grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .col { display: flex; flex-direction: column; gap: 26px; }
+
+  /* level card */
+  .level { display: flex; gap: 18px; align-items: center; }
+  .badge {
+    width: 92px; height: 92px; flex: none; border-radius: 50%;
+    border: 3.5px solid var(--ink); display: grid; place-items: center; text-align: center;
+    background: conic-gradient(var(--pink), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple), var(--pink));
+    animation: spin 12s linear infinite;
+  }
+  .badge > div {
+    width: 70px; height: 70px; border-radius: 50%; background: #fff; border: 3px solid var(--ink);
+    display: grid; place-items: center; animation: spin 12s linear infinite reverse;
+    font-weight: 700; line-height: 1;
+  }
+  .badge small { display: block; font-size: .7rem; }
+  .badge span { font-size: 1.9rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .lvinfo { flex: 1; }
+  .rank { font-size: 1.5rem; font-weight: 700; }
+  .bar {
+    height: 26px; border: 3px solid var(--ink); border-radius: 999px; background: #eee9f5;
+    overflow: hidden; margin: 8px 0 6px; position: relative;
+  }
+  .bar > i {
+    display: block; height: 100%; width: 0; border-radius: 999px;
+    background: repeating-linear-gradient(-45deg, rgba(255,255,255,.35) 0 10px, transparent 10px 20px),
+                linear-gradient(90deg, var(--pink), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple));
+    background-size: 28px 28px, 100% 100%;
+    animation: stripes 1s linear infinite;
+    transition: width .8s cubic-bezier(.3,1.6,.5,1);
+  }
+  @keyframes stripes { to { background-position: 28px 0, 0 0; } }
+  .bar > em { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .85rem; }
+  .meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: .95rem; }
+  .pill { border: 2.5px solid var(--ink); border-radius: 999px; padding: 2px 12px; background: #fff; font-weight: 600; }
+
+  /* quests */
+  .quests { display: flex; flex-direction: column; gap: 12px; }
+  .quest {
+    display: flex; align-items: center; gap: 14px; padding: 12px 14px;
+    border: 3px solid var(--ink); border-radius: 18px; background: #fff;
+    transition: transform .15s;
+  }
+  .quest:hover { transform: translateY(-2px) rotate(-.4deg); }
+  .quest .ic { font-size: 1.9rem; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 14px; background: #f4edff; border: 2.5px solid var(--ink); }
+  .quest .body { flex: 1; }
+  .quest .name { font-weight: 600; font-size: 1.05rem; }
+  .quest .mini { height: 10px; border: 2px solid var(--ink); border-radius: 99px; overflow: hidden; margin-top: 6px; background: #f1f1f1; }
+  .quest .mini i { display: block; height: 100%; background: var(--green); transition: width .6s; }
+  .quest .xp { font-weight: 700; color: var(--orange); white-space: nowrap; }
+  .quest.done { background: #e9ffe9; }
+  .quest.done .name { text-decoration: line-through 3px var(--green); }
+  .gbtn {
+    font: inherit; font-weight: 700; cursor: pointer; color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 14px; padding: 6px 14px;
+    background: var(--yellow); box-shadow: 0 5px 0 var(--ink); transition: transform .08s, box-shadow .08s;
+  }
+  .gbtn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--ink); }
+  .auto { font-size: .78rem; opacity: .65; }
+
+  /* links */
+  .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px; }
+  .link {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none; color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 20px; padding: 14px 8px 12px; font-weight: 700;
+    box-shadow: 0 7px 0 var(--ink); transition: transform .08s, box-shadow .08s; position: relative;
+  }
+  .link:hover { transform: translateY(-3px) rotate(-2deg); box-shadow: 0 10px 0 var(--ink); }
+  .link:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--ink); }
+  .link .e { font-size: 2rem; filter: drop-shadow(2px 2px 0 rgba(0,0,0,.15)); }
+  .link .x { position: absolute; top: -10px; right: -10px; width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; font-size: .8rem; display: none; place-items: center; cursor: pointer; }
+  .editing .link .x { display: grid; }
+  .edit-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+  .edit-row .gbtn { background: #fff; font-size: .9rem; padding: 4px 12px; box-shadow: 0 4px 0 var(--ink); }
+
+  /* boss */
+  .boss { display: flex; align-items: center; gap: 16px; }
+  .boss svg { width: 96px; height: 96px; flex: none; animation: stomp 1.2s ease-in-out infinite; }
+  @keyframes stomp { 50% { transform: translateY(-6px) scaleY(1.04); } }
+  .boss.healing svg { animation: shake .3s linear infinite; }
+  @keyframes shake { 25% { transform: translateX(-3px) rotate(-3deg); } 75% { transform: translateX(3px) rotate(3deg); } }
+  .hp > i { background: linear-gradient(90deg, #ff4d6d, #ffb703) !important; animation: none !important; }
+
+  .feed { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .feed li { display: flex; gap: 10px; align-items: center; font-size: .95rem; }
+  .feed b { color: #1aa34a; min-width: 48px; }
+
+  /* Ricky */
+  #bloop { position: fixed; right: 26px; bottom: 18px; width: 120px; cursor: pointer; z-index: 5; animation: hop 2.4s ease-in-out infinite; }
+  @keyframes hop { 0%,100% { transform: translateY(0) scale(1,1); } 45% { transform: translateY(-14px) scale(.97,1.04); } 55% { transform: translateY(-14px); } 90% { transform: translateY(0) scale(1.06,.94); } }
+  #bloop.trick { animation: flip .9s ease-in-out; }
+  @keyframes flip { 50% { transform: translateY(-70px) rotate(180deg); } 100% { transform: rotate(360deg); } }
+  #say {
+    position: fixed; right: 40px; bottom: 150px; max-width: 240px; z-index: 6;
+    background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 10px 14px; font-weight: 600;
+    box-shadow: 4px 5px 0 var(--ink); opacity: 0; transform: scale(.6) translateY(20px); transform-origin: bottom right;
+    transition: .25s cubic-bezier(.3,1.6,.5,1); pointer-events: none;
+  }
+  #say.show { opacity: 1; transform: none; }
+  .offline { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 6px 16px; border-radius: 999px; font-size: .9rem; display: none; z-index: 9; }
+
+  canvas#fx { position: fixed; inset: 0; pointer-events: none; z-index: 20; }
+</style>
+<link rel="stylesheet" href="/dark.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="offline" id="offline">😴 Ricky is asleep: start it with <code>fun-pet</code> to sync XP</div>
+<div class="wrap">
+  <header>
+    <svg class="clock" viewBox="0 0 200 200" aria-label="clock">
+      <circle cx="100" cy="108" r="82" fill="#2b2340"/>
+      <circle cx="100" cy="100" r="82" fill="#fff" stroke="#2b2340" stroke-width="7"/>
+      <g id="ticks"></g>
+      <circle cx="72" cy="128" r="10" fill="#ff5fa2" opacity=".35"/>
+      <circle cx="128" cy="128" r="10" fill="#ff5fa2" opacity=".35"/>
+      <line id="hh" x1="100" y1="100" x2="100" y2="58" stroke="#2b2340" stroke-width="9" stroke-linecap="round"/>
+      <line id="mh" x1="100" y1="100" x2="100" y2="38" stroke="#ff5fa2" stroke-width="7" stroke-linecap="round"/>
+      <line id="sh" x1="100" y1="112" x2="100" y2="30" stroke="#3ec5ff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="100" cy="100" r="9" fill="#ffd23f" stroke="#2b2340" stroke-width="4"/>
+      <path d="M40 30 l-14 -16 M160 30 l14 -16" stroke="#2b2340" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="24" cy="12" r="11" fill="#ffd23f" stroke="#2b2340" stroke-width="5"/>
+      <circle cx="176" cy="12" r="11" fill="#ffd23f" stroke="#2b2340" stroke-width="5"/>
+    </svg>
+    <div class="hello">
+      <h1 id="greet">Hey superstar!</h1>
+      <div class="time"><b id="digital">--:--</b> <span id="date"></span></div>
+    </div>
+    <form class="search" action="https://duckduckgo.com/" method="get" target="_self">
+      <input name="q" placeholder="Search the internet... 🔎" autocomplete="off" autofocus>
+      <button>GO!</button>
+    </form>
+  </header>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card">
+        <div class="level">
+          <div class="badge"><div><small>LEVEL</small><span id="lv">1</span></div></div>
+          <div class="lvinfo">
+            <div class="rank" id="rank">Sprout</div>
+            <div class="bar"><i id="xpbar"></i><em id="xptext">0 / 100 XP</em></div>
+            <div class="meta">
+              <span class="pill" id="streak">🔥 0 day streak</span>
+              <span class="pill" id="next">🎁 next unlock…</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>🗺️ Today's quests</h2>
+        <div class="quests" id="quests"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card" id="linkcard">
+        <h2>🎮 Quick launch</h2>
+        <div class="links" id="links"></div>
+        <div class="edit-row">
+          <button class="gbtn" id="addlink">＋ Add</button>
+          <button class="gbtn" id="editlinks">✏️ Edit</button>
+        </div>
+      </section>
+
+      <section class="card" id="bosscard">
+        <h2>👾 Battery boss</h2>
+        <div class="boss" id="boss">
+          <svg viewBox="0 0 100 100">
+            <path d="M14 88 Q8 40 30 24 Q50 8 70 24 Q92 40 86 88 Q76 80 68 88 Q58 80 50 88 Q42 80 32 88 Q22 80 14 88Z" fill="#8f5bff" stroke="#2b2340" stroke-width="4"/>
+            <path d="M30 26 L22 8 L40 20 M70 26 L78 8 L60 20" fill="#ffd23f" stroke="#2b2340" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="38" cy="48" r="9" fill="#fff" stroke="#2b2340" stroke-width="3"/><circle cx="40" cy="50" r="4" fill="#2b2340"/>
+            <circle cx="62" cy="48" r="9" fill="#fff" stroke="#2b2340" stroke-width="3"/><circle cx="60" cy="50" r="4" fill="#2b2340"/>
+            <path d="M30 37 L46 42 M70 37 L54 42" stroke="#2b2340" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M36 66 Q50 58 64 66 L60 72 L55 66 L50 72 L45 66 L40 72Z" fill="#fff" stroke="#2b2340" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <div style="flex:1">
+            <div class="rank">Drainzilla</div>
+            <div class="bar hp"><i id="hpbar"></i><em id="hptext">?</em></div>
+            <div id="bossline" class="auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>✨ Recent XP</h2>
+        <ul class="feed" id="feed"><li>Go earn some! Commit code, take breaks, play arcade.</li></ul>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div id="say"></div>
+<svg id="bloop" viewBox="0 0 120 120" aria-label="Ricky">
+  <ellipse cx="60" cy="112" rx="34" ry="6" fill="#000" opacity=".15"/>
+  <path d="M60 30 Q60 14 70 6" fill="none" stroke="#2b2340" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="71" cy="6" r="7" fill="#ffd23f" stroke="#2b2340" stroke-width="3.5"/>
+  <ellipse cx="44" cy="104" rx="12" ry="7" fill="#3aa3d6" stroke="#2b2340" stroke-width="3.5"/>
+  <ellipse cx="76" cy="104" rx="12" ry="7" fill="#3aa3d6" stroke="#2b2340" stroke-width="3.5"/>
+  <path id="bloopbody" d="M20 70 C20 20 100 20 100 70 C100 112 20 112 20 70Z" fill="#5bc8ff" stroke="#2b2340" stroke-width="4"/>
+  <ellipse cx="40" cy="48" rx="9" ry="5" fill="#fff" opacity=".7" transform="rotate(-30 40 48)"/>
+  <circle cx="34" cy="78" r="7" fill="#ff5fa2" opacity=".4"/><circle cx="86" cy="78" r="7" fill="#ff5fa2" opacity=".4"/>
+  <g id="eyes">
+    <ellipse cx="47" cy="64" rx="8" ry="10" fill="#fff" stroke="#2b2340" stroke-width="2.5"/><circle cx="50" cy="66" r="4.5" fill="#2b2340"/>
+    <ellipse cx="73" cy="64" rx="8" ry="10" fill="#fff" stroke="#2b2340" stroke-width="2.5"/><circle cx="76" cy="66" r="4.5" fill="#2b2340"/>
+  </g>
+  <path d="M52 80 Q60 88 68 80" fill="none" stroke="#2b2340" stroke-width="3.5" stroke-linecap="round"/>
+  <g id="acc"></g>
+</svg>
+
+<script>
+const API = "/api/state";
+let state = null, lastDone = new Set(), firstLoad = true;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- clock + greeting */
+(function ticks() {
+  const g = $("ticks"); let s = "";
+  const cols = ["#ff5fa2", "#ffd23f", "#3ec5ff", "#5ee27a"];
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6, x = 100 + Math.sin(a) * 66, y = 100 - Math.cos(a) * 66;
+    s += `<circle cx="${x}" cy="${y}" r="${i % 3 ? 4 : 7}" fill="${cols[i % 4]}" stroke="#2b2340" stroke-width="2"/>`;
+  }
+  g.innerHTML = s;
+})();
+function hand(id, deg) { $(id).setAttribute("transform", `rotate(${deg} 100 100)`); }
+function clock() {
+  const d = new Date(), h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
+  hand("hh", (h % 12) * 30 + m / 2); hand("mh", m * 6 + s / 10); hand("sh", s * 6);
+  $("digital").textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  $("date").textContent = d.toLocaleDateString([], { weekday: "long", day: "numeric", month: "long" });
+  const greet = h < 5 ? "Night owl mode! 🦉" : h < 12 ? "Good morning! ☀️" : h < 17 ? "Good afternoon! 🌈" : h < 21 ? "Good evening! 🌆" : "Cozy night! 🌙";
+  $("greet").textContent = greet;
+}
+clock(); setInterval(clock, 1000);
+
+/* ---------- state */
+async function load() {
+  try {
+    const r = await fetch(API, { cache: "no-store" });
+    render(await r.json());
+    $("offline").style.display = "none";
+  } catch (e) { $("offline").style.display = "block"; }
+}
+function render(s) {
+  state = s;
+  $("lv").textContent = s.level;
+  $("rank").textContent = `${s.rank} ⭐`;
+  $("xpbar").style.width = Math.max(4, s.pct) + "%";
+  $("xptext").textContent = `${s.into} / ${s.need} XP`;
+  $("streak").textContent = `🔥 ${s.streak} day streak`;
+  $("next").textContent = s.next_unlock ? `🎁 Lv ${s.next_unlock.level}: ${s.next_unlock.label}` : "🏆 Everything unlocked!";
+
+  const q = $("quests"), sig = JSON.stringify(s.quests);
+  if (q.dataset.sig !== sig) { q.dataset.sig = sig; q.innerHTML = "";
+  s.quests.forEach((x) => {
+    const el = document.createElement("div");
+    el.className = "quest" + (x.done ? " done" : "");
+    const action = x.done ? `<span style="font-size:1.6rem">✅</span>`
+      : x.manual ? `<button class="gbtn" data-q="${x.id}">+1</button>` : `<span class="auto">auto ✨</span>`;
+    el.innerHTML = `<div class="ic">${x.icon}</div>
+      <div class="body"><div class="name">${x.name}</div>
+      <div class="mini"><i style="width:${100 * x.progress / x.goal}%"></i></div></div>
+      <div class="xp">${x.progress}/${x.goal} · +${x.xp}</div>${action}`;
+    q.appendChild(el);
+    if (x.done && !lastDone.has(x.id) && !firstLoad) { confetti(); say(`Quest done: ${x.icon} ${x.name}! 🎉`); }
+  }); }
+  lastDone = new Set(s.quests.filter((x) => x.done).map((x) => x.id));
+  firstLoad = false;
+
+  const b = s.battery;
+  if (b) {
+    $("hpbar").style.width = b.hp + "%";
+    $("hptext").textContent = `${b.hp}% HP`;
+    const charging = b.status === "Charging" || b.status === "Full";
+    $("boss").classList.toggle("healing", charging);
+    $("bossline").textContent = charging ? "⚡ You're plugged in. Drainzilla can't touch you!"
+      : b.hp > 50 ? "It's nibbling your battery... stay alert." : b.hp > 20 ? "Drainzilla is getting strong! 😬" : "🆘 PLUG IN NOW!";
+  } else { $("bosscard").style.display = "none"; }
+
+  const f = $("feed");
+  if (s.history.length) {
+    f.innerHTML = s.history.map((h) => `<li><b>+${h.xp}</b> ${h.reason}</li>`).join("");
+  }
+  // Ricky accessories match the desktop pet
+  const acc = [], u = s.unlocked;
+  if (u.includes("bubblegum") && !u.includes("rainbow")) $("bloopbody").setAttribute("fill", "#ff7ac8");
+  if (u.includes("rainbow")) $("bloopbody").setAttribute("fill", "url(#rb)");
+  if (u.includes("wizard")) acc.push(`<path d="M34 34 L66 -6 L86 34Z" fill="#7340d9" stroke="#2b2340" stroke-width="3.5"/>`);
+  else if (u.includes("crown")) acc.push(`<path d="M40 32 L40 14 L50 24 L60 10 L70 24 L80 14 L80 32Z" fill="#ffcc26" stroke="#2b2340" stroke-width="3.5" stroke-linejoin="round"/>`);
+  else if (u.includes("party_hat")) acc.push(`<path d="M62 30 L74 2 L86 34Z" fill="#ff5fa2" stroke="#2b2340" stroke-width="3.5"/><circle cx="74" cy="2" r="5" fill="#ffd23f"/>`);
+  if (u.includes("shades")) acc.push(`<rect x="36" y="56" width="22" height="14" rx="4" fill="#15141f"/><rect x="62" y="56" width="22" height="14" rx="4" fill="#15141f"/><path d="M58 61 L62 61" stroke="#15141f" stroke-width="3"/>`);
+  $("acc").innerHTML = `<defs><linearGradient id="rb"><stop offset="0" stop-color="#ff5fa2"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#3ec5ff"/></linearGradient></defs>` + acc.join("");
+}
+$("quests").addEventListener("click", async (e) => {
+  const id = e.target.dataset && e.target.dataset.q;
+  if (!id) return;
+  burst(e.clientX, e.clientY, 18);
+  const r = await fetch(`/api/quest/${id}`, { method: "POST" });
+  const j = await r.json();
+  if (j.msgs && j.msgs.length) say(j.msgs.join(" · "));
+  else say(["Nice! Keep going! 💪", "Hydration nation! 💧", "One step closer! ⭐"][Math.floor(Math.random() * 3)]);
+  render(j.state);
+});
+load(); setInterval(load, 5000);
+
+/* ---------- quick links */
+const DEFAULT_LINKS = [
+  { name: "GitHub", url: "https://github.com", e: "🐙", c: "#c9b6ff" },
+  { name: "YouTube", url: "https://youtube.com", e: "📺", c: "#ffb3b3" },
+  { name: "Gmail", url: "https://mail.google.com", e: "💌", c: "#ffe08a" },
+  { name: "Calendar", url: "https://calendar.google.com", e: "📅", c: "#a8f0b8" },
+  { name: "Claude", url: "https://claude.ai", e: "🤖", c: "#ffcfa3" },
+  { name: "Music", url: "https://music.youtube.com", e: "🎧", c: "#a8e6ff" },
+];
+const COLORS = ["#c9b6ff", "#ffb3b3", "#ffe08a", "#a8f0b8", "#ffcfa3", "#a8e6ff", "#ffc2e5"];
+let links = JSON.parse(localStorage.getItem("funbox-links") || "null") || DEFAULT_LINKS;
+function saveLinks() { localStorage.setItem("funbox-links", JSON.stringify(links)); drawLinks(); }
+function drawLinks() {
+  $("links").innerHTML = links.map((l, i) =>
+    `<a class="link" href="${l.url}" style="background:${l.c}"><span class="e">${l.e}</span>${l.name}<span class="x" data-del="${i}">✕</span></a>`).join("");
+}
+$("links").addEventListener("click", (e) => {
+  if (e.target.dataset.del !== undefined) { e.preventDefault(); links.splice(+e.target.dataset.del, 1); saveLinks(); }
+});
+$("editlinks").onclick = () => { $("linkcard").classList.toggle("editing"); $("editlinks").textContent = $("linkcard").classList.contains("editing") ? "✔ Done" : "✏️ Edit"; };
+$("addlink").onclick = () => {
+  const name = prompt("Button name?"); if (!name) return;
+  let url = prompt("Website address?", "https://"); if (!url) return;
+  if (!/^https?:\/\//.test(url)) url = "https://" + url;
+  const e = prompt("Pick an emoji for it!", "⭐") || "⭐";
+  links.push({ name, url, e, c: COLORS[links.length % COLORS.length] }); saveLinks();
+};
+drawLinks();
+
+/* ---------- Ricky on the page */
+const LINES = ["Ricky! 💙", "You look awesome today!", "Did you drink water? 💧", "Wheee!", "Press GO and find cool stuff!", "I live on your desktop too! 👀", "Ta-daa! ✨"];
+let sayTimer;
+function say(t) {
+  const el = $("say"); el.textContent = t; el.classList.add("show");
+  clearTimeout(sayTimer); sayTimer = setTimeout(() => el.classList.remove("show"), 3500);
+}
+$("bloop").onclick = (e) => {
+  const b = $("bloop"); b.classList.remove("trick"); void b.offsetWidth; b.classList.add("trick");
+  setTimeout(() => b.classList.remove("trick"), 900);
+  burst(e.clientX, e.clientY, 24); say(LINES[Math.floor(Math.random() * LINES.length)]);
+};
+setInterval(() => { // blink
+  const eyes = $("eyes"); eyes.style.transform = "scaleY(.1)"; eyes.style.transformOrigin = "60px 64px";
+  setTimeout(() => (eyes.style.transform = ""), 140);
+}, 3800);
+setTimeout(() => say("Hi! Click me! 💙"), 1200);
+
+/* ---------- sparkle trail + confetti */
+const cv = $("fx"), cx = cv.getContext("2d");
+let parts = [];
+function size() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+const HUES = [330, 45, 195, 130, 270, 25];
+addEventListener("mousemove", (e) => {
+  for (let i = 0; i < 2; i++) parts.push({ x: e.clientX, y: e.clientY, vx: (Math.random() - .5) * 2, vy: Math.random() * 1.5, life: 1, r: 3 + Math.random() * 5, h: HUES[Math.floor(Math.random() * 6)], kind: "star", rot: Math.random() * 6 });
+});
+function burst(x, y, n) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 5;
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, life: 1, r: 5 + Math.random() * 5, h: HUES[i % 6], kind: "star", rot: 0 }); }
+}
+function confetti() {
+  for (let i = 0; i < 160; i++) parts.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * 200, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 3, life: 1.6, r: 6, h: HUES[i % 6], kind: "conf", rot: Math.random() * 6 });
+}
+function star(x, y, r, rot) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * .45 : r, a = rot + i * Math.PI / 5 - Math.PI / 2; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.closePath(); cx.fill();
+}
+(function frame() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.life > 0 && p.y < innerHeight + 30);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.rot += .15;
+    if (p.kind === "conf") { p.vy = Math.min(p.vy + .05, 4); p.life -= .005; p.vx += Math.sin(p.y / 30) * .1; }
+    else { p.vy += .06; p.life -= .03; }
+    cx.globalAlpha = Math.max(0, Math.min(1, p.life));
+    cx.fillStyle = `hsl(${p.h} 95% 60%)`;
+    if (p.kind === "conf") { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillRect(-5, -3, 10, 6); cx.restore(); }
+    else star(p.x, p.y, p.r * p.life, p.rot);
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

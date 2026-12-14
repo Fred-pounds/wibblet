@@ -1,0 +1,28 @@
+{
+  "name": "ricky-buddy",
+  "displayName": "Ricky Buddy (Funbox)",
+  "description": "Ricky lives in your status bar: cheers passing tests, gasps at errors, dances on commits. Plus the Rickyland Dark theme.",
+  "version": "1.0.0",
+  "publisher": "funbox",
+  "engines": { "vscode": "^1.93.0" },
+  "categories": ["Other", "Themes"],
+  "icon": "ricky-128.png",
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "commands": [
+      { "command": "ricky.chat", "title": "Ricky: Chat with Ricky" },
+      { "command": "ricky.focus", "title": "Ricky: Start / stop a 25 min focus" },
+      { "command": "ricky.menu", "title": "Ricky: Show Ricky's menu" }
+    ],
+    "configuration": {
+      "title": "Ricky Buddy",
+      "properties": {
+        "ricky.desktopReactions": { "type": "boolean", "default": true, "description": "Also make desktop Ricky react (dance on commits, cheer on passing tests)." }
+      }
+    },
+    "themes": [
+      { "label": "Rickyland Dark", "uiTheme": "vs-dark", "path": "./themes/rickyland-dark.json" }
+    ]
+  }
+}

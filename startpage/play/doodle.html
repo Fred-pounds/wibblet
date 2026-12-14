@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🎨 Doodle Pad</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: linear-gradient(150deg, #ffd23f, #ff9a3c 50%, #ff5fa2); }
+  #paper { position: fixed; left: 110px; right: 24px; top: 78px; bottom: 24px; background: #fffdf7;
+           border: 4px solid var(--ink); border-radius: 26px; box-shadow: 8px 9px 0 var(--ink); overflow: hidden; cursor: crosshair; }
+  #paper canvas { position: absolute; inset: 0; touch-action: none; }
+  .tools { position: fixed; left: 16px; top: 78px; bottom: 24px; width: 80px; display: flex; flex-direction: column; gap: 9px; align-items: center; overflow-y: auto; padding-bottom: 8px; }
+  .tool { width: 62px; height: 52px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; font-size: 1.6rem; cursor: pointer;
+          box-shadow: 0 4px 0 var(--ink); display: grid; place-items: center; flex: none; }
+  .tool.on { background: var(--yellow); transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+  .sw { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; flex: none; }
+  .sw.on { outline: 4px solid #fff; }
+  .swatches { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  input[type=range] { width: 70px; accent-color: #ff5fa2; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<div class="tools" id="tools">
+  <button class="tool on" data-b="rainbow" title="Rainbow brush">🌈</button>
+  <button class="tool" data-b="pen" title="Marker">🖍️</button>
+  <button class="tool" data-b="neon" title="Neon glow">✨</button>
+  <button class="tool" data-b="sparkle" title="Sparkle spray">⭐</button>
+  <button class="tool" data-b="stamp" title="Emoji stamps">🐸</button>
+  <button class="tool" data-b="eraser" title="Eraser">🧽</button>
+  <div class="swatches" id="sw"></div>
+  <input type="range" id="size" min="3" max="60" value="14" title="Brush size">
+</div>
+<div id="paper"><canvas id="c"></canvas></div>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🎨 Doodle Pad", `<button class="btn small white" id="undo">↩️ Undo</button><button class="btn small white" id="clear">🗑️ Clear</button><button class="btn small" id="save">💾 Save picture</button>`);
+const paper = document.getElementById("paper"), cv = document.getElementById("c"), cx = cv.getContext("2d");
+const COLORS = ["#2b2340", "#ff5fa2", "#ff9a3c", "#ffd23f", "#5ee27a", "#3ec5ff", "#a06bff", "#ffffff"];
+const STAMPS = ["🐸", "⭐", "🌈", "🍩", "🦄", "💖", "🌸", "🚀", "👾", "🍕", "🌵", "🐙"];
+let brush = "rainbow", color = COLORS[1], hue = 0, drawing = false, lx = 0, ly = 0, undo = [], stampI = 0;
+
+function size() {
+  const img = cv.width ? cx.getImageData(0, 0, cv.width, cv.height) : null;
+  cv.width = paper.clientWidth * devicePixelRatio; cv.height = paper.clientHeight * devicePixelRatio;
+  cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  cx.fillStyle = "#fffdf7"; cx.fillRect(0, 0, cv.width, cv.height);
+  if (img) cx.putImageData(img, 0, 0);
+}
+size(); addEventListener("resize", size);
+document.getElementById("sw").innerHTML = COLORS.map((c, i) => `<div class="sw${i === 1 ? " on" : ""}" data-c="${c}" style="background:${c}"></div>`).join("");
+document.getElementById("sw").onclick = (e) => {
+  if (!e.target.dataset.c) return; color = e.target.dataset.c;
+  document.querySelectorAll(".sw").forEach((s) => s.classList.toggle("on", s === e.target)); Fun.sfx.click();
+};
+document.getElementById("tools").onclick = (e) => {
+  const t = e.target.closest(".tool"); if (!t) return;
+  const again = brush === "stamp" && t.dataset.b === "stamp";
+  brush = t.dataset.b; document.querySelectorAll(".tool").forEach((x) => x.classList.toggle("on", x === t)); Fun.sfx.click();
+  if (again) { stampI = (stampI + 1) % STAMPS.length; t.textContent = STAMPS[stampI]; Fun.toast(`Stamp: ${STAMPS[stampI]} (click it again for another)`); }
+  else if (brush === "stamp") Fun.toast(`Stamp: ${STAMPS[stampI]}. Click the stamp button again to change it.`);
+};
+const W = () => +document.getElementById("size").value;
+const pos = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+function snapshot() { undo.push(cx.getImageData(0, 0, cv.width, cv.height)); if (undo.length > 25) undo.shift(); }
+function stroke(x, y) {
+  cx.lineCap = "round"; cx.lineJoin = "round"; cx.shadowBlur = 0; cx.globalCompositeOperation = "source-over";
+  if (brush === "sparkle") {
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * 7, r = Math.random() * W() * 1.6;
+      cx.fillStyle = `hsl(${Math.random() * 360} 95% 60%)`;
+      star(x + Math.cos(a) * r, y + Math.sin(a) * r, 2 + Math.random() * W() / 4);
+    }
+    return;
+  }
+  if (brush === "stamp") return;
+  cx.beginPath(); cx.moveTo(lx, ly); cx.lineTo(x, y);
+  cx.lineWidth = W();
+  if (brush === "rainbow") { hue = (hue + 4) % 360; cx.strokeStyle = `hsl(${hue} 95% 60%)`; }
+  else if (brush === "neon") { cx.strokeStyle = color === "#2b2340" ? "#5ee27a" : color; cx.shadowColor = cx.strokeStyle; cx.shadowBlur = W() * 1.4; cx.lineWidth = W() * 0.6; }
+  else if (brush === "eraser") { cx.strokeStyle = "#fffdf7"; cx.lineWidth = W() * 2; }
+  else cx.strokeStyle = color;
+  cx.stroke();
+  if (brush === "neon") { cx.shadowBlur = 0; cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = Math.max(1, W() * 0.18); cx.stroke(); }
+}
+function star(x, y, r) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = i * Math.PI / 5 - Math.PI / 2; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.closePath(); cx.fill();
+}
+cv.addEventListener("pointerdown", (e) => {
+  snapshot(); drawing = true; [lx, ly] = pos(e); cv.setPointerCapture(e.pointerId);
+  if (brush === "stamp") {
+    cx.font = `${20 + W() * 2.2}px "Noto Color Emoji", sans-serif`; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.save(); cx.translate(lx, ly); cx.rotate((Math.random() - 0.5) * 0.5); cx.fillText(STAMPS[stampI], 0, 0); cx.restore();
+    Fun.sfx.pop(); drawing = false; return;
+  }
+  stroke(lx + 0.1, ly + 0.1);
+});
+cv.addEventListener("pointermove", (e) => { if (!drawing) return; const [x, y] = pos(e); stroke(x, y); lx = x; ly = y; });
+addEventListener("pointerup", () => (drawing = false));
+document.getElementById("undo").onclick = () => { const s = undo.pop(); if (s) cx.putImageData(s, 0, 0); Fun.sfx.flip(); };
+document.getElementById("clear").onclick = () => { snapshot(); cx.fillStyle = "#fffdf7"; cx.fillRect(0, 0, cv.width, cv.height); Fun.sfx.boom(); };
+document.getElementById("save").onclick = async () => {
+  const a = document.createElement("a");
+  a.download = `doodle-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.png`;
+  a.href = cv.toDataURL("image/png"); a.click();
+  Fun.confetti(); Fun.sfx.win();
+  const msgs = await Fun.award("doodle", 1);
+  Fun.toast("🖼️ Saved to Downloads! " + (msgs[0] || ""), 4000);
+};
+Fun.toast("🎨 Pick a brush and go wild! 🌈 is the rainbow brush.", 3500);
+</script>
+</body></html>

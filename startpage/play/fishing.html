@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🎣 Harbour Fishing</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: #7fd3ff; }
+  canvas#game { position: fixed; inset: 0; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<canvas id="game"></canvas>
+<script src="kit.js"></script>
+<script src="ricky.js"></script>
+<script>
+// Story: Ricky reached Sunny Harbour. Captain Ama needs fish for the Star Seed's long trip!
+Fun.bar("🎣 Harbour Fishing", `<span class="chip" id="score">🐟 0</span><span class="chip" id="time">⏱️ 60</span>`);
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
+let W, H, SEA, PIER_X;
+function size() { W = innerWidth; H = innerHeight; SEA = H * 0.36; PIER_X = W * 0.32;
+  cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+const INK = "#2b2340";
+const KINDS = [ // emoji, points, speed, depth range (0..1 of water), weight
+  { e: "🐟", p: 10, v: 1.6, d: [0.1, 0.6], w: 10 },
+  { e: "🐠", p: 20, v: 2.3, d: [0.3, 0.8], w: 6 },
+  { e: "🦑", p: 30, v: 1.2, d: [0.6, 0.95], w: 3 },
+  { e: "🐡", p: -15, v: 1.4, d: [0.2, 0.9], w: 4 },
+  { e: "👢", p: 0, v: 0.7, d: [0.5, 0.95], w: 2 },
+  { e: "🌟", p: 60, v: 3.4, d: [0.75, 0.98], w: 1 },
+];
+let fish, hook, score, left, running = false, last = 0, caught, bubbles, spawnIn, held = false, mood = "", moodT = 0;
+
+function pick() { let r = Math.random() * KINDS.reduce((a, k) => a + k.w, 0); for (const k of KINDS) if ((r -= k.w) < 0) return k; return KINDS[0]; }
+function spawn() {
+  const k = pick(), dir = Math.random() < 0.5 ? 1 : -1, depth = k.d[0] + Math.random() * (k.d[1] - k.d[0]);
+  fish.push({ k, x: dir > 0 ? -40 : W + 40, y: SEA + 30 + depth * (H - SEA - 70), dir, v: k.v * (0.8 + Math.random() * 0.5), wob: Math.random() * 6 });
+}
+function reset() {
+  fish = []; bubbles = []; caught = []; score = 0; left = 60; spawnIn = 0;
+  hook = { y: SEA - 20, has: null, state: "up" };
+  for (let i = 0; i < 7; i++) { spawn(); fish[i].x = Math.random() * W; }
+}
+const down = (e) => { if (e && e.code && e.code !== "Space" && e.code !== "ArrowDown") return; if (e && e.preventDefault) e.preventDefault(); held = true; };
+const up = (e) => { if (e && e.code && e.code !== "Space" && e.code !== "ArrowDown") return; held = false; };
+addEventListener("keydown", down); addEventListener("keyup", up);
+cv.addEventListener("pointerdown", () => down()); addEventListener("pointerup", () => up());
+
+function drawScene(t) {
+  const sky = cx.createLinearGradient(0, 0, 0, SEA); sky.addColorStop(0, "#5ec8ff"); sky.addColorStop(1, "#bdeaff");
+  cx.fillStyle = sky; cx.fillRect(0, 0, W, SEA);
+  cx.beginPath(); cx.arc(W * 0.85, SEA * 0.35, 46, 0, 7); cx.fillStyle = "#ffd84a"; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = INK; cx.stroke();
+  // lighthouse
+  const lx = W * 0.9, ly = SEA;
+  cx.beginPath(); cx.moveTo(lx - 26, ly); cx.lineTo(lx - 16, ly - 150); cx.lineTo(lx + 16, ly - 150); cx.lineTo(lx + 26, ly); cx.closePath();
+  cx.fillStyle = "#fff"; cx.fill(); cx.stroke();
+  for (let i = 0; i < 3; i++) { cx.fillStyle = "#ff5f7a"; cx.fillRect(lx - 22 + i * 2.2, ly - 40 - i * 45, 44 - i * 4.4, 18); }
+  cx.fillStyle = "#ffd84a"; cx.fillRect(lx - 14, ly - 172, 28, 22); cx.strokeRect(lx - 14, ly - 172, 28, 22);
+  // the Star Seed boat
+  const bx = W * 0.66, by = SEA + Math.sin(t / 700) * 4;
+  cx.beginPath(); cx.moveTo(bx - 80, by - 18); cx.lineTo(bx + 80, by - 18); cx.lineTo(bx + 56, by + 14); cx.lineTo(bx - 56, by + 14); cx.closePath();
+  cx.fillStyle = "#ff9a3c"; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(bx, by - 18); cx.lineTo(bx, by - 120); cx.stroke();
+  cx.beginPath(); cx.moveTo(bx + 4, by - 116); cx.lineTo(bx + 60, by - 34); cx.lineTo(bx + 4, by - 34); cx.closePath(); cx.fillStyle = "#fff"; cx.fill(); cx.stroke();
+  cx.font = "800 13px 'Ubuntu Sans', sans-serif"; cx.fillStyle = INK; cx.textAlign = "center"; cx.fillText("STAR SEED ⭐", bx, by);
+  // water
+  const sea = cx.createLinearGradient(0, SEA, 0, H); sea.addColorStop(0, "#2fb4ff"); sea.addColorStop(1, "#14427a");
+  cx.fillStyle = sea; cx.fillRect(0, SEA, W, H - SEA);
+  cx.beginPath(); cx.moveTo(0, SEA);
+  for (let x = 0; x <= W; x += 20) cx.lineTo(x, SEA + Math.sin(x / 40 + t / 400) * 4);
+  cx.strokeStyle = "rgba(255,255,255,.8)"; cx.lineWidth = 3; cx.stroke();
+  // seabed
+  cx.fillStyle = "#f5d58a"; cx.beginPath(); cx.moveTo(0, H); for (let x = 0; x <= W; x += 40) cx.lineTo(x, H - 26 - Math.sin(x / 90) * 10); cx.lineTo(W, H); cx.fill();
+  for (let i = 0; i < 8; i++) emoji(cx, i % 3 ? "🌿" : "🪸", (i + 0.5) * W / 8, H - 40, 34, Math.sin(t / 900 + i) * 0.1);
+  // pier
+  cx.fillStyle = "#b9773f"; cx.strokeStyle = INK; cx.lineWidth = 4;
+  cx.fillRect(-10, SEA - 26, PIER_X + 40, 18); cx.strokeRect(-10, SEA - 26, PIER_X + 40, 18);
+  for (let x = 20; x < PIER_X + 30; x += 70) { cx.fillRect(x, SEA - 8, 14, 60); cx.strokeRect(x, SEA - 8, 14, 60); }
+}
+
+function frame(ts) {
+  if (!running) return;
+  const dt = last ? Math.min(40, ts - last) / 16.7 : 1; last = ts;
+  left -= dt / 60;
+  if (left <= 0) return end();
+  if ((spawnIn -= dt) <= 0) { spawn(); spawnIn = 40 + Math.random() * 50; }
+  for (const f of fish) { f.x += f.v * f.dir * dt; f.wob += 0.05 * dt; }
+  fish = fish.filter((f) => f.x > -80 && f.x < W + 80);
+  const hx = PIER_X + 70;
+  // hook: hold to sink, let go to reel up
+  if (hook.has) { hook.y -= 7 * dt; }
+  else if (held) { hook.y = Math.min(H - 50, hook.y + 5 * dt); }
+  else { hook.y = Math.max(SEA - 20, hook.y - 6 * dt); }
+  if (!hook.has) for (const f of fish) {
+    if (Math.hypot(f.x - hx, f.y - hook.y) < 30) { hook.has = f; fish.splice(fish.indexOf(f), 1); Fun.sfx.flip(); break; }
+  }
+  if (hook.has && hook.y <= SEA - 30) {
+    const f = hook.has; hook.has = null; hook.y = SEA - 20;
+    score = Math.max(0, score + f.k.p);
+    if (f.k.p > 0) { Fun.sfx.coin(); Fun.burst(hx, SEA - 60, 14, "#ffd84a"); mood = "happy"; }
+    else { Fun.sfx.boom(); mood = "wow"; }
+    moodT = 50;
+    Fun.toast(f.k.p > 0 ? `${f.k.e} +${f.k.p}` : f.k.p < 0 ? `${f.k.e} Ouch, a puffer! ${f.k.p}` : `${f.k.e} ...a boot. Classic.`, 1200);
+    caught.push(f.k.e);
+  }
+  if (Math.random() < 0.08) bubbles.push({ x: Math.random() * W, y: H - 30, r: 2 + Math.random() * 5 });
+  bubbles.forEach((b) => b.y -= 1.2 * dt); bubbles = bubbles.filter((b) => b.y > SEA);
+
+  const t = ts;
+  drawScene(t);
+  cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = 2;
+  for (const b of bubbles) { cx.beginPath(); cx.arc(b.x, b.y, b.r, 0, 7); cx.stroke(); }
+  for (const f of fish) emoji(cx, f.k.e, f.x, f.y + Math.sin(f.wob) * 6, 42, 0, f.dir > 0);
+  // Ricky + rod + line
+  if (moodT > 0) moodT -= dt; else mood = "";
+  drawRicky(cx, PIER_X - 10, SEA - 26, 1, { mood, squash: held ? 0.06 : 0 });
+  cx.strokeStyle = "#7a4a1f"; cx.lineWidth = 6; cx.beginPath(); cx.moveTo(PIER_X + 14, SEA - 60); cx.lineTo(hx, SEA - 140); cx.stroke();
+  cx.strokeStyle = "rgba(255,255,255,.9)"; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(hx, SEA - 140); cx.lineTo(hx, hook.y); cx.stroke();
+  if (hook.has) emoji(cx, hook.has.k.e, hx, hook.y + 18, 42, Math.PI / 2);
+  else { cx.strokeStyle = "#ddd"; cx.lineWidth = 3; cx.beginPath(); cx.arc(hx - 6, hook.y, 7, 0, Math.PI); cx.stroke(); }
+  document.getElementById("score").textContent = `🐟 ${score}`;
+  document.getElementById("time").textContent = `⏱️ ${Math.ceil(left)}`;
+  requestAnimationFrame(frame);
+}
+function end() {
+  running = false;
+  Fun.gameOver("fishing", score, { title: score >= 150 ? "Captain Ama is impressed! ⛵" : "Time's up! 🎣", replay: start, winning: score >= 150, label: `Caught: ${caught.join(" ") || "nothing yet"}` });
+}
+function start() { reset(); last = 0; running = true; requestAnimationFrame(frame); }
+
+reset(); drawScene(0); drawRicky(cx, PIER_X - 10, SEA - 26, 1);
+Fun.panel({
+  title: "🎣 Harbour Fishing",
+  html: `<p>Ricky made it to <b>Sunny Harbour</b>! Captain Ama needs fish for the <b>Star Seed</b>'s long trip.</p>
+         <p><b>Hold Space</b> (or hold the mouse) to sink the hook, <b>let go</b> to reel up.<br>
+         🐟 10 · 🐠 20 · 🦑 30 · 🌟 60 · 🐡 -15 · 👢 0. You have 60 seconds.</p>
+         <p>Score 150+ to impress the captain. Good scores move Ricky's journey forward 🗺️</p>`,
+  buttons: [{ label: "▶ Cast off!", onClick: start }],
+});
+</script>
+</body></html>

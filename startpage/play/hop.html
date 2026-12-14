@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🐸 Ricky Hop</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: linear-gradient(180deg, #3fb8ff, #a8e6ff 70%); }
+  canvas#game { position: fixed; inset: 0; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<canvas id="game"></canvas>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🐸 Ricky Hop", `<span class="chip" id="score">⭐ 0</span><span class="chip" id="stars">✨ 0</span>`);
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
+let W, H, GROUND;
+function size() { W = innerWidth; H = innerHeight; GROUND = H - 110; cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+const INK = "#2b2340";
+
+let bloop, obstacles, pickups, clouds, speed, dist, starsGot, running = false, last = 0, spawnIn, t0, parts;
+function reset() {
+  bloop = { x: 160, y: GROUND, vy: 0, jumps: 0, squash: 0 };
+  obstacles = []; pickups = []; parts = [];
+  clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 260 + Math.random() * 100, y: 60 + Math.random() * 160, s: 0.6 + Math.random() * 0.6 }));
+  speed = 6; dist = 0; starsGot = 0; spawnIn = 60; t0 = performance.now();
+}
+
+function jump() {
+  if (!running) return;
+  if (bloop.jumps < 2) { bloop.vy = bloop.jumps ? -13 : -16; bloop.jumps++; bloop.squash = -0.25; Fun.sfx.jump(); }
+}
+addEventListener("keydown", (e) => { if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); jump(); } });
+cv.addEventListener("pointerdown", jump);
+
+function spawn() {
+  const r = Math.random();
+  if (r < 0.7) {
+    const tall = Math.random() < 0.35;
+    obstacles.push({ x: W + 40, w: tall ? 44 : 56, h: tall ? 74 : 46, kind: "bug", hue: Math.random() < 0.5 ? "#ff4d6d" : "#a06bff" });
+    if (Math.random() < 0.25) obstacles.push({ x: W + 40 + 70, w: 56, h: 46, kind: "bug", hue: "#ff9a3c" });
+  } else {
+    obstacles.push({ x: W + 40, w: 70, h: 30, kind: "bee", y: GROUND - 120 - Math.random() * 40 });
+  }
+  const n = 1 + Math.floor(Math.random() * 4), y = GROUND - 90 - Math.random() * 150;
+  for (let i = 0; i < n; i++) pickups.push({ x: W + 260 + i * 46, y: y - Math.sin(i / Math.max(1, n - 1) * Math.PI) * 40 });
+  spawnIn = Math.max(38, 95 - speed * 3) + Math.random() * 50;
+}
+
+function drawBloop(x, y, t) {
+  const sq = bloop.squash, sx = 1 + sq * 0.6, sy = 1 - sq;
+  cx.save(); cx.translate(x, y);
+  // shadow
+  cx.save(); cx.scale(1, 0.25); cx.beginPath(); cx.arc(0, (GROUND - y) * 4 + 8, 30 - Math.min(20, (GROUND - y) / 8), 0, 7); cx.fillStyle = "rgba(0,0,0,.18)"; cx.fill(); cx.restore();
+  cx.scale(sx, sy);
+  cx.lineWidth = 4; cx.strokeStyle = INK; cx.lineJoin = "round";
+  const run = running && y >= GROUND - 1 ? Math.sin(t / 60) * 7 : 0;
+  for (const s of [-1, 1]) { cx.beginPath(); cx.ellipse(s * 14 + (s > 0 ? run : -run), -2, 10, 6, 0, 0, 7); cx.fillStyle = "#3aa3d6"; cx.fill(); cx.stroke(); }
+  cx.beginPath(); cx.moveTo(-36, -30); cx.bezierCurveTo(-36, -84, 36, -84, 36, -30); cx.bezierCurveTo(36, -2, -36, -2, -36, -30); cx.closePath();
+  const g = cx.createLinearGradient(0, -70, 0, 0); g.addColorStop(0, "#8fdcff"); g.addColorStop(1, "#3aa3d6"); cx.fillStyle = g; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(0, -66); cx.quadraticCurveTo(-4, -86, -14, -92); cx.stroke();
+  cx.beginPath(); cx.arc(-15, -94, 6, 0, 7); cx.fillStyle = "#ffd23f"; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.ellipse(-14, -56, 7, 4, -0.5, 0, 7); cx.fillStyle = "rgba(255,255,255,.7)"; cx.fill();
+  for (const s of [-1, 1]) {
+    cx.beginPath(); cx.ellipse(s * 11 + 4, -40, 6.5, 8, 0, 0, 7); cx.fillStyle = "#fff"; cx.fill(); cx.lineWidth = 2.5; cx.stroke();
+    cx.beginPath(); cx.arc(s * 11 + 7, -39, 3.6, 0, 7); cx.fillStyle = INK; cx.fill();
+  }
+  cx.beginPath(); cx.arc(6, -26, 6, 0.2, Math.PI - 0.2); cx.lineWidth = 3; cx.stroke();
+  cx.restore();
+}
+
+function drawBug(o, t) {
+  const x = o.x, y = GROUND, w = o.w, h = o.h;
+  cx.lineWidth = 4; cx.strokeStyle = INK;
+  cx.beginPath(); cx.moveTo(x, y);
+  for (let i = 0; i <= 6; i++) { const px = x + (w * i) / 6, py = y - h + (i % 2 ? -10 : 4) + Math.sin(t / 200 + i) * 2; cx.lineTo(px, i === 0 || i === 6 ? y - h * 0.6 : py); }
+  cx.lineTo(x + w, y); cx.closePath(); cx.fillStyle = o.hue; cx.fill(); cx.stroke();
+  cx.fillStyle = "#fff";
+  for (const s of [0.32, 0.68]) { cx.beginPath(); cx.arc(x + w * s, y - h * 0.55, 6, 0, 7); cx.fill(); cx.stroke(); cx.beginPath(); cx.arc(x + w * s - 2, y - h * 0.55, 2.5, 0, 7); cx.fillStyle = INK; cx.fill(); cx.fillStyle = "#fff"; }
+  cx.beginPath(); cx.moveTo(x + w * 0.25, y - h * 0.78); cx.lineTo(x + w * 0.45, y - h * 0.68); cx.moveTo(x + w * 0.75, y - h * 0.78); cx.lineTo(x + w * 0.55, y - h * 0.68); cx.lineWidth = 3; cx.stroke();
+}
+function drawBee(o, t) {
+  const x = o.x, y = o.y + Math.sin(t / 150) * 8;
+  cx.lineWidth = 4; cx.strokeStyle = INK;
+  cx.beginPath(); cx.ellipse(x + 30, y - 18, 16, 10, -0.5, 0, 7); cx.ellipse(x + 44, y - 18, 16, 10, 0.5, 0, 7); cx.fillStyle = "rgba(255,255,255,.8)"; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.ellipse(x + 35, y, 35, 20, 0, 0, 7); cx.fillStyle = "#ffd23f"; cx.fill(); cx.stroke();
+  cx.save(); cx.clip(); cx.fillStyle = INK; for (const s of [24, 40]) cx.fillRect(x + s, y - 22, 8, 44); cx.restore();
+  cx.beginPath(); cx.ellipse(x + 35, y, 35, 20, 0, 0, 7); cx.stroke();
+  cx.beginPath(); cx.arc(x + 12, y - 4, 4, 0, 7); cx.fillStyle = INK; cx.fill();
+}
+function drawStar(x, y, r, rot) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, a = rot + i * Math.PI / 5 - Math.PI / 2; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.closePath(); cx.fillStyle = "#ffd23f"; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = INK; cx.stroke();
+}
+function drawCloud(c) {
+  cx.save(); cx.translate(c.x, c.y); cx.scale(c.s, c.s);
+  const blobs = [[-40, 6, 28], [-10, -10, 36], [28, -4, 32], [52, 10, 22], [4, 14, 28]];
+  cx.lineWidth = 8; cx.strokeStyle = INK; for (const [x, y, r] of blobs) { cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.stroke(); }
+  cx.fillStyle = "#fff"; for (const [x, y, r] of blobs) { cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); }
+  cx.restore();
+}
+function drawWorld(t) {
+  cx.clearRect(0, 0, W, H);
+  for (const c of clouds) { drawCloud(c); }
+  // far hills
+  const off = (dist * 0.3) % 600;
+  cx.lineWidth = 5; cx.strokeStyle = INK;
+  cx.beginPath(); cx.moveTo(0, H);
+  for (let x = 0; x <= W + 20; x += 10) cx.lineTo(x, GROUND - 70 - Math.sin((x + off) / 110) * 30 - Math.sin((x + off) / 47) * 10);
+  cx.lineTo(W, H); cx.closePath(); cx.fillStyle = "#7fd877"; cx.fill(); cx.stroke();
+  // ground
+  cx.fillStyle = "#59c46b"; cx.fillRect(0, GROUND, W, H - GROUND);
+  cx.beginPath(); cx.moveTo(0, GROUND); cx.lineTo(W, GROUND); cx.stroke();
+  const go = dist % 80;
+  cx.fillStyle = "rgba(255,255,255,.25)";
+  for (let x = -go; x < W; x += 80) { cx.beginPath(); cx.arc(x + 20, GROUND + 30, 8, 0, 7); cx.arc(x + 60, GROUND + 70, 6, 0, 7); cx.fill(); }
+}
+
+function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+function frame(t) {
+  if (!running) return;
+  const dt = Math.min(2, (t - (last || t)) / 16.67); last = t;
+  speed = Math.min(15, 6 + (t - t0) / 9000);
+  dist += speed * dt;
+  bloop.vy += 0.8 * dt; bloop.y += bloop.vy * dt;
+  if (bloop.y >= GROUND) { if (bloop.vy > 4) bloop.squash = 0.2; bloop.y = GROUND; bloop.vy = 0; bloop.jumps = 0; }
+  bloop.squash *= 0.85;
+  spawnIn -= speed * dt / 6;
+  if (spawnIn <= 0) spawn();
+  for (const c of clouds) { c.x -= speed * 0.15 * dt; if (c.x < -120) { c.x = W + 100; c.y = 60 + Math.random() * 160; } }
+  for (const o of obstacles) o.x -= speed * dt * (o.kind === "bee" ? 1.25 : 1);
+  for (const p of pickups) p.x -= speed * dt;
+  obstacles = obstacles.filter((o) => o.x > -100);
+  pickups = pickups.filter((p) => p.x > -40 && !p.got);
+
+  const box = { x: bloop.x - 26, y: bloop.y - 70, w: 52, h: 66 };
+  for (const o of obstacles) {
+    const ob = o.kind === "bee" ? { x: o.x + 6, y: o.y - 16, w: 58, h: 32 } : { x: o.x + 6, y: GROUND - o.h + 6, w: o.w - 12, h: o.h - 6 };
+    if (hit(box, ob)) return die();
+  }
+  for (const p of pickups) if (Math.hypot(p.x - bloop.x, p.y - (bloop.y - 40)) < 44) { p.got = true; starsGot++; Fun.sfx.coin(); Fun.burst(p.x, p.y, 10, "#ffd23f"); }
+
+  drawWorld(t);
+  for (const p of pickups) drawStar(p.x, p.y + Math.sin(t / 200 + p.x) * 5, 16, t / 400);
+  for (const o of obstacles) (o.kind === "bee" ? drawBee : drawBug)(o, t);
+  drawBloop(bloop.x, bloop.y, t);
+  document.getElementById("score").textContent = `⭐ ${score()}`;
+  document.getElementById("stars").textContent = `✨ ${starsGot}`;
+  requestAnimationFrame(frame);
+}
+const score = () => Math.floor(dist / 25) + starsGot * 10;
+
+function die() {
+  running = false; Fun.sfx.boom(); Fun.burst(bloop.x, bloop.y - 40, 30);
+  setTimeout(() => Fun.gameOver("hop", score(), { title: "Bonk! 🐸", replay: start }), 500);
+}
+function start() { reset(); last = 0; running = true; requestAnimationFrame(frame); }
+
+reset(); drawWorld(0); drawBloop(bloop.x, GROUND, 0);
+Fun.panel({
+  title: "🐸 Ricky Hop",
+  html: `<p>Help Ricky run as far as possible!</p>
+    <p>Jump with <span class="kbd">Space</span>, <span class="kbd">↑</span> or a click. <b>Double-jump</b> in mid-air!</p>
+    <p>Grab ⭐ stars (+10). Dodge the grumpy bugs and buzzing bees.</p>`,
+  buttons: [{ label: "▶ Let's hop!", onClick: start, cls: "pink" }],
+});
+</script>
+</body></html>

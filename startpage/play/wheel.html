@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🎡 Break Wheel</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: linear-gradient(150deg, #3ec5ff, #5ee27a 60%, #ffd23f); display: grid; place-items: center; }
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 50px; }
+  .wrap { position: relative; width: min(62vh, 520px); aspect-ratio: 1; }
+  #wheel { width: 100%; height: 100%; transition: transform 4.2s cubic-bezier(.12,.8,.18,1); filter: drop-shadow(7px 8px 0 #2b2340); }
+  .pin { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); width: 44px; height: 54px; z-index: 2; }
+  .hub { position: absolute; inset: 0; margin: auto; width: 22%; height: 22%; border-radius: 50%; background: #fffdf7; border: 5px solid var(--ink);
+         display: grid; place-items: center; font-size: 2.4rem; cursor: pointer; box-shadow: 0 5px 0 var(--ink); }
+  .hub:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+  #timer { font-size: 4rem; font-weight: 700; color: var(--pink); text-shadow: 3px 3px 0 var(--ink); }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<div class="stage">
+  <div class="wrap">
+    <svg class="pin" viewBox="0 0 44 54"><path d="M22 52 L4 14 A18 18 0 1 1 40 14 Z" fill="#ff5fa2" stroke="#2b2340" stroke-width="4" stroke-linejoin="round"/><circle cx="22" cy="17" r="7" fill="#fff" stroke="#2b2340" stroke-width="3"/></svg>
+    <svg id="wheel" viewBox="-210 -210 420 420"></svg>
+    <div class="hub" id="spin" title="Spin!">🎡</div>
+  </div>
+  <button class="btn pink" id="spinbtn">🎲 SPIN FOR A BREAK!</button>
+</div>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🎡 Break Wheel", `<span class="chip" id="count">🌿 0 breaks today</span>`);
+const ACTS = [
+  { t: "Drink a glass of water", e: "💧", s: 30, quest: "water", c: "#3ec5ff" },
+  { t: "Stretch like a cat", e: "🤸", s: 60, quest: "stretch", c: "#5ee27a" },
+  { t: "Dance to one song", e: "💃", s: 180, c: "#ff5fa2" },
+  { t: "Look out the window", e: "👀", s: 20, c: "#ffd23f" },
+  { t: "10 jumping jacks", e: "🦘", s: 30, c: "#ff9a3c" },
+  { t: "Tidy your desk", e: "🧹", s: 90, c: "#a06bff" },
+  { t: "Breathe slowly x5", e: "🌬️", s: 45, c: "#3ec5ff" },
+  { t: "Grab a healthy snack", e: "🍎", s: 120, c: "#5ee27a" },
+  { t: "Text someone nice", e: "💌", s: 60, c: "#ff5fa2" },
+  { t: "Walk around for 2 min", e: "🚶", s: 120, c: "#ffd23f" },
+];
+const N = ACTS.length, seg = 360 / N;
+let angle = 0, busy = false;
+const key = "fun-wheel-" + new Date().toDateString();
+const setCount = () => (document.getElementById("count").textContent = `🌿 ${+(localStorage.getItem(key) || 0)} breaks today`);
+setCount();
+
+(function draw() {
+  let s = `<circle r="205" fill="#fffdf7" stroke="#2b2340" stroke-width="8"/>`;
+  ACTS.forEach((a, i) => {
+    const a0 = (i * seg - 90) * Math.PI / 180, a1 = ((i + 1) * seg - 90) * Math.PI / 180, r = 196;
+    s += `<path d="M0 0 L${Math.cos(a0) * r} ${Math.sin(a0) * r} A${r} ${r} 0 0 1 ${Math.cos(a1) * r} ${Math.sin(a1) * r} Z" fill="${a.c}" stroke="#2b2340" stroke-width="4"/>`;
+    const mid = (i + 0.5) * seg;
+    s += `<g transform="rotate(${mid}) translate(0 -150)"><text font-size="38" text-anchor="middle" dominant-baseline="middle">${a.e}</text></g>`;
+  });
+  for (let i = 0; i < N; i++) { const a = (i * seg - 90) * Math.PI / 180; s += `<circle cx="${Math.cos(a) * 196}" cy="${Math.sin(a) * 196}" r="7" fill="#ffd23f" stroke="#2b2340" stroke-width="3"/>`; }
+  document.getElementById("wheel").innerHTML = s;
+})();
+
+function spin() {
+  if (busy) return; busy = true;
+  const pick = Math.floor(Math.random() * N);
+  const target = 360 - (pick + 0.5) * seg + (Math.random() - 0.5) * seg * 0.6;
+  angle += 360 * 5 + ((target - angle) % 360 + 360) % 360;
+  document.getElementById("wheel").style.transform = `rotate(${angle}deg)`;
+  let ticks = 0; const tk = setInterval(() => { Fun.sfx.click(); if (++ticks > 26) clearInterval(tk); }, 150);
+  setTimeout(() => { busy = false; Fun.sfx.win(); show(ACTS[pick]); }, 4300);
+}
+function show(a) {
+  Fun.panel({
+    title: `${a.e} ${a.t}!`,
+    html: `<p>Your break mission, takes about <b>${a.s >= 60 ? Math.round(a.s / 60) + " min" : a.s + " sec"}</b>.</p><div id="timer">${a.s}</div>`,
+    buttons: [{ label: "✅ I did it!", cls: "pink", onClick: () => done(a) }, { label: "🔁 Spin again", cls: "white", onClick: spin }],
+  });
+  let left = a.s; const el = () => document.getElementById("timer");
+  const iv = setInterval(() => { left--; if (!el()) return clearInterval(iv); el().textContent = left > 0 ? left : "🎉"; if (left <= 0) { clearInterval(iv); Fun.sfx.coin(); } }, 1000);
+}
+async function done(a) {
+  Fun.confetti();
+  localStorage.setItem(key, +(localStorage.getItem(key) || 0) + 1); setCount();
+  const msgs = await Fun.award("wheel", 1);
+  if (a.quest) { try { const r = await fetch(`/api/quest/${a.quest}`, { method: "POST" }); const j = await r.json(); msgs.push(...(j.msgs || [])); } catch (e) {} }
+  Fun.toast("🌿 Break done! Ricky is proud of you. " + (msgs[0] || ""), 4500);
+}
+document.getElementById("spin").onclick = spin;
+document.getElementById("spinbtn").onclick = spin;
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Ricky New Tab (Funbox)",
+  "version": "1.0",
+  "description": "Every new tab opens Ricky's Funbox start page (it runs on this laptop at 127.0.0.1:7777).",
+  "chrome_url_overrides": { "newtab": "newtab.html" },
+  "icons": { "16": "ricky-16.png", "48": "ricky-48.png", "128": "ricky-128.png" }
+}

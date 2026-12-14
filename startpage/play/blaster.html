@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>🚀 Word Blaster</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  body { background: radial-gradient(ellipse at 50% 120%, #7b5cff, #241a5e 55%, #120c3a); }
+  canvas#game { position: fixed; inset: 0; }
+  #typed { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 20; min-width: 160px; text-align: center; font-size: 1.4rem; }
+</style>
+<link rel="stylesheet" href="/dark.css"></head>
+<body>
+<canvas id="game"></canvas>
+<div class="chip" id="typed">type here…</div>
+<script src="kit.js"></script>
+<script>
+Fun.bar("🚀 Word Blaster", `<span class="chip" id="score">⭐ 0</span><span class="chip" id="lives">💖💖💖</span><span class="chip" id="lvl">🌍 Wave 1</span>`);
+const cv = document.getElementById("game"), cx = cv.getContext("2d");
+let W, H;
+function size() { W = innerWidth; H = innerHeight; cv.width = W * devicePixelRatio; cv.height = H * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+size(); addEventListener("resize", size);
+
+const WORDS = {
+  1: ["git", "code", "bug", "cat", "pizza", "loop", "byte", "sun", "fun", "pixel", "cake", "star", "ram", "css", "html", "node", "push", "pull", "jump", "blob"],
+  2: ["commit", "branch", "python", "rocket", "banana", "server", "docker", "laptop", "rainbow", "kernel", "deploy", "tomato", "pancake", "linux", "cookie", "plugin", "socket", "string"],
+  3: ["javascript", "algorithm", "debugging", "framework", "dinosaur", "keyboard", "compiler", "database", "unicorn", "variable", "function", "terminal", "recursion", "async await"],
+};
+const STARS = Array.from({ length: 140 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.3, s: Math.random() * 0.3 + 0.05 }));
+let enemies, lasers, booms, typed, target, score, lives, wave, killed, running = false, spawnIn, last = 0;
+
+function reset() { enemies = []; lasers = []; booms = []; typed = ""; target = null; score = 0; lives = 3; wave = 1; killed = 0; spawnIn = 0; }
+function pool() { return wave < 3 ? WORDS[1] : wave < 6 ? WORDS[1].concat(WORDS[2]) : WORDS[2].concat(WORDS[3]); }
+function spawn() {
+  const word = pool()[Math.floor(Math.random() * pool().length)];
+  if (enemies.some((e) => e.word[0] === word[0])) return; // keep first letters unique on screen
+  cx.font = "700 24px Fredoka, sans-serif";
+  const w = cx.measureText(word).width + 40;
+  enemies.push({ word, x: 40 + Math.random() * (W - w - 80), y: 115, w, vy: 0.35 + wave * 0.08 + Math.random() * 0.2, hue: Fun.COLORS[Math.floor(Math.random() * 6)], wob: Math.random() * 6 });
+  spawnIn = Math.max(45, 140 - wave * 10);
+}
+
+function onKey(e) {
+  if (!running) return;
+  if (e.key === "Backspace") { typed = typed.slice(0, -1); if (!typed) target = null; return; }
+  if (e.key === "Escape") { typed = ""; target = null; return; }
+  if (e.key.length !== 1) return;
+  e.preventDefault();
+  const next = typed + e.key.toLowerCase();
+  if (!target) target = enemies.find((en) => en.word.startsWith(next)) || null;
+  if (target && target.word.startsWith(next)) {
+    typed = next; Fun.sfx.click();
+    lasers.push({ x: W / 2, y: H - 80, tx: target.x + target.w / 2, ty: target.y, life: 1 });
+    if (typed === target.word) {
+      score += target.word.length * (5 + wave); killed++; Fun.sfx.laser();
+      booms.push({ x: target.x + target.w / 2, y: target.y, life: 1 });
+      Fun.burst(target.x + target.w / 2, target.y, 22, target.hue);
+      enemies = enemies.filter((x) => x !== target); target = null; typed = "";
+      if (killed % 8 === 0) { wave++; Fun.toast(`🌍 Wave ${wave}! Faster words incoming!`); Fun.sfx.win(); }
+    }
+  } else { // wrong key: little shake
+    typed = typed; Fun.sfx.click(); document.getElementById("typed").animate([{ transform: "translateX(-52%)" }, { transform: "translateX(-48%)" }, { transform: "translateX(-50%)" }], { duration: 150 });
+  }
+}
+addEventListener("keydown", onKey);
+
+function drawShip(t) {
+  const x = W / 2, y = H - 70;
+  cx.save(); cx.translate(x, y + Math.sin(t / 300) * 3);
+  cx.lineWidth = 4; cx.strokeStyle = "#2b2340";
+  // flame
+  cx.beginPath(); cx.moveTo(-12, 28); cx.lineTo(0, 50 + Math.random() * 12); cx.lineTo(12, 28); cx.fillStyle = "#ff9a3c"; cx.fill();
+  cx.beginPath(); cx.moveTo(-34, 30); cx.lineTo(-20, 0); cx.lineTo(20, 0); cx.lineTo(34, 30); cx.closePath(); cx.fillStyle = "#ff5fa2"; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.moveTo(-22, 30); cx.bezierCurveTo(-26, -20, 26, -20, 22, 30); cx.closePath(); cx.fillStyle = "#fffdf7"; cx.fill(); cx.stroke();
+  cx.beginPath(); cx.arc(0, 4, 11, 0, 7); cx.fillStyle = "#5bc8ff"; cx.fill(); cx.stroke();
+  cx.fillStyle = "#2b2340"; cx.beginPath(); cx.arc(-3, 3, 2.2, 0, 7); cx.arc(4, 3, 2.2, 0, 7); cx.fill(); // Ricky pilot
+  cx.restore();
+}
+function drawEnemy(e, t) {
+  const x = e.x + Math.sin(t / 400 + e.wob) * 6, y = e.y;
+  e.dx = x;
+  cx.lineWidth = 4; cx.strokeStyle = "#2b2340";
+  cx.beginPath(); cx.roundRect(x, y - 20, e.w, 40, 20); cx.fillStyle = e === target ? "#fffdf7" : "#f3ecff"; cx.fill(); cx.stroke();
+  // little alien ears
+  cx.beginPath(); cx.arc(x + 14, y - 22, 7, 0, 7); cx.arc(x + e.w - 14, y - 22, 7, 0, 7); cx.fillStyle = e.hue; cx.fill(); cx.stroke();
+  cx.font = "700 24px Fredoka, sans-serif"; cx.textBaseline = "middle"; cx.textAlign = "left";
+  const done = e === target ? typed.length : 0;
+  cx.fillStyle = "#5ee27a"; cx.fillText(e.word.slice(0, done), x + 20, y + 1);
+  const dw = cx.measureText(e.word.slice(0, done)).width;
+  cx.fillStyle = "#2b2340"; cx.fillText(e.word.slice(done), x + 20 + dw, y + 1);
+}
+
+function frame(t) {
+  if (!running) return;
+  const dt = Math.min(2, (t - (last || t)) / 16.67); last = t;
+  cx.clearRect(0, 0, W, H);
+  for (const s of STARS) { s.y += s.s * dt / H * 4; if (s.y > 1) s.y = 0; cx.fillStyle = "rgba(255,255,255,.8)"; cx.beginPath(); cx.arc(s.x * W, s.y * H, s.r, 0, 7); cx.fill(); }
+  spawnIn -= dt; if (spawnIn <= 0) spawn();
+  for (const e of enemies) {
+    e.y += e.vy * dt;
+    if (e.y > H - 110) {
+      lives--; Fun.sfx.boom(); Fun.burst(e.x + e.w / 2, e.y, 26, "#ff4d6d");
+      enemies = enemies.filter((x) => x !== e); if (e === target) { target = null; typed = ""; }
+      if (lives <= 0) return end();
+    }
+  }
+  for (const l of lasers) {
+    l.life -= 0.12; cx.globalAlpha = Math.max(0, l.life);
+    cx.strokeStyle = "#5ee27a"; cx.lineWidth = 5; cx.beginPath(); cx.moveTo(l.x, l.y); cx.lineTo(l.tx, l.ty); cx.stroke();
+  }
+  cx.globalAlpha = 1; lasers = lasers.filter((l) => l.life > 0);
+  for (const e of enemies) drawEnemy(e, t);
+  for (const b of booms) { b.life -= 0.04; cx.globalAlpha = Math.max(0, b.life); cx.font = "700 40px Fredoka"; cx.textAlign = "center"; cx.fillText("💥", b.x, b.y); }
+  cx.globalAlpha = 1; booms = booms.filter((b) => b.life > 0);
+  drawShip(t);
+  document.getElementById("typed").textContent = typed || "type a word…";
+  document.getElementById("score").textContent = `⭐ ${score}`;
+  document.getElementById("lives").textContent = "💖".repeat(Math.max(0, lives)) + "🖤".repeat(3 - Math.max(0, lives));
+  document.getElementById("lvl").textContent = `🌍 Wave ${wave}`;
+  requestAnimationFrame(frame);
+}
+function start() { reset(); last = 0; running = true; requestAnimationFrame(frame); }
+function end() { running = false; Fun.gameOver("blaster", score, { title: "Planet invaded! 👽", replay: start }); }
+
+Fun.panel({
+  title: "🚀 Word Blaster",
+  html: `<p>Word-aliens are falling! <b>Type a word</b> to blast it before it lands.</p>
+    <p>Just start typing: Ricky locks onto the matching word. <span class="kbd">Esc</span> to switch target.</p>
+    <p>Every 8 blasts = a faster wave. 3 lives.</p>`,
+  buttons: [{ label: "▶ Blast off!", onClick: start, cls: "pink" }],
+});
+</script>
+</body></html>
