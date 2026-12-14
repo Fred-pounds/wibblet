@@ -11,6 +11,8 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun do "..."     ask Ricky to do something: find, tidy, open, run tests (asks before changing)
+  fun undo         put back what Ricky's last job changed (fun undo list)
   fun agents       what Claude, Codex, Gemini are doing (fun agents connect)
   fun plugins      add-ons: new quests, cards and reactions (fun plugins add FOLDER)
   fun brain        which AI powers Ricky; switch with: fun brain use ollama|gemini|claude|groq|...
@@ -138,6 +140,59 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def do_cmd(goal):
+    """fun do "find my database assignment and move it to School" """
+    import brain
+    import doer
+    if not goal.strip():
+        print('  🐾 Tell me what to do:  fun do "find my CV and open it"')
+        return
+
+    def ask(step):
+        badge = {"change": "✏️  I'd like to", "run": "▶️  I'd like to"}.get(step["kind"], "")
+        print(f"\n  {badge}: {step['what']}")
+        if step["kind"] == "run":
+            print("     (this runs a command; it can't be undone)")
+        try:
+            a = input("     OK?  [y]es / [n]o / [s]top: ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            return "stop"
+        return {"y": "yes", "yes": "yes", "s": "stop", "stop": "stop"}.get(a, "no")
+
+    print(f"  🐾 On it: {goal}")
+    try:
+        out = doer.run_job(goal, ask, progress=lambda t: print(f"  … {t}"))
+    except brain.BrainError as e:
+        print(f"  🧠 {e}")
+        return
+    print(f"\n  💬 {out['answer']}")
+    if out["changes"]:
+        print("  ↩️  Changed your mind?  fun undo")
+    core.pet_post("/api/say", {"text": out["answer"][:150], "trick": "jump"}, timeout=2)
+
+
+def undo_cmd(args):
+    """fun undo  (the last job Ricky did)  ·  fun undo list"""
+    import datetime as dt
+    import doer
+    if args and args[0] == "list":
+        js = doer.jobs()[:10]
+        if not js:
+            print("  Nothing yet: Ricky hasn't changed anything for you.")
+        for j in js:
+            when = dt.datetime.fromtimestamp(j["t"]).strftime("%d %b %H:%M")
+            print(f"  {when}  {'(undone) ' if j['undone'] else ''}{j['goal'][:60]}")
+            for s in j["steps"]:
+                print(f"      · {s['summary'].splitlines()[0][:90]}")
+        return
+    j, ok, bad = doer.undo()
+    if not j:
+        print("  Nothing to undo. (Downloads tidying has its own: fun tidy undo)")
+        return
+    print(f"  ↩️  Undid \"{j['goal'][:60]}\": {ok} change{'s' if ok != 1 else ''} put back"
+          + (f", {bad} couldn't be (something else changed them since)" if bad else ""))
 
 
 def agents_cmd(args):
@@ -374,6 +429,10 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd == "do":
+        do_cmd(" ".join(argv[2:]))
+    elif cmd == "undo":
+        undo_cmd(argv[2:])
     elif cmd in ("agents", "agent"):
         agents_cmd(argv[2:])
     elif cmd in ("plugins", "plugin"):

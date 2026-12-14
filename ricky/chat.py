@@ -228,7 +228,7 @@ def connect_brain_dialog(pet):
     privacy.set_markup("<small>Keys are saved only on this computer (~/.funbox/secrets, readable just by you) and "
                        "sent only to the provider you pick. Ricky sends the model your quests, story, deadlines, "
                        "to-dos, calendar titles, weather, minutes per <i>kind</i> of app, and what you type in the "
-                       "chat. Never window titles, files or screenshots. Local models (Ollama, LM Studio) keep "
+                       "chat. Never window titles, files or screenshots, except the files you ask Ricky to work on in a job. Local models (Ollama, LM Studio) keep "
                        "everything on your computer.</small>")
     for w in (Gtk.Label(label="Which brain?", xalign=0), combo, help_lbl, key_entry, url_entry, model_entry,
               link, status, privacy):

@@ -73,6 +73,10 @@ class MenuMixin:
             item("💬  Chat with Ricky", self.open_chat)
         else:
             item("🧠  Connect a brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
+        if brain.connected():
+            item("🐾  Do something for me…", lambda: __import__("ricky.doer_ui", fromlist=["x"]).ask_dialog(self))
+        if __import__("doer").undoable():
+            item("↩️  Undo my last job", lambda: __import__("ricky.doer_ui", fromlist=["x"]).undo_last(self))
         item("🍪  Feed Ricky (I took a break)", self.feed)
         for q in self.public.get("quests", []):
             if q.get("manual") and not q["done"]:

@@ -120,6 +120,34 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
+### Ask Ricky to do things
+
+Right-click Ricky → **🐾 Do something for me…**, or in a terminal:
+
+```bash
+fun do "find my database assignment and open it"
+fun do "put the PDFs in Downloads into Documents/School"
+fun do "run the tests in my raven project and tell me if they pass"
+fun undo            # put back everything the last job changed (fun undo list: what Ricky did)
+```
+
+Ricky's brain plans one step at a time. Looking around (find, list, read, open, git status) just
+happens; anything that changes something (move, rename, new folder, Trash, to-dos) or runs a
+command shows you a card first, and you choose **Do it**, **Skip this** or **Stop the job**.
+The rules live in code, not in the prompt:
+
+- **Fenced:** only your home folder (or the folders in the `agent_roots` setting); never hidden
+  folders like `.ssh` or `.config`, never files that look like keys or passwords.
+- **Nothing is deleted or overwritten:** "delete" means Trash, name clashes get a new name.
+- **Undoable:** every change is written to `~/.funbox/actions.log` with how to reverse it.
+- **Commands** are shown in full first, and ones that delete, need admin rights, force-push or
+  pipe the internet into a shell are refused outright.
+- **Your files are data:** text Ricky reads goes back to the model marked as data, and whatever
+  it says, a change still needs your click.
+
+File names and the parts of files Ricky reads during a job are sent to your brain provider;
+use a local model (Ollama, LM Studio) to keep them on your computer.
+
 ### Connect your AI agents (optional)
 
 ```bash
@@ -210,6 +238,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
+| `doer.py`, `ricky/doer_ui.py` | Ricky's agent loop: fenced tools, confirm cards, journal and `fun undo` |
 | `agents.py`, `agent_hook.py`, `connect_agents.py` | the agent board: hooks for Claude Code, Codex, Gemini CLI; connecting and undoing them |
 | `fun.py` | the `fun` command |
 | `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |

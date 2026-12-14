@@ -86,10 +86,10 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 
 ### Phase 2: the agentic pet
 - [x] Agent board: Claude Code, Codex and Gemini CLI report to Ricky (working / needs you / done)
-- [ ] Agent loop with tool calling, a confirmation card for risky steps, and live progress on the pet
+- [x] Agent loop with tool calling, a confirmation card for risky steps, and live progress on the pet
 - [ ] File tools: semantic "find that file" over Home (local index, no upload)
 - [ ] Project tools: open, pull, test, summarise what changed
-- [ ] Action journal + `fun undo` for every tool
+- [x] Action journal + `fun undo` for every tool
 - [ ] Ricky as an MCP *client* too: he can call your other MCP servers (calendar, email, GitHub)
 - [ ] Hand-off: "this is big, let me ask Claude Code" → starts a coding agent and tracks it
 

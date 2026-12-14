@@ -54,7 +54,7 @@ rank() { case "$1" in pet) echo 1 ;; widgets) echo 2 ;; full) echo 3 ;; *) echo 
 # ---------------------------------------------------------------- Ricky (every choice)
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
 cp -r "$SRC"/core.py "$SRC"/fun.py "$SRC"/pet.py "$SRC"/arcade.py "$SRC"/widgets.py "$SRC"/world.py "$SRC"/brain.py \
-  "$SRC"/providers.py "$SRC"/plugins.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/agent_hook.py "$SRC"/agents.py "$SRC"/connect_agents.py \
+  "$SRC"/providers.py "$SRC"/plugins.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/agent_hook.py "$SRC"/agents.py "$SRC"/connect_agents.py "$SRC"/doer.py \
   "$SRC"/connect_claude.py "$SRC"/gallery_sync.py "$SRC"/snapshot.py "$SRC"/funbox.bash "$SRC"/startpage \
   "$SRC"/ui "$SRC"/ricky "$SRC"/uninstall.sh "$APP/"
 chmod +x "$APP/uninstall.sh"
