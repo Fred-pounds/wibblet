@@ -9,8 +9,9 @@ lives on your screen, knows your day, and cheers you on.
   laptop health, music and a photo slideshow. Dark mode by default.
 - **Quests, XP and a story.** Daily quests, a weekly boss, trophies, and *Ricky's Journey*, a
   storybook adventure that moves forward as you get things done.
-- **A brain (optional).** Connect a free Gemini key and Ricky can chat, suggest smart quests,
-  ask you one question each evening and write a diary about your day.
+- **A brain (optional, bring your own).** Connect Gemini, Claude, OpenAI, Groq, OpenRouter, or a
+  free local model (Ollama, LM Studio), and Ricky can chat, suggest smart quests, ask you one
+  question each evening and write a diary about your day.
 - **Works with your AI agents.** Claude (and any MCP client) can add to-dos to Ricky's list and
   ping you through him. Claude Code tells him when a long job is done.
 - **Little helpers.** Tidies your Downloads into folders (never deletes, always undoable),
@@ -50,9 +51,31 @@ sudo ~/.funbox/system/boot-animation.sh   # Ricky boot animation
 
 ### Connect the brain (optional)
 
-Get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), then
-right-click Ricky → **🧠 Connect Gemini brain** and paste it. The key stays on your machine
-(`~/.funbox/secrets/`, readable only by you) and is only sent to Google.
+Right-click Ricky → **🧠 Connect a brain**, pick a provider and paste your key. Or use the terminal:
+
+```bash
+fun brain                 # which brain Ricky uses, and every provider you can pick
+fun brain use ollama      # free, private, offline (install Ollama, then: ollama pull qwen3:1.7b)
+fun brain use gemini      # free key from aistudio.google.com/apikey
+fun brain use groq        # free tier, very fast
+fun brain use claude      # needs: pip install --user anthropic
+fun brain use custom --url http://HOST:PORT/v1   # any OpenAI-compatible server
+fun brain model NAME      # choose a different model
+fun brain test
+```
+
+| Provider | Cost | Key from |
+|---|---|---|
+| Ollama / LM Studio | free, runs on your computer | no key |
+| Gemini | free tier | aistudio.google.com/apikey |
+| Groq | free tier | console.groq.com/keys |
+| OpenRouter | some free models | openrouter.ai/keys |
+| Claude | paid | platform.claude.com (or `ant auth login`) |
+| OpenAI | paid | platform.openai.com/api-keys |
+
+Keys are typed into a hidden field (never as a command argument), saved one per provider in
+`~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
+header. Local models keep everything on your computer.
 
 ### Connect Claude (optional)
 
@@ -100,7 +123,8 @@ Ideas, bug reports and pull requests are welcome. Good first areas: new mini-gam
 | `ricky/` | Ricky the pet: `pet.py` (window, moods, timers), `look.py` (drawing), `smarts.py` (brain, diary), `menu.py`, `server.py` (local API + start page), `chat.py`, `music.py` |
 | `ui/` | The desktop layer: one file per card in `ui/cards/`, plus `sky.py`, `popups.py`, `focus.py`, `manager.py` |
 | `core.py` | XP, quests, to-dos, story, settings: the shared state |
-| `brain.py` | Gemini calls, persona, diary and journal |
+| `brain.py` | persona, diary, journal, budget; calls the chosen model |
+| `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
 | `sorter.py`, `friends.py`, `ricky_mcp.py`, `claude_hook.py` | Downloads tidy, friends mode, MCP server, Claude Code hooks |
 | `fun.py` | the `fun` command |
 | `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |

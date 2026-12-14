@@ -25,7 +25,7 @@ CHAT_CSS = b"""
 
 
 class ChatWindow(Gtk.Window):
-    """Talk to Ricky (powered by your Gemini key)."""
+    """Talk to Ricky (powered by the brain you connected)."""
 
     def __init__(self, pet):
         super().__init__(title="Chat with Ricky")
@@ -198,45 +198,122 @@ class JournalWindow(Gtk.Window):
 
 
 def connect_brain_dialog(pet):
+    """Pick a brain (Gemini, Claude, OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) and connect it.
+    Keys are typed into a hidden field and saved only in ~/.funbox/secrets."""
+    import providers
     d = Gtk.Dialog(title="Connect Ricky's brain 🧠", modal=True)
     d.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Connect", Gtk.ResponseType.OK)
+    d.set_default_size(520, -1)
     box = d.get_content_area()
     box.set_spacing(10)
     for side in ("start", "end", "top", "bottom"):
         getattr(box, f"set_margin_{side}")(16)
-    lbl = Gtk.Label(xalign=0, wrap=True)
-    lbl.set_max_width_chars(60)
-    lbl.set_markup("Paste your <b>Gemini API key</b> (from <b>aistudio.google.com</b> → Get API key).\n\n"
-                   "<small>It's saved only on this laptop (~/.funbox/secrets, readable just by you). Ricky sends Gemini "
-                   "your quests, story, deadlines, calendar titles, weather, minutes per <i>kind</i> of app, and what "
-                   "you type in the chat. Never window titles, files or screenshots. On the free tier Google may use "
-                   "requests to improve its products.</small>")
-    entry = Gtk.Entry(placeholder_text="Paste your Gemini API key here", visibility=False)
-    entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
-    status = Gtk.Label(xalign=0)
-    box.add(lbl)
-    box.add(entry)
-    box.add(status)
+
+    combo = Gtk.ComboBoxText()
+    for pid, pv in providers.PROVIDERS.items():
+        combo.append(pid, pv["label"] + (f"  ({pv['free']})" if pv["free"] else ""))
+    combo.set_active_id(providers.current() or "gemini")
+    help_lbl = Gtk.Label(xalign=0, wrap=True)
+    help_lbl.set_max_width_chars(64)
+    key_entry = Gtk.Entry(visibility=False)
+    key_entry.set_input_purpose(Gtk.InputPurpose.PASSWORD)
+    url_entry = Gtk.Entry(placeholder_text="Server address, e.g. http://192.168.1.5:8080/v1")
+    model_entry = Gtk.Entry(placeholder_text="Model (leave empty and I'll pick a good one)")
+    link = Gtk.LinkButton(uri="https://aistudio.google.com/apikey", label="Get a key")
+    link.set_halign(Gtk.Align.START)
+    status = Gtk.Label(xalign=0, wrap=True)
+    status.set_max_width_chars(64)
+    privacy = Gtk.Label(xalign=0, wrap=True)
+    privacy.set_max_width_chars(64)
+    privacy.set_markup("<small>Keys are saved only on this computer (~/.funbox/secrets, readable just by you) and "
+                       "sent only to the provider you pick. Ricky sends the model your quests, story, deadlines, "
+                       "to-dos, calendar titles, weather, minutes per <i>kind</i> of app, and what you type in the "
+                       "chat. Never window titles, files or screenshots. Local models (Ollama, LM Studio) keep "
+                       "everything on your computer.</small>")
+    for w in (Gtk.Label(label="Which brain?", xalign=0), combo, help_lbl, key_entry, url_entry, model_entry,
+              link, status, privacy):
+        box.add(w)
+
+    def refresh(*_):
+        pid = combo.get_active_id()
+        pv = providers.PROVIDERS[pid]
+        have = providers.get_key(pid)
+        key_entry.set_visible(pv["needs_key"] or pid == "custom")
+        key_entry.set_placeholder_text("Key already saved: leave empty to keep it" if have else
+                                       ("API key (optional)" if pid == "custom" else f"Paste your {pv['label']} key"))
+        url_entry.set_visible(pid == "custom")
+        url_entry.set_text(core.settings().get("brain_custom_url") or "")
+        st = core.settings()
+        model_entry.set_text((st.get("brain_models") or {}).get(pid) or
+                             (st.get("brain_model") if pid == "gemini" else "") or "")
+        link.set_visible(bool(pv["key_url"]))
+        link.set_uri(pv["key_url"] or "https://example.com")
+        link.set_label("Get Ollama" if pid == "ollama" else "Get LM Studio" if pid == "lmstudio" else "Get a key")
+        tips = {
+            "gemini": "Free key from Google AI Studio. Good everyday choice.",
+            "claude": "Anthropic's Claude (paid key). Needs the <tt>anthropic</tt> Python package: "
+                      "<tt>pip install --user anthropic</tt>. Default model <tt>claude-opus-5-5</tt>; "
+                      "<tt>claude-haiku-5-5</tt> is much cheaper.",
+            "openai": "OpenAI (paid key).",
+            "groq": "Groq has a free tier and is very fast.",
+            "openrouter": "One key, hundreds of models. I'll pick a free one unless you name a model.",
+            "ollama": "Runs on your computer: free, private, works offline. Install Ollama, then e.g. "
+                      "<tt>ollama pull qwen3:1.7b</tt>.",
+            "lmstudio": "Runs on your computer: free, private, works offline. Start LM Studio's local server.",
+            "custom": "Any server that speaks the OpenAI chat API (vLLM, llama.cpp server, LocalAI...).",
+        }
+        help_lbl.set_markup(tips.get(pid, ""))
+        status.set_text("")
+
+    combo.connect("changed", refresh)
     d.show_all()
-    while d.run() == Gtk.ResponseType.OK:
-        k = entry.get_text().strip()
-        if not k:
-            continue
-        status.set_markup("<i>Checking with Google...</i>")
-        while Gtk.events_pending():
-            Gtk.main_iteration()
-        try:
-            m = brain.pick_model(k)
-        except brain.BrainError as e:
-            status.set_markup(f"<span foreground='#e0405a'>{GLib.markup_escape_text(str(e))}</span>")
-            continue
-        brain.save_key(k)
-        core.set_setting("brain_model", m)
-        core.set_setting("brain", True)
+    refresh()
+    busy = {"on": False}
+
+    def try_connect():
+        pid = combo.get_active_id()
+        k = key_entry.get_text().strip() or None
+        m = model_entry.get_text().strip() or None
+        url = url_entry.get_text().strip() if pid == "custom" else None
+        if providers.PROVIDERS[pid]["needs_key"] and not (k or providers.get_key(pid)) and pid != "claude":
+            status.set_markup("<span foreground='#e0405a'>Paste a key first 🔑</span>")
+            return
+        if pid == "custom" and not url:
+            status.set_markup("<span foreground='#e0405a'>Type the server address first</span>")
+            return
+        busy["on"] = True
+        d.set_response_sensitive(Gtk.ResponseType.OK, False)
+        status.set_markup(f"<i>Saying hi to {GLib.markup_escape_text(providers.label(pid))}... "
+                          "(local models can take a minute the first time)</i>")
+
+        def work():
+            try:
+                res = brain.connect(pid, k, m, url)
+                err = None
+            except brain.BrainError as e:
+                res, err = None, str(e)
+            except Exception as e:  # never crash Ricky over a bad server
+                res, err = None, f"Something went wrong: {e}"
+            GLib.idle_add(lambda: done(pid, res, err) and False)
+        threading.Thread(target=work, daemon=True).start()
+
+    def done(pid, model_name, err):
+        busy["on"] = False
+        d.set_response_sensitive(Gtk.ResponseType.OK, True)
+        if err:
+            status.set_markup(f"<span foreground='#e0405a'>{GLib.markup_escape_text(err)}</span>")
+            return
         d.destroy()
         pet.confetti()
         pet.do_trick("spin")
-        pet.say(f"My brain is ON! 🧠✨ Right-click me → 💬 Chat", 7)
+        pet.say(f"My brain is ON! 🧠✨ ({providers.label(pid)}, {model_name}). Right-click me → 💬 Chat", 8)
         pet.brain_next = 0
-        return
-    d.destroy()
+
+    def on_response(_d, resp):
+        if resp == Gtk.ResponseType.OK:
+            if not busy["on"]:
+                try_connect()
+            return
+        d.destroy()
+
+    d.connect("response", on_response)

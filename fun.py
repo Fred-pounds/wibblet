@@ -10,7 +10,8 @@
   fun album        sticker album + wallpaper scenes
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
-  fun ask "..."    ask Ricky anything (needs the Gemini brain)
+  fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun brain        which AI powers Ricky; switch with: fun brain use ollama|gemini|claude|groq|...
   fun chat         open the chat window
   fun tidy         sort Downloads into folders (all · undo · on|off)
   fun dark on|off  dark mode for the desktop, cards and pages (on by default)
@@ -137,6 +138,88 @@ def greet():
     print(line + "\n")
 
 
+def brain_cmd(args):
+    """fun brain [use P [--model M] [--url U] [--new-key] | model M | test | on | off | forget]"""
+    import getpass
+    import brain
+    import providers
+    sub = args[0] if args else "status"
+    p = providers.current()
+    if sub == "status":
+        on = brain.connected()
+        print(f"  🧠 Brain: {providers.label(p) if p else 'none'}"
+              + (f" · {(core.settings().get('brain_models') or {}).get(p) or core.settings().get('brain_model') or 'auto'}" if p else "")
+              + ("" if on else "  (off)" if p else ""))
+        print("\n  Providers (fun brain use NAME):")
+        for pid, pv in providers.PROVIDERS.items():
+            mark = "✔" if pid == p else " "
+            saved = " · key saved" if providers.get_key(pid) else ""
+            print(f"   {mark} {pid:<11} {pv['label']}" + (f"  ({pv['free']})" if pv["free"] else "") + saved)
+        print("\n  More: fun brain model NAME · fun brain test · fun brain off|on · fun brain forget")
+        return
+    if sub == "use":
+        if len(args) < 2 or args[1] not in providers.PROVIDERS:
+            print("  Usage: fun brain use " + "|".join(providers.PROVIDERS) + " [--model M] [--url URL] [--new-key]")
+            return
+        pid = args[1]
+        opt = {a: args[i + 1] for i, a in enumerate(args) if a in ("--model", "--url") and i + 1 < len(args)}
+        pv = providers.PROVIDERS[pid]
+        k = None
+        if pv["needs_key"] and (not providers.get_key(pid) or "--new-key" in args):
+            if pv["key_url"]:
+                print(f"  Get a key at {pv['key_url']}")
+            if pid == "claude":
+                print("  (Leave empty to use ANTHROPIC_API_KEY or your `ant auth login` sign-in.)")
+            try:
+                k = getpass.getpass(f"  Paste your {pv['label']} key (hidden): ").strip() or None
+            except (EOFError, KeyboardInterrupt):
+                print()
+                return
+            if not k and pid != "claude":
+                print("  No key, no brain. 🙂")
+                return
+        if pid == "custom" and not (opt.get("--url") or core.settings().get("brain_custom_url")):
+            print("  Tell me the server address: fun brain use custom --url http://HOST:PORT/v1")
+            return
+        print(f"  Saying hi to {pv['label']}..." + (" (the first reply from a local model can take a minute)"
+                                                   if pv.get("local") else ""))
+        try:
+            m = brain.connect(pid, k, opt.get("--model"), opt.get("--url"))
+        except brain.BrainError as e:
+            print(f"  ❌ {e}")
+            return
+        print(f"  ✅ Ricky's brain is now {pv['label']} ({m}).")
+        return
+    if not p:
+        print("  No brain yet. Try: fun brain use ollama   (free, on this computer)  or  fun brain use gemini")
+        return
+    if sub == "model":
+        if len(args) < 2:
+            try:
+                names = providers.list_models(p)
+            except brain.BrainError as e:
+                print(f"  ❌ {e}")
+                return
+            print("  Models you can use:\n   " + "\n   ".join(names[:40]) + ("\n   ..." if len(names) > 40 else ""))
+            print("  Pick one: fun brain model NAME")
+            return
+        providers.set_model(p, args[1])
+        print(f"  🧠 {providers.label(p)} will use {args[1]}. (fun brain test to check)")
+    elif sub == "test":
+        try:
+            print("  💙 Ricky: " + brain.generate(brain.persona(), [("user", "Say hi to me in one short sentence.")]))
+        except brain.BrainError as e:
+            print(f"  ❌ {e}")
+    elif sub in ("on", "off"):
+        core.set_setting("brain", sub == "on")
+        print(f"  🧠 Brain {sub.upper()}.")
+    elif sub == "forget":
+        brain.forget()
+        print(f"  🔌 Forgot the {providers.label(p)} key and disconnected.")
+    else:
+        print("  fun brain [use NAME | model NAME | test | on | off | forget]")
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else "status"
     if cmd in ("status", "s"):
@@ -196,6 +279,8 @@ def main(argv):
             w.update({"kind": kind, "t": time.time()})
             json.dump(w, open(path, "w"))
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
+    elif cmd == "brain":
+        brain_cmd(argv[2:])
     elif cmd == "place":
         if len(argv) < 3:
             p = core.settings().get("place")

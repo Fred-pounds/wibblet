@@ -72,7 +72,7 @@ class MenuMixin:
         if brain.connected():
             item("💬  Chat with Ricky", self.open_chat)
         else:
-            item("🧠  Connect Gemini brain (chat, smart quests, diary)", lambda: connect_brain_dialog(self))
+            item("🧠  Connect a brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
         item("🍪  Feed Ricky (I took a break)", self.feed)
         for q in self.public.get("quests", []):
             if q.get("manual") and not q["done"]:
@@ -96,7 +96,8 @@ class MenuMixin:
         item("🧹  Tidy my Downloads", self.tidy_all)
         if brain.connected():
             item("✍️  Write today's diary now", self.diary_now)
-            item("🧠  Disconnect Gemini brain", self.disconnect_brain)
+            item("🧠  Switch brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
+            item("🔌  Disconnect brain", self.disconnect_brain)
         item("👋  Bye Ricky (quit)", Gtk.main_quit)
         menu.show_all()
         menu.popup_at_pointer(ev)

@@ -1,6 +1,8 @@
-"""Ricky's brain: Google Gemini (your own free API key) for chat, smart quests, nudges and a diary.
+"""Ricky's brain: chat, smart quests, nudges, the diary and the evening journal.
+Bring your own model: Gemini, Claude, OpenAI, Groq, OpenRouter, or a free local one (Ollama,
+LM Studio). See providers.py.
 
-What gets sent to Gemini: the time, your level/quests/streak, the story chapter, deadline names
+What gets sent to the model you chose: the time, your level/quests/streak, the story chapter, deadline names
 and dates, upcoming calendar event titles, the weather, how many minutes you spent in each *kind*
 of app today (code, browser, chat...), and what you type in the chat. Never window titles,
 file contents, screenshots or the music you play. The key lives in ~/.funbox/secrets (only you
@@ -13,14 +15,14 @@ import random
 import re
 import threading
 import time
-import urllib.error
-import urllib.request
 
 import core
 
-API = "https://generativelanguage.googleapis.com/v1beta"
-SECRETS = os.path.join(core.HOME, "secrets")
-KEY_FILE = os.path.join(SECRETS, "gemini.key")
+import providers
+from providers import BrainError  # noqa: F401  (other modules use brain.BrainError)
+
+SECRETS = providers.SECRETS
+KEY_FILE = os.path.join(SECRETS, "gemini.key")  # older installs
 USAGE_FILE = os.path.join(core.HOME, "brain_usage.json")
 ACTIVITY_FILE = os.path.join(core.HOME, "activity.json")
 CHAT_FILE = os.path.join(core.HOME, "chat.json")
@@ -32,98 +34,50 @@ _last_call = [0.0]
 _cooldown = [0.0]
 
 
-class BrainError(Exception):
-    pass
-
-
-# ---------------------------------------------------------------- key + model
+# ---------------------------------------------------------------- which brain
 def key():
-    try:
-        with open(KEY_FILE) as f:
-            return f.read().strip() or None
-    except OSError:
-        return None
+    p = providers.current()
+    return providers.get_key(p) if p else None
 
 
 def connected():
-    return bool(key()) and core.settings().get("brain", True)
+    p = providers.current()
+    return bool(p) and providers.ready(p) and core.settings().get("brain", True)
 
 
-def save_key(k):
-    os.makedirs(SECRETS, mode=0o700, exist_ok=True)
-    os.chmod(SECRETS, 0o700)
-    fd = os.open(KEY_FILE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write(k.strip())
+def save_key(k, p="gemini"):
+    providers.save_key(p, k)
 
 
 def forget():
-    try:
-        os.remove(KEY_FILE)
-    except OSError:
-        pass
-    core.set_setting("brain_model", None)
+    """Disconnect: forget the current provider's key and switch the brain off."""
+    p = providers.current()
+    if p:
+        providers.forget_key(p)
+        providers.set_model(p, None)
+    core.set_setting("brain_provider", None)
 
 
-def _request(path, body=None, k=None, timeout=40, retry=True):
-    req = urllib.request.Request(API + path, data=json.dumps(body).encode() if body is not None else None,
-                                 headers={"x-goog-api-key": k or key() or "", "Content-Type": "application/json"},
-                                 method="POST" if body is not None else "GET")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.load(r)
-    except urllib.error.HTTPError as e:
-        try:
-            msg = json.load(e).get("error", {}).get("message", "")
-        except Exception:
-            msg = ""
-        if e.code == 429:
-            _cooldown[0] = time.time() + 600
-            raise BrainError("I'm out of brain juice for a bit (Gemini free-tier limit). Try again later! 😴")
-        if e.code in (400, 401, 403) and "API key" in msg:
-            raise BrainError("Gemini didn't accept that key 🔑")
-        if e.code in (500, 502, 503, 504):
-            if retry:
-                time.sleep(3)
-                return _request(path, body, k, timeout, retry=False)
-            raise BrainError("Gemini is busy right now (Google's side). I'll try again later 🧠💤")
-        raise BrainError(f"Gemini error {e.code}: {msg[:120]}")
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
-        slow = isinstance(e, TimeoutError) or "timed out" in str(e)
-        if slow and retry:  # Google is just slow sometimes: give it one more go
-            return _request(path, body, k, timeout, retry=False)
-        raise BrainError("Gemini is too slow right now. I'll try again soon 🐢" if slow
-                         else "I can't reach Gemini right now (offline?) 📡")
-
-
-def pick_model(k=None):
-    """Ask Google which models this key can use and pick a fast 'flash' one."""
-    data = _request("/models?pageSize=200", k=k)
-    names = []
-    for m in data.get("models", []):
-        name = m.get("name", "").split("/", 1)[-1]
-        if "generateContent" not in m.get("supportedGenerationMethods", []):
-            continue
-        if any(bad in name for bad in ("image", "tts", "audio", "live", "embed", "vision", "thinking", "learnlm",
-                                       "robotics", "computer")):
-            continue
-        if "gemini" in name and "flash" in name:
-            names.append(name)
-
-    def rank(n):
-        ver = [float(x) for x in re.findall(r"gemini-(\d+(?:\.\d+)?)", n)] or [0]
-        return ("preview" not in n and "exp" not in n, ver[0], "lite" not in n, "latest" not in n)
-    if not names:
-        raise BrainError("This key can't use any Gemini Flash model 🤔")
-    return sorted(names, key=rank)[-1]
+def connect(p, k=None, model_name=None, url=None):
+    """Check a provider works (one tiny request), then save it as Ricky's brain. Returns the model."""
+    if url is not None:
+        core.set_setting("brain_custom_url", url.strip().rstrip("/"))
+    k = (k or "").strip() or (providers.get_key(p) if providers.PROVIDERS[p]["needs_key"] else None)
+    m = model_name or providers.pick_model(p, k)
+    reply = providers.call(p, "Reply with one word.", [("user", "Say hi")], temperature=0.2, timeout=60,
+                           k=k, model_name=m)
+    if not reply:
+        raise BrainError(f"{providers.label(p)} answered with nothing. Try another model?")
+    if k:
+        providers.save_key(p, k)
+    providers.set_model(p, m)
+    core.set_setting("brain_provider", p)
+    core.set_setting("brain", True)
+    return m
 
 
 def model():
-    m = core.settings().get("brain_model")
-    if not m:
-        m = pick_model()
-        core.set_setting("brain_model", m)
-    return m
+    return providers.model(providers.current())
 
 
 def _budget_ok():
@@ -144,35 +98,26 @@ def _budget_ok():
 
 
 def generate(system, contents, as_json=False, temperature=0.9, timeout=40):
-    """One Gemini call. contents: [("user"|"model", text), ...]"""
-    if not key():
-        raise BrainError("My brain isn't connected yet. Right-click me → 🧠 Connect Gemini")
+    """One call to the chosen model. contents: [("user"|"model", text), ...]"""
+    p = providers.current()
+    if not p or not providers.ready(p):
+        raise BrainError("My brain isn't connected yet. Right-click me → 🧠 Connect a brain")
     if time.time() < _cooldown[0]:
         raise BrainError("I'm resting my brain for a few minutes 😴")
+    local = providers.PROVIDERS[p].get("local")
     with _lock:
-        if not _budget_ok():
+        if not local and not _budget_ok():  # local models are free: no daily cap
             raise BrainError("I've thought a LOT today. Brain recharges tomorrow 🔋")
         wait = MIN_GAP - (time.time() - _last_call[0])
         if wait > 0:
             time.sleep(wait)
         _last_call[0] = time.time()
-    cfg = {"temperature": temperature, "maxOutputTokens": 2048}
-    if as_json:
-        cfg["responseMimeType"] = "application/json"
-    body = {"systemInstruction": {"parts": [{"text": system}]},
-            "contents": [{"role": r, "parts": [{"text": t}]} for r, t in contents],
-            "generationConfig": cfg}
     try:
-        data = _request(f"/models/{model()}:generateContent", body, timeout=timeout)
+        out = providers.call(p, system, contents, as_json=as_json, temperature=temperature, timeout=timeout)
     except BrainError as e:
-        if "404" in str(e) or "not found" in str(e).lower():  # model retired: pick again next time
-            core.set_setting("brain_model", None)
+        if "rate limit" in str(e):
+            _cooldown[0] = time.time() + 600
         raise
-    try:
-        parts = data["candidates"][0]["content"]["parts"]
-        out = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
-    except (KeyError, IndexError):
-        out = ""
     if not out:
         raise BrainError("Hmm, my brain went blank. Ask me again? 🫧")
     if as_json:

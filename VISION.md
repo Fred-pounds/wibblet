@@ -41,7 +41,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 | **Everything is undoable** | Every action goes in a journal (`~/.funbox/actions.log`) with an undo recipe, like the Downloads sorter already does. `fun undo` reverts the last job. |
 | **Fenced playground** | Ricky only touches folders you allow (Home by default, never system folders, never `.ssh`, keyrings or password stores). |
 | **Local first, private by default** | Activity data, diary and journal never leave the machine except in the prompt to the model you chose. Support local models (Ollama) so it can run fully offline. |
-| **Bring your own brain** | Gemini (free tier) today; add Claude, OpenAI-compatible and Ollama backends behind one interface. |
+| **Bring your own brain** | Gemini, Claude, OpenAI, Groq, OpenRouter, Ollama, LM Studio or any OpenAI-compatible server, behind one interface, with the user's own key. |
 | **No secrets, ever** | Ricky never types passwords, API keys or payment details. He asks you to. |
 
 ## How it works (architecture sketch)
@@ -78,7 +78,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 
 ### Phase 1: fix the gaps
 - [x] Split `widgets.py` (3,000 lines) and `pet.py` into the `ui/` and `ricky/` packages; add a test suite
-- [ ] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
+- [x] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
 - [ ] Wayland-native windows where possible (today: XWayland + a GNOME extension)
 - [ ] Packaging: `.deb`, Flatpak, or `pipx install funbox`
 - [ ] First-run setup wizard (name, city, brain, which features to turn on)

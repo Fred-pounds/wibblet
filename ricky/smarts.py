@@ -1,4 +1,4 @@
-"""Ricky's brain: Gemini jobs, diary, journal, announcements, friends."""
+"""Ricky's brain: model jobs, diary, journal, announcements, friends."""
 import ricky  # noqa: F401  (GTK setup)
 import datetime
 import json
@@ -17,10 +17,10 @@ from ricky.chat import ChatWindow, JournalWindow, connect_brain_dialog
 
 
 class BrainMixin:
-    """Ricky's brain: Gemini jobs, diary, journal, announcements, friends."""
+    """Ricky's brain: model jobs, diary, journal, announcements, friends."""
 
     def _think(self, key, fn, done, retry_after=900):
-        """Run a brain job off the UI thread: once it works it's done for that key; if Gemini
+        """Run a brain job off the UI thread: once it works it's done for that key; if the model
         fails, try again after retry_after seconds (instead of giving up for the whole day)."""
         st = self.brain_tried.get(key)
         if st in ("busy", "done") or (isinstance(st, float) and time.time() - st < retry_after):
@@ -104,13 +104,13 @@ class BrainMixin:
             self._think(f"diary-{today}", lambda: brain.write_diary(self.activity),
                         lambda e: (self.do_trick("dance"),
                                    self.say(f"I wrote today's diary 📔 “{e['title']}”. Right-click me → Ricky's diary", 9)))
-        # pages written while Gemini was down get rewritten properly once it's back (today + last 3 days)
+        # pages written while the brain was down get rewritten properly once it's back (today + last 3 days)
         for back in range(0, 4):
             day = (datetime.date.today() - datetime.timedelta(days=back)).isoformat()
             e = page if back == 0 else brain.diary_entry(day)
             if e and e.get("offline"):
                 self._think(f"diary-up-{day}", lambda day=day: brain.write_diary(self.activity, day, allow_offline=False),
-                            lambda e: self.say(f"Gemini's back, so I rewrote my diary page 📔 “{e['title']}”", 7),
+                            lambda e: self.say(f"My brain is back, so I rewrote my diary page 📔 “{e['title']}”", 7),
                             retry_after=1800)
                 break
         # missed nights (laptop off or asleep at 9pm): fill in the last 3 days the next morning
@@ -193,8 +193,8 @@ class BrainMixin:
         self.say("Writing my diary... ✍️", 5)
         self._think(f"diary-{datetime.date.today().isoformat()}", lambda: brain.write_diary(self.activity),
                     lambda e: (self.do_trick("dance"),
-                               self.say("Gemini is busy, so I wrote a short page for now. I'll rewrite it when "
-                                        "Gemini is back 📔" if e.get("offline") else f"Done! 📔 “{e['title']}”", 8),
+                               self.say("My brain is busy, so I wrote a short page for now. I'll rewrite it when "
+                                        "it's back 📔" if e.get("offline") else f"Done! 📔 “{e['title']}”", 8),
                                self.open_diary()))
 
     def open_diary(self):
