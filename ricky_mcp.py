@@ -23,6 +23,9 @@ INSTRUCTIONS = (
     "When you make a plan, a study schedule, a list of next steps or bugs to fix for the user, offer to put the "
     "steps on Ricky's to-do list with add_todos (short, action-first items, with due dates when there are any). "
     "Use get_my_day to see what the user has on (to-dos, deadlines, calendar, quests) before planning their time. "
+    "For exams and other deadlines, make_study_plan builds a spaced revision plan (sessions land on the to-do "
+    "list and Ricky reminds the user each day); suggest topics from what you know about the course and confirm "
+    "them with the user first. "
     "Mark items finished with complete_todo when the user says they're done. Use notify_me sparingly: "
     "for things the user asked to be reminded of, or when a long job you ran has finished."
 )
@@ -69,6 +72,16 @@ def t_get_my_day(_args):
             for e in evs:
                 when = datetime.datetime.fromtimestamp(e["start"])
                 lines.append(f"  {when.strftime('%a %d %b') + (' all day' if e['allday'] else when.strftime(' %H:%M'))}: {e['title']}")
+    except (OSError, ValueError):
+        pass
+    try:
+        import study
+        for p in study.plans():
+            s = study.status(p)
+            lines.append(f"\nStudy plan: {p['name']} on {p['date']}: {s['done']}/{s['total']} sessions done"
+                         + (f", {s['missed']} missed" if s["missed"] else "")
+                         + ("; today: " + ", ".join(f"{x['topic']} ({x['mins']} min)" for x in s["today"])
+                            if s["today"] else ""))
     except (OSError, ValueError):
         pass
     quests = []
@@ -145,6 +158,26 @@ def t_notify_me(args):
     return "Ricky told the user (speech bubble + notification)."
 
 
+def t_make_study_plan(args):
+    import study
+    name = str(args.get("name", "")).strip()
+    topics = [str(t) for t in args.get("topics") or []]
+    date = args.get("date") or study.deadline_date(name)
+    if not name or not date:
+        return "Need the exam/deadline name and its date (YYYY-MM-DD or a weekday)."
+    try:
+        p = study.make(name, date, topics, int(args.get("minutes_per_day") or 90))
+    except ValueError as e:
+        return str(e)
+    _post("/api/say", {"text": f"📚 New study plan: {p['name']}! {len(p['sessions'])} sessions, let's go!",
+                       "trick": "dance"})
+    days = {}
+    for s in p["sessions"]:
+        days.setdefault(s["date"], []).append(f"{s['topic']} ({s['kind']}, {s['mins']} min)")
+    return (f"Plan for {p['name']} on {p['date']}: {len(p['sessions'])} sessions added to the to-do list.\n"
+            + "\n".join(f"  {d}: " + "; ".join(v) for d, v in days.items()))
+
+
 TOOLS = {
     "get_my_day": (t_get_my_day, "Everything the user has on: open to-dos, deadlines, upcoming calendar events, "
                    "today's Funbox quests and the focus timer. Use before planning the user's time.",
@@ -165,6 +198,17 @@ TOOLS = {
                       {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}}}),
     "remove_todo": (t_remove_todo, "Delete a to-do that is no longer needed (not for finished ones: use complete_todo).",
                     {"type": "object", "required": ["id"], "properties": {"id": {"type": "integer"}}}),
+    "make_study_plan": (t_make_study_plan, "Make a spaced revision plan for an exam or deadline: a learn session per "
+                        "topic, reviews 1/3/7 days later and a full review the day before, fitted to a daily time "
+                        "budget and busy calendar days. Sessions go on the to-do list. Replaces an older plan for "
+                        "the same exam.",
+                        {"type": "object", "required": ["name", "topics"], "properties": {
+                            "name": {"type": "string", "description": "e.g. 'Algorithms exam'"},
+                            "date": {"type": "string", "description": "YYYY-MM-DD or a weekday; optional if it's "
+                                                                       "already a deadline in get_my_day"},
+                            "topics": {"type": "array", "minItems": 1, "maxItems": 30,
+                                       "items": {"type": "string"}, "description": "in learning order"},
+                            "minutes_per_day": {"type": "integer", "description": "default 90"}}}),
     "notify_me": (t_notify_me, "Have Ricky tell the user something right now: speech bubble on the desktop plus a "
                   "desktop notification (which may reach their phone). Use sparingly.",
                   {"type": "object", "required": ["message"], "properties": {

@@ -31,6 +31,9 @@ QUEST_POOL = [
     {"id": "focus", "name": "2 focus hours", "icon": "🎯", "goal": 2, "xp": 40},
 ]
 QUESTS_BY_ID = {q["id"]: q for q in QUEST_POOL}
+# not in the random pool: it's today's quest whenever a study plan has a session today
+STUDY_QUEST = {"id": "study", "name": "Do today's study session", "icon": "📚", "goal": 1, "xp": 40}
+QUESTS_BY_ID["study"] = STUDY_QUEST
 
 
 def _pool():
@@ -190,6 +193,12 @@ def _roll_quests(state):
     manual = [q for q in pool if q.get("manual")]
     auto = [q for q in pool if not q.get("manual")]
     picks = [rng.choice(manual)] + rng.sample(auto, QUESTS_PER_DAY - 1)
+    try:
+        import study
+        if study.today_sessions():
+            picks[-1] = STUDY_QUEST
+    except Exception:
+        pass
     state["day"] = today
     state["quests"] = [{"id": q["id"], "progress": 0, "done": False} for q in picks]
 
@@ -475,6 +484,8 @@ def complete_todo(tid):
         _bump(s, "todos_done")
         msgs = _award(s, TODO_XP, f"done: {hit['text'][:40]}")
     _emit("todo_done", text=hit["text"], source=hit.get("source", "you"))
+    if hit.get("source") == "study":
+        msgs += progress("study")
     return hit, msgs
 
 
@@ -878,6 +889,19 @@ def sound(name):
             return
         except OSError:
             continue
+
+
+def ensure_study_quest():
+    """A study plan was just made with a session today: swap an untouched automatic quest for 📚."""
+    with state_lock() as s:
+        if any(q["id"] == "study" for q in s["quests"]):
+            return False
+        slot = next((i for i, q in enumerate(s["quests"]) if not q["done"] and not q["progress"]
+                     and not (_quest_def(q["id"]) or {}).get("manual")), None)
+        if slot is None:
+            return False
+        s["quests"][slot] = {"id": "study", "progress": 0, "done": False}
+        return True
 
 
 def manual_quest(quest_id):

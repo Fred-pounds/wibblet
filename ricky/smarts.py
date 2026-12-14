@@ -72,6 +72,21 @@ class BrainMixin:
         if (20 <= hr < 24 and core.settings().get("journal", True) and not brain.journal(today)
                 and not self.brain_tried.get(f"journal-{today}") and self.mode != "drag" and not self.focusing):
             self.ask_journal()
+        # study plans: today's sessions in the morning, a gentle nudge in the evening (no brain needed)
+        for when, lo, hi in (("am", 8, 12), ("pm", 18, 21)):
+            if lo <= hr < hi and not self.brain_tried.get(f"study-{when}-{today}") and not self.focusing:
+                self.brain_tried[f"study-{when}-{today}"] = True
+                try:
+                    import study
+                    todo = study.today_sessions()
+                except Exception:
+                    todo = []
+                if todo:
+                    name, s = todo[0]
+                    more = f" (+{len(todo) - 1} more)" if len(todo) > 1 else ""
+                    line = (f"📚 Today's study for {name}:\n{s['topic']}, {s['mins']} min{more}" if when == "am" else
+                            f"📚 Still time for {s['topic']} ({s['mins']} min) tonight? You've got this!")
+                    GLib.timeout_add_seconds(40, lambda t=line: self.announce(t, "jump", notify=True) and False)
         if not brain.connected() or now < self.brain_next:
             return True
         self.brain_next = now + 60

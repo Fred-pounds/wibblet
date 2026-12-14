@@ -11,6 +11,7 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun study        revision plans for your exams (fun study plan "Algorithms exam")
   fun do "..."     ask Ricky to do something: find, tidy, open, run tests (asks before changing)
   fun undo         put back what Ricky's last job changed (fun undo list)
   fun agents       what Claude, Codex, Gemini are doing (fun agents connect)
@@ -140,6 +141,79 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def study_cmd(args):
+    """fun study · plan NAME [--date D] [--topics "a, b"] [--daily MIN] · show NAME · replan NAME · drop NAME"""
+    import datetime as dt
+    import study
+    sub = args[0] if args else "list"
+
+    def opt(flag, default=None):
+        return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else default
+    words = [a for i, a in enumerate(args[1:], 1) if not a.startswith("--") and not args[i - 1].startswith("--")]
+    name = " ".join(words)
+    if sub == "list":
+        ps = study.plans()
+        if not ps:
+            print('  📚 No study plans yet.  fun study plan "Algorithms exam" --date friday --topics "sorting, graphs, DP"')
+            return
+        for p in ps:
+            st = study.status(p)
+            bar = "█" * round(10 * st["done"] / max(1, st["total"]))
+            print(f"  📚 {p['name']}  ·  {st['days_left']} days left  ·  {bar:<10} {st['done']}/{st['total']} sessions"
+                  + (f"  ·  {st['missed']} missed (fun study replan {p['name'].split()[0]})" if st["missed"] else ""))
+            for s in st["today"]:
+                print(f"      today: {study.ICON[s['kind']]} {s['topic']} ({s['mins']} min)")
+        return
+    if sub == "plan":
+        if not name:
+            print('  fun study plan "NAME" [--date friday] [--topics "a, b, c"] [--daily 90]')
+            return
+        date = opt("--date") or study.deadline_date(name)
+        if not date:
+            date = input(f"  When is {name}? (e.g. friday, 2026-12-20): ").strip()
+        topics = [t.strip() for t in (opt("--topics") or "").split(",") if t.strip()]
+        if not topics:
+            try:
+                print("  🧠 Thinking of topics…")
+                topics = study.suggest_topics(name)
+                print("  Suggested: " + ", ".join(topics))
+                edit = input("  Press Enter to use these, or type your own (comma separated): ").strip()
+            except Exception as e:  # no brain: ask
+                print(f"  ({e})")
+                edit = input("  Which topics? (comma separated): ").strip()
+            if edit:
+                topics = [t.strip() for t in edit.split(",") if t.strip()]
+        try:
+            p = study.make(name, date, topics, int(opt("--daily", 90)))
+        except ValueError as e:
+            print(f"  {e}")
+            return
+        print(f"  ✅ Plan made: {len(p['sessions'])} sessions until {p['date']}. They're on your to-do list.")
+        study_cmd(["show", p["name"]])
+        return
+    p = study.find(name) if name else (study.plans() or [None])[0]
+    if not p:
+        print("  No plan by that name. See: fun study")
+        return
+    if sub == "show":
+        done = study._done_ids()
+        last = None
+        for s in p["sessions"]:
+            if s["date"] != last:
+                last = s["date"]
+                print(f"  {dt.date.fromisoformat(last).strftime('%a %d %b')}")
+            tick = "✅" if s.get("todo") in done else study.ICON[s["kind"]]
+            print(f"     {tick} {s['topic']}  ({s['mins']} min{', review' if s['kind'] == 'review' else ''})")
+    elif sub == "replan":
+        p = study.replan(p["name"])
+        print(f"  🔁 Re-planned {p['name']}: {len(p['sessions'])} sessions now, starting today.")
+    elif sub == "drop":
+        study.drop(p["name"])
+        print(f"  🗑️ Dropped the plan for {p['name']} (finished sessions stay ticked).")
+    else:
+        print(study_cmd.__doc__)
 
 
 def do_cmd(goal):
@@ -429,6 +503,8 @@ def main(argv):
         print(f"  Weather set to {kind}. The sky updates within ~20 s.")
     elif cmd == "brain":
         brain_cmd(argv[2:])
+    elif cmd == "study":
+        study_cmd(argv[2:])
     elif cmd == "do":
         do_cmd(" ".join(argv[2:]))
     elif cmd == "undo":

@@ -85,6 +85,7 @@ He answers like a pet (short, warm, a little silly), but under the hood he's an 
 - [x] Install choices (pet / widgets / full) and an uninstall that restores the desktop exactly
 
 ### Phase 2: the agentic pet
+- [x] Study mode: exams become spaced revision plans (to-dos, 📚 quest, nudges, `make_study_plan` for agents)
 - [x] Agent board: Claude Code, Codex and Gemini CLI report to Ricky (working / needs you / done)
 - [x] Agent loop with tool calling, a confirmation card for risky steps, and live progress on the pet
 - [ ] File tools: semantic "find that file" over Home (local index, no upload)

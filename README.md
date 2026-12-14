@@ -120,6 +120,23 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
+### Study mode
+
+Right-click Ricky → **📚 Make a study plan…**, or:
+
+```bash
+fun study plan "Algorithms exam" --date friday --topics "sorting, graphs, dynamic programming"
+fun study                     # progress and today's sessions
+fun study show algorithms     # the plan, day by day
+fun study replan algorithms   # missed some? spread what's left over the days remaining
+```
+
+Each topic gets a learn session, then short reviews 1, 3 and 7 days later (spaced repetition),
+and the day before is a full review. Sessions fit your minutes per day, busy calendar days get
+half, and each one lands on your to-do list. Days with a session get a 📚 quest, and Ricky
+reminds you in the morning and checks in in the evening. Leave out `--topics` and your brain
+suggests some. Claude can make plans too, with the `make_study_plan` tool.
+
 ### Ask Ricky to do things
 
 Right-click Ricky → **🐾 Do something for me…**, or in a terminal:
@@ -176,6 +193,7 @@ Its tools:
 | `get_my_day` | your to-dos, deadlines, calendar and quests, so the agent can plan around them |
 | `add_todos` | put a plan's steps on Ricky's list (with due dates) |
 | `list_todos`, `complete_todo`, `remove_todo` | keep the list tidy |
+| `make_study_plan` | turn an exam into a spaced revision plan on the to-do list |
 | `notify_me` | Ricky says it on screen and sends a desktop notification |
 
 ## Everyday commands
@@ -238,6 +256,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
+| `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |
 | `doer.py`, `ricky/doer_ui.py` | Ricky's agent loop: fenced tools, confirm cards, journal and `fun undo` |
 | `agents.py`, `agent_hook.py`, `connect_agents.py` | the agent board: hooks for Claude Code, Codex, Gemini CLI; connecting and undoing them |
 | `fun.py` | the `fun` command |

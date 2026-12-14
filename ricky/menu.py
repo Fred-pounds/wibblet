@@ -77,6 +77,7 @@ class MenuMixin:
             item("🐾  Do something for me…", lambda: __import__("ricky.doer_ui", fromlist=["x"]).ask_dialog(self))
         if __import__("doer").undoable():
             item("↩️  Undo my last job", lambda: __import__("ricky.doer_ui", fromlist=["x"]).undo_last(self))
+        item("📚  Make a study plan…", lambda: __import__("ricky.study_ui", fromlist=["x"]).open_study(self))
         item("🍪  Feed Ricky (I took a break)", self.feed)
         for q in self.public.get("quests", []):
             if q.get("manual") and not q["done"]:
