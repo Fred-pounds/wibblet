@@ -35,6 +35,8 @@ gsettings set org.gnome.desktop.background picture-uri "file://$D/bloopland.xml"
 gsettings set org.gnome.desktop.background picture-uri-dark "file://$D/bloopland.xml"
 gsettings set org.gnome.desktop.background picture-options 'zoom'
 gsettings set org.gnome.desktop.screensaver picture-uri "file://$D/bloopland-night.png"
+# your journey's place and dark mode (on by default: the night sky all day)
+python3 "$(dirname "$0")/wallpaper.py" --apply >/dev/null 2>&1 || true
 
 # Dark theme with a magenta accent (built into Ubuntu, nothing to download)
 gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
