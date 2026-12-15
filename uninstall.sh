@@ -55,6 +55,8 @@ if has pet; then
   [ -f "$APP/connect_agents.py" ] && python3 "$APP/connect_agents.py" --undo >/dev/null 2>&1  # agent hooks + MCP
   [ -f "$APP/connect_agents.py" ] || { [ -f "$APP/connect_claude.py" ] && python3 "$APP/connect_claude.py" --undo >/dev/null 2>&1; }
   pkill -f "^(/usr/bin/)?python3 $APP/pet.py$" 2>/dev/null
+  pkill -f "$APP/wake_listener.py" 2>/dev/null                                    # "Hey Ricky" listener
+  [ -f "$APP/voice.py" ] && (cd "$APP" && python3 -c "import voice; voice.set_hotkey(False)") >/dev/null 2>&1
   rm -f "$HOME/.local/bin/fun" "$HOME/.local/bin/fun-pet" "$HOME/.config/autostart/funbox-pet.desktop"
   gnome-extensions disable funbox-tracker@funbox.local 2>/dev/null
   rm -rf "$HOME/.local/share/gnome-shell/extensions/funbox-tracker@funbox.local"

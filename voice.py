@@ -12,11 +12,9 @@ Engines, in the order "auto" tries them:
 
 Setting `voice`: {"engine": "auto"|"local"|"cloud", "cloud": bool, "speak": bool, "model": "base"}.
 """
-import array
 import glob
 import io
 import json
-import math
 import os
 import re
 import shutil
@@ -31,11 +29,9 @@ import wave
 
 import core
 
-RATE = 16000
-CHUNK = RATE // 10 * 2          # 100 ms of 16-bit mono
-MAX_SECS = 20
-SILENCE_END = 1.3               # seconds of quiet after speech that end the recording
-NOTHING_AFTER = 6               # seconds with no speech at all: give up
+from voice_dsp import (CHUNK, MAX_SECS, NOTHING_AFTER, RATE, SILENCE_END, WARMUP,  # noqa: F401
+                       Endpointer, level, recorder_cmd, tidy_audio, wake_match)
+
 VOICE_DIR = os.path.join(core.HOME, "voice")
 VENV = os.path.join(VOICE_DIR, "venv")
 CLOUD = {"groq": ("https://api.groq.com/openai/v1", "whisper-large-v3-turbo"),
@@ -50,7 +46,7 @@ class VoiceError(Exception):
 def config():
     v = core.settings().get("voice") or {}
     return {"engine": v.get("engine") if v.get("engine") in ("auto", "local", "cloud") else "auto",
-            "cloud": bool(v.get("cloud")), "speak": bool(v.get("speak")),
+            "cloud": bool(v.get("cloud")), "speak": bool(v.get("speak")), "wake": bool(v.get("wake")),
             "model": v.get("model") if v.get("model") in MODELS else "base"}
 
 
@@ -59,87 +55,6 @@ def save(**kw):
     v.update(kw)
     core.set_setting("voice", v)
     return config()
-
-
-# ---------------------------------------------------------------- recording
-def recorder_cmd():
-    """A command that writes raw 16 kHz mono 16-bit audio to stdout from the default microphone."""
-    if shutil.which("parecord"):  # PulseAudio, and PipeWire's pulse layer (most desktops)
-        return ["parecord", "--raw", "--format=s16le", f"--rate={RATE}", "--channels=1", "--latency-msec=50"]
-    if shutil.which("pw-record"):
-        return ["pw-record", "--rate", str(RATE), "--channels", "1", "--format", "s16", "-"]
-    if shutil.which("arecord"):
-        return ["arecord", "-q", "-f", "S16_LE", "-r", str(RATE), "-c", "1", "-t", "raw"]
-    return None
-
-
-def level(chunk):
-    """Loudness (RMS) of a chunk of 16-bit samples, ignoring any DC offset (many laptop mics start with a
-    big one that drains away over the first second: that's not sound)."""
-    a = array.array("h")
-    a.frombytes(chunk[: len(chunk) // 2 * 2])
-    if not a:
-        return 0.0
-    m = sum(a) / len(a)
-    return math.sqrt(sum((x - m) * (x - m) for x in a) / len(a))
-
-
-def tidy_audio(pcm):
-    """Filter out the DC offset (and rumble below ~20 Hz) and lift quiet recordings, for the engine."""
-    a = array.array("h")
-    a.frombytes(pcm[: len(pcm) // 2 * 2])
-    if not a:
-        return b""
-    out, prev_x, prev_y, peak = [], float(a[0]), 0.0, 1.0
-    skip = int(RATE * WARMUP)
-    for i, x in enumerate(a):
-        y = x - prev_x + 0.992 * prev_y  # one-pole high-pass (starts from the first sample: no step)
-        prev_x, prev_y = x, y
-        out.append(y)
-        if i >= skip:  # the gain follows your voice, not the mic's start-up
-            peak = max(peak, abs(y))
-    gain = min(8.0, 26000.0 / peak) if peak < 26000 else 26000.0 / peak  # quiet mic: up to 8x louder
-    return array.array("h", (max(-32767, min(32767, int(y * gain))) for y in out)).tobytes()
-
-
-WARMUP = 0.8  # seconds while a mic settles (its start-up pop is neither the room nor you)
-
-
-class Endpointer:
-    """Decides when you've finished talking, from the loudness of each 100 ms chunk."""
-
-    def __init__(self, chunk_secs=0.1):
-        self.dt = chunk_secs
-        self.levels = []
-        self.room = []  # only the moments that weren't you talking
-        self.heard = False
-        self.quiet = 0.0
-
-    def threshold(self):
-        """The room's own noise: the quieter end of everything heard so far, warm-up included (with the
-        offset removed, a mic's start-up is quiet enough, and you may start talking straight away)."""
-        s = sorted(self.room) or [0]
-        return max(250.0, s[len(s) // 5] * 2.5)
-
-    def feed(self, lv):
-        """Returns None to keep going, or why it stopped: 'done', 'nothing' or 'max'."""
-        self.levels.append(lv)
-        n = len(self.levels)
-        if n * self.dt >= MAX_SECS:
-            return "max" if self.heard else "nothing"
-        if n * self.dt <= WARMUP + 1e-9 or lv <= self.threshold():
-            self.room.append(lv)
-        if n * self.dt <= WARMUP + 1e-9:
-            return None
-        if lv > self.threshold():
-            self.heard, self.quiet = True, 0.0
-        else:
-            self.quiet += self.dt
-        if self.heard and self.quiet >= SILENCE_END:
-            return "done"
-        if not self.heard and n * self.dt >= NOTHING_AFTER:
-            return "nothing"
-        return None
 
 
 class Recording:
@@ -397,3 +312,60 @@ def install_local(model="base", log=print):
         f.write(time.strftime("%Y-%m-%d"))
     save(model=model if model in MODELS else "base")
     log("🎧 Downloading the speech model the first time you talk (once).")
+
+
+# ---------------------------------------------------------------- hands-free: shortcut and wake word
+KEYS = "org.gnome.settings-daemon.plugins.media-keys"
+KB = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/funbox-talk/"
+HOTKEY = "<Super><Alt>r"
+
+
+def _gs(*args):
+    r = subprocess.run(["gsettings", *args], capture_output=True, text=True)
+    if r.returncode:
+        raise VoiceError("I can only add the shortcut on GNOME. Elsewhere, bind `fun listen` to a key "
+                         "in your desktop's keyboard settings.")
+    return r.stdout.strip()
+
+
+def _kb_list():
+    import ast
+    raw = _gs("get", KEYS, "custom-keybindings")
+    return list(ast.literal_eval(raw.replace("@as ", "")))
+
+
+def hotkey_on():
+    try:
+        return shutil.which("gsettings") is not None and KB in _kb_list()
+    except (VoiceError, ValueError, SyntaxError):
+        return False
+
+
+def set_hotkey(on, binding=HOTKEY):
+    """Add (or remove) a GNOME shortcut that runs `fun listen`. Other shortcuts are left alone."""
+    if not shutil.which("gsettings"):
+        raise VoiceError("I can only add the shortcut on GNOME. Elsewhere, bind `fun listen` to a key.")
+    items = [k for k in _kb_list() if k != KB]
+    if on:
+        fun = os.path.expanduser("~/.local/bin/fun")
+        _gs("set", KEYS, "custom-keybindings", str(items + [KB]))
+        _gs("set", f"{KEYS}.custom-keybinding:{KB}", "name", "Talk to your Funbox pet")
+        _gs("set", f"{KEYS}.custom-keybinding:{KB}", "command", f"{fun} listen")
+        _gs("set", f"{KEYS}.custom-keybinding:{KB}", "binding", binding)
+    else:
+        _gs("set", KEYS, "custom-keybindings", str(items) if items else "@as []")
+        for key in ("name", "command", "binding"):
+            subprocess.run(["gsettings", "reset", f"{KEYS}.custom-keybinding:{KB}", key], capture_output=True)
+    return on
+
+
+def wake_ready():
+    """The wake word needs the offline engine (it never uses the cloud)."""
+    eng = local_engine()
+    return bool(eng and eng[0] == "faster-whisper")
+
+
+def wake_command(names):
+    app = os.path.dirname(os.path.abspath(__file__))
+    return [_venv_python(), os.path.join(app, "wake_listener.py"), "--names", ",".join(names),
+            "--models", os.path.join(VOICE_DIR, "models"), "--command-model", config()["model"]]

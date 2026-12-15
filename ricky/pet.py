@@ -75,6 +75,8 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         self.blink_at = time.time() + 3
         self._char, self._char_at = None, 0.0
         self.recording = None  # a voice.Recording while the mic is on
+        from ricky.voice_ui import Wake
+        self.wake = Wake(self)
         self.trick, self.trick_start = None, 0.0
         self.bubble, self.bubble_until = None, 0.0
         self.particles = []
@@ -278,6 +280,7 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         ms = self.idle.ms()
         if ms is not None:
             self.idle_ms = ms
+        self.wake.sync()  # "Hey Ricky": runs the wake-word listener only while it's turned on
         if (core.settings().get("phone") or {}).get("on"):  # lets phone reminders wait until you're away
             import phone
             phone.note_presence(self.idle_ms)

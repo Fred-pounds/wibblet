@@ -12,7 +12,7 @@
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
   fun listen       talk to your pet (push-to-talk; bind it to a keyboard shortcut)
-  fun voice        speech-to-text: fun voice setup (offline) | cloud on|off | speak on|off | test
+  fun voice        speech-to-text: setup (offline) | wake on|off | hotkey on|off | cloud on|off | speak on|off | test
   fun pet          choose your pet: fun pet cat | bunny | frog | sprout | ricky, fun pet name Mochi
   fun phone        reminders on your phone when you're away (opt-in: fun phone setup)
   fun review       your week in review (fun review now to write one)
@@ -149,7 +149,8 @@ def greet():
 
 
 def voice_cmd(args):
-    """fun voice [status | setup [tiny|base|small] | cloud on|off | speak on|off | engine auto|local|cloud | test]"""
+    """fun voice [status | setup [tiny|base|small] | wake on|off | hotkey on|off | cloud on|off | speak on|off |
+           engine auto|local|cloud | test]"""
     import voice
     a = args[0] if args else "status"
     onoff = args[1] if len(args) > 1 else ""
@@ -172,6 +173,25 @@ def voice_cmd(args):
         if a == "cloud" and onoff == "on":
             print("  ☁️  Recordings will go to your Groq or OpenAI brain for speech-to-text (only when no")
             print("     offline engine is installed, unless you set:  fun voice engine cloud).")
+    elif a == "wake" and onoff in ("on", "off"):
+        if onoff == "on" and not voice.wake_ready():
+            print("  The wake word runs offline only. Get the offline engine first:  fun voice setup")
+            return
+        voice.save(wake=onoff == "on")
+        import characters
+        print(f"  👂 Wake word {onoff}." + (f" Say “Hey {characters.name()}” any time (your pet must be running)."
+                                          if onoff == "on" else ""))
+        if onoff == "on":
+            print("     The mic stays open while it's on, offline only: nothing is saved or sent.")
+        return
+    elif a == "hotkey" and onoff in ("on", "off"):
+        try:
+            voice.set_hotkey(onoff == "on")
+        except voice.VoiceError as e:
+            print(f"  {e}")
+            return
+        print("  ⌨️  Press Super+Alt+R anywhere to talk." if onoff == "on" else "  ⌨️  Shortcut removed.")
+        return
     elif a == "engine" and onoff in ("auto", "local", "cloud"):
         voice.save(engine=onoff)
     elif a == "test":
@@ -217,7 +237,10 @@ def voice_cmd(args):
                                      or "not set up yet:  fun voice setup   (or: fun voice cloud on)"))
     print(f"     engine: {c['engine']}   cloud allowed: {'yes' if c['cloud'] else 'no'}   "
           f"read replies aloud: {'yes' if c['speak'] else 'no'}   model: {c['model']}")
-    print("     Talk: right-click your pet → 🎤 Talk to me, or  fun listen  (bind it to a keyboard shortcut)")
+    import characters
+    print(f"     Wake word “Hey {characters.name()}”: {'on' if c['wake'] else 'off'}  (fun voice wake on|off)   "
+          f"Shortcut Super+Alt+R: {'on' if voice.hotkey_on() else 'off'}  (fun voice hotkey on|off)")
+    print("     Or right-click your pet → 🎤 Talk to me, or  fun listen")
 
 
 def pet_cmd(args):

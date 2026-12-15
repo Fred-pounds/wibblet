@@ -137,9 +137,16 @@ header. Local models keep everything on your computer.
 
 ### Talk to your pet (optional)
 
-Right-click → 🎤 **Talk to me**, or run `fun listen` (put it on a keyboard shortcut: Settings →
-Keyboard → Custom Shortcuts). Your pet listens until you stop talking, or until you click it. It
-never listens on its own.
+Three ways to start, no clicking needed for two of them:
+
+- Say **"Hey Ricky"** (or your pet's name). Opt-in: `fun voice wake on`, or right-click → 👂. While it's
+  on the mic stays open, but only on this computer: a tiny offline model checks short bursts of speech
+  for the name and drops everything else. Nothing is saved or sent. Under 1% CPU in a quiet room.
+  "Hey Ricky, remind me to …" in one breath works too.
+- Press **Super+Alt+R** anywhere (`fun voice hotkey on` adds it to GNOME; elsewhere bind `fun listen`).
+- Right-click → 🎤 **Talk to me**.
+
+Your pet listens until you stop talking, or until you click it.
 
 - "Remind me to call mum tomorrow" → a to-do, due tomorrow
 - "Find my CV" / "tidy up my downloads" → a job (with the usual confirm cards and undo)
@@ -336,7 +343,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
 | `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
-| `voice.py`, `ricky/voice_ui.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
+| `voice.py`, `voice_dsp.py`, `wake_listener.py`, `ricky/voice_ui.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
 | `characters.py`, `ricky/pick_ui.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
 | `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |
 | `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |

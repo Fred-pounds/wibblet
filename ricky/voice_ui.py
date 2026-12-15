@@ -136,3 +136,108 @@ def ears_dialog(pet):
                 msg = f"😿 Couldn't install the speech engine ({str(e)[:80]}). Try: fun voice setup"
             GLib.idle_add(lambda: (pet.do_trick("dance"), pet.say(msg, 10)) and False)
         threading.Thread(target=work, daemon=True).start()
+
+
+# ---------------------------------------------------------------- "Hey Ricky"
+class Wake:
+    """Keeps wake_listener.py running while the wake word is on (and stops it when it's off)."""
+
+    def __init__(self, pet):
+        self.pet, self.proc, self.names, self.fails, self.said_ready = pet, None, None, [], False
+        self.last_heard = 0.0
+        import atexit
+        atexit.register(self.stop)
+
+    def wanted(self):
+        return voice.config()["wake"] and voice.wake_ready()
+
+    def sync(self):
+        import characters
+        names = list(dict.fromkeys([characters.name(), "Ricky"]))
+        alive = self.proc is not None and self.proc.poll() is None
+        if not self.wanted():
+            self.stop()
+            return
+        if alive and names == self.names:
+            return
+        if self.proc is not None and not alive:
+            self.fails = [t for t in self.fails if time.time() - t < 600] + [time.time()]
+            if len(self.fails) >= 3:
+                voice.save(wake=False)
+                self.pet.say("😿 My wake-word ears keep stopping, so I switched them off. "
+                             "Details: ~/.funbox/wake.log", 9)
+                self.proc = None
+                return
+        self.stop()
+        self.start(names)
+
+    def start(self, names):
+        import subprocess
+        log = open(core.HOME + "/wake.log", "a")
+        self.proc = subprocess.Popen(voice.wake_command(names), stdout=subprocess.PIPE, stderr=log,
+                                     text=True, start_new_session=True)
+        log.close()
+        self.names = names
+        threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
+
+    def stop(self):
+        if self.proc is not None and self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=3)
+            except Exception:
+                self.proc.kill()
+        self.proc = None
+
+    def _read(self, proc):
+        import json
+        for line in proc.stdout:
+            try:
+                msg = json.loads(line)
+            except ValueError:
+                continue
+            GLib.idle_add(lambda m=msg: self.on_message(m) and False)
+
+    def on_message(self, msg):
+        pet = self.pet
+        if msg.get("ready") and not self.said_ready:
+            self.said_ready = True
+            import characters
+            pet.say(f"👂 Say “Hey {characters.name()}” any time!", 5)
+        if not msg.get("wake"):
+            return
+        if getattr(pet, "recording", None) or time.time() - self.last_heard < 2:
+            return  # already listening, or that was the tail of what you just said
+        self.last_heard = time.time()
+        if pet.mode == "sleep":
+            pet.mode = "idle"
+        pet.do_trick("jump")
+        text = (msg.get("text") or "").strip()
+        if text:
+            act(pet, voice.clean(text))
+        else:
+            pet.say("👂 Yes?", 3)
+            listen(pet)
+
+
+def toggle_wake(pet):
+    if voice.config()["wake"]:
+        voice.save(wake=False)
+        pet.wake.sync()
+        pet.say("👂 Wake word off. Right-click me or press Super+Alt+R to talk.", 5)
+        return
+    if not voice.wake_ready():
+        pet.say("The wake word needs my offline ears first. Let's get them!", 4)
+        return ears_dialog(pet)
+    voice.save(wake=True)
+    pet.say("👂 Getting my ears ready… (the first time downloads a small model)", 8)
+    pet.wake.sync()
+
+
+def toggle_hotkey(pet):
+    try:
+        on = voice.set_hotkey(not voice.hotkey_on())
+    except voice.VoiceError as e:
+        pet.say(str(e), 8)
+        return
+    pet.say("⌨️ Press Super+Alt+R anywhere to talk to me!" if on else "⌨️ Shortcut removed.", 5)

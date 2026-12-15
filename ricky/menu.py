@@ -107,7 +107,13 @@ class MenuMixin:
             item("✍️  Write today's diary now", self.diary_now)
             item("🧠  Switch brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
             item("🔌  Disconnect brain", self.disconnect_brain)
-        item("🎤  Talk to me", lambda: __import__("ricky.voice_ui", fromlist=["x"]).listen(self))
+        import voice
+        vui = __import__("ricky.voice_ui", fromlist=["x"])
+        item("🎤  Talk to me" + ("   (Super+Alt+R)" if voice.hotkey_on() else ""), lambda: vui.listen(self))
+        item("👂  “Hey Ricky”: " + ("on ✓ (turn off)" if voice.config()["wake"] else "off (turn on)"),
+             lambda: vui.toggle_wake(self))
+        if not voice.hotkey_on():
+            item("⌨️  Add a talk shortcut (Super+Alt+R)", lambda: vui.toggle_hotkey(self))
         item("🐾  Choose your pet…", lambda: __import__("ricky.pick_ui", fromlist=["x"]).open_picker(self))
         item("⚙️  Settings", lambda: __import__("ricky.setup", fromlist=["open_setup"]).open_setup(self))
         item("👋  Bye Ricky (quit)", Gtk.main_quit)
