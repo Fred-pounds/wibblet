@@ -50,6 +50,9 @@ class MenuMixin:
             else:
                 self.mode, self.mode_until = "idle", time.time() + 3
             return True
+        if getattr(self, "recording", None):  # 🎤 listening: a click means "I'm done"
+            self.recording.stop()
+            return True
         if self.mode == "sleep":
             self.mode = "idle"
             self.say("Huh?! I'm awake! 😳", 3)
@@ -104,6 +107,7 @@ class MenuMixin:
             item("✍️  Write today's diary now", self.diary_now)
             item("🧠  Switch brain (Gemini, Claude, Ollama...)", lambda: connect_brain_dialog(self))
             item("🔌  Disconnect brain", self.disconnect_brain)
+        item("🎤  Talk to me", lambda: __import__("ricky.voice_ui", fromlist=["x"]).listen(self))
         item("🐾  Choose your pet…", lambda: __import__("ricky.pick_ui", fromlist=["x"]).open_picker(self))
         item("⚙️  Settings", lambda: __import__("ricky.setup", fromlist=["open_setup"]).open_setup(self))
         item("👋  Bye Ricky (quit)", Gtk.main_quit)

@@ -135,6 +135,25 @@ Keys are typed into a hidden field (never as a command argument), saved one per 
 `~/.funbox/secrets/` (readable only by you), sent only to that provider, and only in a request
 header. Local models keep everything on your computer.
 
+### Talk to your pet (optional)
+
+Right-click → 🎤 **Talk to me**, or run `fun listen` (put it on a keyboard shortcut: Settings →
+Keyboard → Custom Shortcuts). Your pet listens until you stop talking, or until you click it. It
+never listens on its own.
+
+- "Remind me to call mum tomorrow" → a to-do, due tomorrow
+- "Find my CV" / "tidy up my downloads" → a job (with the usual confirm cards and undo)
+- anything else → the chat, and with `fun voice speak on` the reply is read aloud
+
+```bash
+fun voice setup        # free offline speech-to-text (faster-whisper); your voice stays on this computer
+fun voice cloud on     # or use your Groq/OpenAI brain's Whisper (recordings go to that provider)
+fun voice test
+```
+
+A whisper.cpp `whisper-cli` on your PATH with a `ggml-*.bin` model in `~/.funbox/voice/` works
+too. Recordings are kept in memory; a local engine gets a temp file that is removed right away.
+
 ### Choose your pet
 
 ![Choose your pet](docs/choose-pet.png)
@@ -317,6 +336,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
 | `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
+| `voice.py`, `ricky/voice_ui.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
 | `characters.py`, `ricky/pick_ui.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
 | `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |
 | `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |

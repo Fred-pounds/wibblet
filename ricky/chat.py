@@ -113,6 +113,9 @@ class ChatWindow(Gtk.Window):
             brain.save_chat(self.history)
             self.pet.do_trick(random.choice(["jump", "dance", None]))
         self.pet.say(reply if len(reply) < 70 else "💬 (I replied in the chat!)", 4)
+        if getattr(self, "from_voice", False):
+            self.from_voice = False
+            __import__("voice").speak(reply)
         self.busy = False
         return False
 

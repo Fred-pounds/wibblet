@@ -95,6 +95,10 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             if len(parts) == 4 and parts[3].isdigit():
                 msgs = core.on_game(parts[2], int(parts[3]))
                 return self._json({"msgs": msgs, "state": core.public_state()})
+        if self.path.startswith("/api/listen"):  # `fun listen`, e.g. from a keyboard shortcut
+            if PET:
+                GLib.idle_add(lambda: __import__("ricky.voice_ui", fromlist=["x"]).listen(PET) and False)
+            return self._json({"ok": bool(PET)})
         if self.path.startswith(("/api/say", "/api/claude", "/api/agent", "/api/todo")):
             try:
                 n = int(self.headers.get("Content-Length") or 0)

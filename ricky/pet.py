@@ -74,6 +74,7 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
         self.t = 0.0
         self.blink_at = time.time() + 3
         self._char, self._char_at = None, 0.0
+        self.recording = None  # a voice.Recording while the mic is on
         self.trick, self.trick_start = None, 0.0
         self.bubble, self.bubble_until = None, 0.0
         self.particles = []

@@ -11,6 +11,8 @@
   fun boss         this week's boss
   fun story        Ricky's Journey: open the storybook
   fun ask "..."    ask Ricky anything (needs a brain: fun brain)
+  fun listen       talk to your pet (push-to-talk; bind it to a keyboard shortcut)
+  fun voice        speech-to-text: fun voice setup (offline) | cloud on|off | speak on|off | test
   fun pet          choose your pet: fun pet cat | bunny | frog | sprout | ricky, fun pet name Mochi
   fun phone        reminders on your phone when you're away (opt-in: fun phone setup)
   fun review       your week in review (fun review now to write one)
@@ -144,6 +146,66 @@ def greet():
     else:
         line += f"  {C['yellow']}🏆 all quests done!{C['off']}"
     print(line + "\n")
+
+
+def voice_cmd(args):
+    """fun voice [status | setup [tiny|base|small] | cloud on|off | speak on|off | engine auto|local|cloud | test]"""
+    import voice
+    a = args[0] if args else "status"
+    onoff = args[1] if len(args) > 1 else ""
+    if a == "setup":
+        model = args[1] if len(args) > 1 and args[1] in voice.MODELS else "base"
+        print("  🎧 This installs faster-whisper (free, offline speech-to-text) into ~/.funbox/voice:")
+        print("     about 60 MB of Python packages now, and the '%s' speech model (75-470 MB) the first" % model)
+        print("     time you talk. After that your voice never leaves this computer.")
+        if input("  Go ahead? [Y/n] ").strip().lower() not in ("", "y", "yes"):
+            return
+        try:
+            voice.install_local(model, log=lambda m: print("  " + m))
+        except Exception as e:
+            print(f"  😿 That didn't work: {e}")
+            return
+        print("  ✅ Done. Try:  fun voice test   or right-click your pet → 🎤 Talk to me")
+        return
+    if a in ("cloud", "speak") and onoff in ("on", "off"):
+        voice.save(**{a: onoff == "on"})
+        if a == "cloud" and onoff == "on":
+            print("  ☁️  Recordings will go to your Groq or OpenAI brain for speech-to-text (only when no")
+            print("     offline engine is installed, unless you set:  fun voice engine cloud).")
+    elif a == "engine" and onoff in ("auto", "local", "cloud"):
+        voice.save(engine=onoff)
+    elif a == "test":
+        print("  🎤 Say something (I stop when you stop talking)…")
+        try:
+            rec = voice.Recording().start()
+            while rec.why is None and rec.error is None:
+                time.sleep(0.1)
+            if rec.error:
+                raise voice.VoiceError(rec.error)
+            print("  ✍️  …")
+            text = voice.transcribe(rec.pcm)
+        except voice.VoiceError as e:
+            print(f"  {e}")
+            return
+        except KeyboardInterrupt:
+            rec.stop()
+            return
+        print(f"  You said: “{text}”" if text else "  🙉 I didn't catch anything.")
+        if text:
+            r = voice.route(text)
+            print("  I'd " + {"todo": f"add a to-do: {r[1]}" + (f" (due {r[2]})" if len(r) > 2 and r[2] else ""),
+                             "do": f"start a job: {r[1]}", "chat": "answer it in the chat"}[r[0]])
+        return
+    elif a != "status":
+        print(voice_cmd.__doc__)
+        return
+    c = voice.config()
+    kind, name = voice.engine()
+    print(f"  🎧 Speech-to-text: " + ({"local": f"offline ({name}) ✅", "cloud": f"cloud ({name}) ☁️"}.get(kind)
+                                     or "not set up yet:  fun voice setup   (or: fun voice cloud on)"))
+    print(f"     engine: {c['engine']}   cloud allowed: {'yes' if c['cloud'] else 'no'}   "
+          f"read replies aloud: {'yes' if c['speak'] else 'no'}   model: {c['model']}")
+    print("     Talk: right-click your pet → 🎤 Talk to me, or  fun listen  (bind it to a keyboard shortcut)")
 
 
 def pet_cmd(args):
@@ -610,6 +672,11 @@ def main(argv):
         phone_cmd(argv[2:])
     elif cmd == "pet":
         pet_cmd(argv[2:])
+    elif cmd == "voice":
+        voice_cmd(argv[2:])
+    elif cmd == "listen":
+        if core.pet_post("/api/listen") is None:
+            print("  Your pet isn't running. Start it with: fun-pet")
     elif cmd == "review":
         review_cmd(argv[2:])
     elif cmd == "study":
