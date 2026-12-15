@@ -74,12 +74,35 @@ def recorder_cmd():
 
 
 def level(chunk):
-    """Loudness (RMS) of a chunk of 16-bit samples."""
+    """Loudness (RMS) of a chunk of 16-bit samples, ignoring any DC offset (many laptop mics start with a
+    big one that drains away over the first second: that's not sound)."""
     a = array.array("h")
     a.frombytes(chunk[: len(chunk) // 2 * 2])
     if not a:
         return 0.0
-    return math.sqrt(sum(x * x for x in a) / len(a))
+    m = sum(a) / len(a)
+    return math.sqrt(sum((x - m) * (x - m) for x in a) / len(a))
+
+
+def tidy_audio(pcm):
+    """Filter out the DC offset (and rumble below ~20 Hz) and lift quiet recordings, for the engine."""
+    a = array.array("h")
+    a.frombytes(pcm[: len(pcm) // 2 * 2])
+    if not a:
+        return b""
+    out, prev_x, prev_y, peak = [], float(a[0]), 0.0, 1.0
+    skip = int(RATE * WARMUP)
+    for i, x in enumerate(a):
+        y = x - prev_x + 0.992 * prev_y  # one-pole high-pass (starts from the first sample: no step)
+        prev_x, prev_y = x, y
+        out.append(y)
+        if i >= skip:  # the gain follows your voice, not the mic's start-up
+            peak = max(peak, abs(y))
+    gain = min(8.0, 26000.0 / peak) if peak < 26000 else 26000.0 / peak  # quiet mic: up to 8x louder
+    return array.array("h", (max(-32767, min(32767, int(y * gain))) for y in out)).tobytes()
+
+
+WARMUP = 0.8  # seconds while a mic settles (its start-up pop is neither the room nor you)
 
 
 class Endpointer:
@@ -88,13 +111,15 @@ class Endpointer:
     def __init__(self, chunk_secs=0.1):
         self.dt = chunk_secs
         self.levels = []
+        self.room = []  # only the moments that weren't you talking
         self.heard = False
         self.quiet = 0.0
 
     def threshold(self):
-        start = sorted(self.levels[:5]) or [0]
-        floor = start[len(start) // 2]  # the room's own noise, from the first half second
-        return max(400.0, floor * 2.5)
+        """The room's own noise: the quieter end of everything heard so far, warm-up included (with the
+        offset removed, a mic's start-up is quiet enough, and you may start talking straight away)."""
+        s = sorted(self.room) or [0]
+        return max(250.0, s[len(s) // 5] * 2.5)
 
     def feed(self, lv):
         """Returns None to keep going, or why it stopped: 'done', 'nothing' or 'max'."""
@@ -102,7 +127,9 @@ class Endpointer:
         n = len(self.levels)
         if n * self.dt >= MAX_SECS:
             return "max" if self.heard else "nothing"
-        if n <= 3:
+        if n * self.dt <= WARMUP + 1e-9 or lv <= self.threshold():
+            self.room.append(lv)
+        if n * self.dt <= WARMUP + 1e-9:
             return None
         if lv > self.threshold():
             self.heard, self.quiet = True, 0.0
@@ -221,10 +248,13 @@ def engine():
 
 
 FW_SCRIPT = r"""
-import sys, json
+import sys, json, wave
+import numpy as np
 from faster_whisper import WhisperModel
+with wave.open(sys.argv[1]) as w:  # our own 16 kHz mono wav: skip PyAV, whose API keeps changing
+    audio = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
 m = WhisperModel(sys.argv[2], device="cpu", compute_type="int8", download_root=sys.argv[3])
-segs, info = m.transcribe(sys.argv[1], beam_size=1, vad_filter=True)
+segs, info = m.transcribe(audio, beam_size=1, vad_filter=True)
 print(json.dumps({"text": " ".join(s.text.strip() for s in segs), "lang": info.language}))
 """
 
@@ -282,7 +312,7 @@ def transcribe(pcm):
     """Speech (raw 16 kHz pcm) -> text. Raises VoiceError with a friendly message."""
     if len(pcm) < RATE // 2:  # under a quarter second
         return ""
-    wav = to_wav(pcm)
+    wav = to_wav(tidy_audio(pcm))
     c = config()
     if c["engine"] in ("auto", "local"):
         loc = local_engine()
@@ -345,19 +375,24 @@ def speak(text):
 
 # ---------------------------------------------------------------- local install (fun voice setup)
 def install_local(model="base", log=print):
-    """Make ~/.funbox/voice/venv with faster-whisper. Downloads Python packages (~60 MB) now and the
+    """Make ~/.funbox/voice/venv with faster-whisper. Downloads Python packages (~400 MB) now and the
     speech model (~75-150 MB) on first use, from PyPI and Hugging Face."""
     os.makedirs(VOICE_DIR, exist_ok=True)
-    uv = shutil.which("uv")
+    uv = None
     if not _venv_python():
         log("🧰 Making a private Python folder for the speech engine…")
-        cmd = [uv, "venv", "--python", "/usr/bin/python3", VENV] if uv else ["/usr/bin/python3", "-m", "venv", VENV]
-        subprocess.run(cmd, check=True)
+        r = subprocess.run(["/usr/bin/python3", "-m", "venv", VENV], capture_output=True, text=True)
+        if r.returncode:  # Debian/Ubuntu without python3-venv: uv can still make one
+            uv = shutil.which("uv")
+            if not uv:
+                raise VoiceError("Python can't make a venv here. Install it with: sudo apt install python3-venv")
+            subprocess.run([uv, "venv", "--python", "/usr/bin/python3", VENV], check=True)
     log("📦 Installing faster-whisper (this takes a minute)…")
     if uv:
         subprocess.run([uv, "pip", "install", "--python", _venv_python(), "faster-whisper"], check=True)
     else:
-        subprocess.run([_venv_python(), "-m", "pip", "install", "--quiet", "faster-whisper"], check=True)
+        subprocess.run([_venv_python(), "-m", "pip", "install", "--quiet", "--disable-pip-version-check",
+                        "faster-whisper"], check=True)
     with open(os.path.join(VOICE_DIR, "faster-whisper.ok"), "w") as f:
         f.write(time.strftime("%Y-%m-%d"))
     save(model=model if model in MODELS else "base")

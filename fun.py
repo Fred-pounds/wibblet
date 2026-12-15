@@ -156,7 +156,7 @@ def voice_cmd(args):
     if a == "setup":
         model = args[1] if len(args) > 1 and args[1] in voice.MODELS else "base"
         print("  🎧 This installs faster-whisper (free, offline speech-to-text) into ~/.funbox/voice:")
-        print("     about 60 MB of Python packages now, and the '%s' speech model (75-470 MB) the first" % model)
+        print("     about 400 MB of Python packages now, and the '%s' speech model (75-470 MB) the first" % model)
         print("     time you talk. After that your voice never leaves this computer.")
         if input("  Go ahead? [Y/n] ").strip().lower() not in ("", "y", "yes"):
             return
@@ -176,12 +176,24 @@ def voice_cmd(args):
         voice.save(engine=onoff)
     elif a == "test":
         print("  🎤 Say something (I stop when you stop talking)…")
+        loudest = [0.0]
+
+        def meter(lv):
+            loudest[0] = max(loudest[0], lv)
+            n = min(30, int(lv / 120))
+            sys.stdout.write("\r  mic " + "█" * n + "·" * (30 - n) + f" {int(lv):>5}")
+            sys.stdout.flush()
         try:
-            rec = voice.Recording().start()
+            rec = voice.Recording(on_level=meter).start()
             while rec.why is None and rec.error is None:
                 time.sleep(0.1)
+            print()
             if rec.error:
                 raise voice.VoiceError(rec.error)
+            if rec.why == "nothing":
+                print(f"  🙉 I didn't hear you talk (loudest sound: {int(loudest[0])}). If you did, your microphone")
+                print("     may be turned down: Settings → Sound → Input → raise the volume, then try again.")
+                return
             print("  ✍️  …")
             text = voice.transcribe(rec.pcm)
         except voice.VoiceError as e:

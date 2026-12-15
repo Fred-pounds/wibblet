@@ -49,7 +49,8 @@ def heard(pet, rec):
         pet.say(f"🙉 {rec.error}", 7)
         return
     if rec.why == "nothing":
-        pet.say("🙉 I didn't hear anything. Try again?", 5)
+        pet.say("🙉 I didn't hear anything. Try again? (If you talked, your mic may be turned down: "
+                "Settings → Sound → Input)", 7)
         return
     pet.say("✍️ …", 30)
 
@@ -107,7 +108,7 @@ def ears_dialog(pet):
     lbl.set_markup(
         "<b>To talk to me I need speech-to-text.</b> I only listen after you ask, and stop when you stop.\n\n"
         "• <b>Offline (recommended)</b>: installs the free faster-whisper engine into ~/.funbox/voice "
-        "(about 60 MB now, and a 150 MB speech model the first time you talk). Your voice never leaves "
+        "(about 400 MB now, and a 150 MB speech model the first time you talk). Your voice never leaves "
         "this computer.\n"
         + (f"• <b>Use {GLib.markup_escape_text(providers.label(p))}</b>: works right away with the key you saved, "
            "but each recording is sent to them." if cloud_ok else

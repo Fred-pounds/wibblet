@@ -64,6 +64,23 @@ class TestVoice(FunboxTest):
         ep = voice.Endpointer()
         self.assertEqual(next(s for s in (ep.feed(3000) if i > 4 else ep.feed(40) for i in range(400)) if s), "max")
 
+    def test_mic_startup_pop_is_not_the_room(self):
+        """Laptop mics often start with a big DC offset that drains away: it must not raise the bar."""
+        pop = array.array("h", (int(-32000 * math.exp(-i / 4000)) for i in range(int(voice.RATE * 1.0)))).tobytes()
+        pcm = pop + quiet(0.5, 300) + tone(1.0, 1500) + quiet(2.5, 300)
+        ep = voice.Endpointer()
+        why = None
+        for i in range(0, len(pcm), voice.CHUNK):
+            why = ep.feed(voice.level(pcm[i:i + voice.CHUNK]))
+            if why:
+                break
+        self.assertEqual(why, "done")
+        tidy = voice.tidy_audio(pcm)
+        a = array.array("h")
+        a.frombytes(tidy)
+        self.assertLess(abs(sum(a[-8000:]) / 8000), 50)  # offset gone
+        self.assertGreater(voice.level(tidy[int(1.7 * voice.RATE) * 2:][:voice.CHUNK]), 3000)  # quiet voice lifted
+
     def test_level_and_wav(self):
         self.assertLess(voice.level(quiet(0.1)), 100)
         self.assertGreater(voice.level(tone(0.1)), 3000)
