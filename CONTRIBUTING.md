@@ -9,7 +9,7 @@ Wibblet keeps everything in `~/.wibblet`. Point it somewhere else while you work
 its own port so it doesn't fight an installed your wibblet:
 
 ```bash
-git clone <this repo> wibblet && cd wibblet
+git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet
 export WIBBLET_HOME=/tmp/wibblet-dev WIBBLET_PORT=7790 WIBBLET_PET_URL=http://127.0.0.1:7790
 python3 tools/demo_profile.py      # optional: a made-up user with to-dos, quests and a diary
 python3 pet.py                     # your wibblet

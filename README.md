@@ -9,7 +9,7 @@ your desktop. Below we just say *your wibblet*; ours is a blue blob called Ricky
 ![Wibblet Land: a dark cartoon desktop with clock, quests, to-dos, games and a blue blob wibblet](docs/desktop.jpg)
 
 ```bash
-git clone <this repo> wibblet && cd wibblet && ./install.sh
+git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && ./install.sh
 ```
 
 ## Why a wibblet?
@@ -73,7 +73,7 @@ Pick one. All three end the same way: your wibblet lives in your home folder (`~
 person on the computer gets their own.
 
 ```bash
-# Ubuntu / Debian: download wibblet_<version>_all.deb from Releases, then
+# Ubuntu / Debian: download wibblet_<version>_all.deb from https://github.com/Fred-pounds/wibblet/releases, then
 sudo apt install ./wibblet_*_all.deb
 wibblet                       # or open "Wibblet" from the app menu
 
@@ -82,7 +82,7 @@ pipx install ./wibblet-*.whl
 wibblet
 
 # From source
-git clone <this repo> wibblet && cd wibblet && ./install.sh
+git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && ./install.sh
 ```
 
 The first `wibblet` sets your wibblet up (in a terminal it asks there, from the app menu it shows a
