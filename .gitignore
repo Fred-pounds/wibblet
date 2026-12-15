@@ -10,3 +10,4 @@ secrets/
 *.key
 # built packages
 dist/
+docs/promo/out/

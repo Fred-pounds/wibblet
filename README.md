@@ -1,7 +1,9 @@
-# 🫧 Wibblet: the desktop pet your AI agents can talk to
+# 🫧 Wibblet: your personal desktop pet that gets things done
 
-**A cosy cartoon desktop for Linux, with a little pet who knows your day, cheers you on, and
-takes to-dos from Claude and other AI agents.** Local-first, open source, bring your own AI.
+**A little pet for your Linux desktop that you name yourself, and that gets things done for you.** Ask it
+to find a file, tidy your Downloads or run your tests: it asks before changing anything, and you can
+undo it all. It reminds you (on your phone too), plans your exam week, and works with Claude, Codex
+and Gemini. Local-first, open source, bring your own AI.
 
 Pick a creature (a blob, cat, bunny, frog or sprout), give it any name you like, and it moves onto
 your desktop. Below we just say *your wibblet*; ours is a blue blob called Ricky.

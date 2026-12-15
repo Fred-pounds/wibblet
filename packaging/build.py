@@ -25,7 +25,7 @@ LEAVE_OUT_FILES = (".gitignore", "CONTRIBUTING.md", "VISION.md")
 WHEEL_NAME = "wibblet"  # PyPI name: wibblet
 DEPENDS = ("python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-pango-1.0, "
            "libglib2.0-bin, libnotify-bin")
-SUMMARY = "A desktop pet you name yourself, that your AI agents can talk to"
+SUMMARY = "Your personal desktop pet that gets things done"
 
 
 def version():

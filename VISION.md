@@ -67,41 +67,77 @@ It answers like a pet (short, warm, a little silly), but under the hood it's an 
  other agents ──► MCP server / hooks ──► your wibblet's inbox (to-dos, "needs you", "done")
 ```
 
-## Roadmap
+## The board
 
-### Phase 0: make it shareable (now)
-- [x] No personal data in the code; city, local flavour and "about me" are settings
-- [x] Single `install.sh`, `uninstall.sh`
-- [ ] Fresh screenshots + a 60-second demo video
-- [x] Settings window (city, brain, dark mode, privacy) instead of only `fun` commands
-- [ ] Optional, clearly opt-in screen-time tracking
+Wibblet is **your personal desktop pet that gets things done**. Every card below either makes it more
+*yours* (personal, private, fun to have around) or makes it better at *getting things done* (safely and
+undoably). If an idea does neither, it waits.
 
-### Phase 1: fix the gaps
-- [x] Split `widgets.py` (3,000 lines) and `pet.py` into the `ui/` and `ricky/` packages; add a test suite
-- [x] One brain interface with Gemini, Claude, OpenAI-compatible and Ollama backends
-- [ ] Wayland-native windows where possible (today: XWayland + a GNOME extension)
-- [x] Packaging: `.deb` and `pipx` (a `wibblet` launcher that sets each user up). Flatpak later: a pet that floats over the desktop fights its sandbox
-- [x] First-run setup wizard (name, city, brain, which features to turn on)
-- [x] Install choices (pet / widgets / full) and an uninstall that restores the desktop exactly
+### 🚀 Now: launch (this week)
+- [ ] Push the dark-mode fix and point the `v1.0.0` tag at it (or release it as `v1.0.1`)
+- [ ] Publish the GitHub release with the `.deb` and the wheel
+- [ ] Put the launch video at the top of the README; set the social preview image and repo topics
+- [ ] Try a clean install on a fresh Ubuntu VM, and on one non-GNOME desktop (KDE or XFCE)
+- [ ] Discussions: welcome post, categories (Announcements, Ideas, Q&A, Show and tell), and a pinned
+      "What should your wibblet do next?"
+- [ ] Issue templates (bug report, idea), plus 5 labelled `good first issue`s for new contributors
+- [ ] Pin an issue "Want Wibblet on Mac or Windows? 👍 this", so everyone who asks becomes the
+      launch list for the port
+- [ ] Post the launch (plan and captions in [docs/promo/LAUNCH.md](docs/promo/LAUNCH.md))
 
-### Phase 2: the agentic pet
-- [x] Opt-in phone reminders through ntfy (only reminders, only when away, details can be hidden)
-- [x] Weekly review every Sunday: wins, what slipped, one suggestion (`fun review`, `get_week_review`)
-- [x] Study mode: exams become spaced revision plans (to-dos, 📚 quest, nudges, `make_study_plan` for agents)
-- [x] Agent board: Claude Code, Codex and Gemini CLI report to your wibblet (working / needs you / done)
-- [x] Agent loop with tool calling, a confirmation card for risky steps, and live progress on the pet
-- [ ] File tools: semantic "find that file" over Home (local index, no upload)
-- [ ] Project tools: open, pull, test, summarise what changed
-- [x] Action journal + `fun undo` for every tool
-- [ ] Your wibblet as an MCP *client* too: it can call your other MCP servers (calendar, email, GitHub)
-- [ ] Hand-off: "this is big, let me ask Claude Code" → starts a coding agent and tracks it
+### 🔜 Next: Windows and macOS, then even more done (the next 1–2 months)
+- [ ] **Windows and macOS, first.** Most people who want a wibblet aren't on Linux. Keep the Python
+      core (agent loop, brains, reminders, study plans, voice, MCP: it already runs anywhere) and move the
+      pet into a Qt (PySide6) window, which can float on top on all three systems; the pet's existing
+      drawing code paints straight into it. In order:
+  - [ ] The pet window, chat, to-dos, reminders and "do things" on Windows and macOS (start testing on
+        Mac: it's strict about the mic and window permissions, and many Claude Code users are there)
+  - [ ] Per-OS pieces: notifications, autostart, the talk hotkey, mic recording, which app is in front
+  - [ ] Voice and the agent board
+  - [ ] Installers: a signed `.dmg` and a Windows installer, plus the same first-run "pick and name your pet"
+  - [ ] The desktop cards later; the full desktop makeover stays the Linux "deluxe" edition
+- [ ] **Find that file, properly:** a local index of file names and text in Home (never uploaded), so
+      "the PDF my lecturer sent last week" is found instantly, even with a fuzzy description
+- [ ] **Project tools:** open a project, `git pull`, run the tests, summarise what changed since yesterday
+- [ ] **More everyday jobs:** rename screenshots sensibly, find duplicates (to Trash, undoable),
+      zip and unzip, "what's filling up my disk?"
+- [ ] **`fun share`:** a cute card of your pet (name, creature, level) that people post, so every
+      user spreads the word
+- [ ] **Pick a good local model:** test which small models handle tool calling well on a normal laptop,
+      and recommend one in setup
+- [ ] **Translations** (left out of v1.0): start with the languages new users ask for
+- [ ] **Easier to install:** AUR and a PPA first; Flathub only if the floating pet can live with the sandbox
+- [ ] **Wayland-native windows** where the desktop allows it (today: XWayland plus a GNOME extension)
 
-### Phase 3: everywhere
-- [ ] Cross-platform core (Tauri or similar) so your wibblet runs on Windows and macOS
-- [ ] Keep the full Wibblet desktop theme as the Linux "deluxe" experience
-- [x] Voice: push-to-talk, offline speech-to-text (or your brain's Whisper), replies read aloud
-- [x] Choose your pet: blob, cat, bunny, frog or sprout, with any name
-- [ ] Skins, places and stories made by the community
+### 🌱 Later: everywhere, and more connected
+- [ ] **Your wibblet as an MCP client:** it can use your other tools (calendar, email, GitHub), with the
+      same ask-first and undo rules
+- [ ] **Hand-off:** "this is big, let me ask Claude Code" starts a coding agent and tracks it on the board
+- [ ] **Made by the community:** new creatures as small plugin files, plus skins, places and stories;
+      a monthly creature contest
+- [ ] **Streamer mode:** an OBS overlay where the pet reacts to chat and focus timers
+- [ ] **Friends mode, polished:** visiting a friend's desktop as a highlight people talk about
+- [ ] Optional, clearly opt-in screen-time insights
+
+### ✅ Done in v1.0
+- [x] Choose your pet (blob, cat, bunny, frog or sprout) and name it anything
+- [x] Ask it to do things: a fenced agent loop with ask-first cards, Trash instead of delete, and `fun undo`
+- [x] Voice: push-to-talk (Super+Alt+R) and "Hey <name>", offline speech-to-text, optional spoken replies
+- [x] Reminders, including on your phone through ntfy (only when you're away; details can be hidden)
+- [x] Study mode: exams become spaced revision plans with daily nudges
+- [x] Weekly review every Sunday: wins, what slipped, one suggestion
+- [x] Agent board: Claude Code, Codex and Gemini CLI report to your wibblet; MCP tools for agents
+- [x] Your day at a glance: to-dos, deadlines, calendar (ICS link), quests, focus timer
+- [x] Bring your own brain: Gemini, Claude, OpenAI-compatible, Groq, OpenRouter, Ollama, LM Studio
+- [x] Install choices (pet, widgets, full) and an uninstall that restores the desktop exactly
+- [x] `.deb` and pipx packages with a `wibblet` launcher; upgrade from Funbox keeps your pet
+- [x] Settings window and first-run setup; dark mode by default
+- [x] Launch video and launch plan
+
+### 📈 How we'll know it's working
+- 100 GitHub stars and 50 people who post their wibblet's name in Discussions
+- The first pull request from someone else
+- People asking for a feature we hadn't thought of (that's the next card on the board)
 
 ## Open questions
 - Which model is "good enough" for local tool calling on a normal laptop?
