@@ -318,6 +318,18 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
                 self.do_trick("spin")
                 self.say("An hour of focus! 🎯 " + msgs[0], 5)
 
+        if now - getattr(self, "last_writing_check", 0) > 60:  # letters from your past self, the evening nudge
+            self.last_writing_check = now
+            try:
+                import writing
+                line = writing.pet_tick(idle)
+            except Exception as e:  # never let the diary stop the pet
+                print("writing tick:", e, flush=True)
+                line = None
+            if line:
+                self.do_trick("jump")
+                self.say(line, 7)
+
         if self.hungry() and now - self.last_hungry_nag > 600:
             self.last_hungry_nag = now
             self.say(random.choice(LINES["hungry"]), 6)

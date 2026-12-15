@@ -44,6 +44,10 @@ puts your desktop back exactly as it was.
   storybook adventure that moves forward as you get things done.
 - **A brain (optional, bring your own).** Chat, smart quests, one gentle question each evening
   and a diary your wibblet writes about your day.
+- **My Writing, your private diary.** Diary, thoughts, poems, stories, letters and blog drafts,
+  written by you and kept on your computer (an optional passcode encrypts them). On this day, a
+  mood calendar, voice notes, photos, letters sealed until a future date, and one-click copying
+  for your blog.
 - **Little helpers.** Tidies your Downloads into folders (never deletes, always undoable),
   focus timer, terminal reactions, a VS Code buddy, Chrome new-tab page, mini-games.
 - **Pick how much.** Just the pet, pet + widgets, or the full cartoon desktop makeover.
@@ -200,6 +204,31 @@ while you're away from the laptop (idle 5+ minutes or locked), at most 40 a day.
 name is random, but messages pass through the ntfy server and aren't end-to-end encrypted:
 turn details off, or host your own. Also in right-click → ⚙️ Settings → Phone.
 
+### My Writing
+
+Your own diary, written by you: right-click your wibblet → **✍️ My writing**, or `fun write`.
+Diary, thoughts, poems, stories, letters, songs, ideas, dreams, notes and blog posts, each a
+Markdown file in `~/.wibblet/writing/` that only your user account can open.
+
+- **Write:** autosave, prompts for blank pages, templates (morning pages, evening reflection,
+  weekly reset, book notes…), focus mode, a 25-minute sprint, typing sounds, a daily word goal.
+- **Add more than words:** photos (paste or drop them in), 🎤 voice notes turned into text by the
+  free offline speech engine (`fun voice setup`, never the cloud), `[[links]]` between pieces.
+- **Remember:** *On this day* (a week, a month, a year ago), ⭐ starred lines, a 🎲 random memory, a
+  mood calendar that spots patterns, *your year in words*, and earlier versions of every piece.
+- **Letters to the future:** seal a letter until a date; your wibblet brings it to you that day.
+- **Blog posts:** a ready-to-publish checklist, and copy as formatted text (Medium, Substack),
+  Markdown, Markdown with front matter (Hugo, Jekyll, Astro) or a Dev.to post. An optional
+  helper suggests titles, fixes grammar or sharpens the intro: it asks first every time and sends
+  only that one post to your brain.
+- **Private:** nothing is shared or sent to an AI. Add a passcode in ⚙️ Settings and every file is
+  encrypted (scrypt + Fernet); it locks itself after 15 minutes. Forget the passcode and nobody
+  can open your writing, so make a backup first.
+- **Yours to keep:** `fun write backup` (or ⚙️ → Backup) saves everything as Markdown in a zip; a
+  sync folder copies each save to a USB drive, Nextcloud or Syncthing folder; import Markdown,
+  text, Day One or Journey exports. Your wibblet nudges you once in the evening if you haven't
+  written (`fun write nudge off` to stop) and dances at 7, 30 and 100 days in a row.
+
 ### Your week in review
 
 Every Sunday evening (or Monday morning if your laptop was off) your wibblet looks back at the last 7
@@ -348,6 +377,7 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 | `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
 | `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
 | `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
+| `writing.py`, `startpage/write.html` | My Writing: your private diary, its lock, and the page |
 | `voice.py`, `voice_dsp.py`, `wake_listener.py`, `ricky/voice_ui.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
 | `characters.py`, `ricky/pick_ui.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
 | `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |

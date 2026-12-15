@@ -8,6 +8,7 @@
   --bg1: #120b22; --bg2: #241542; --side: #1a1230; --card: #241b3d; --card2: #2c2149;
   --paper: #1e1633; --text: #efe9ff; --muted: #a99bd0; --faint: #6f6397; --line: #3a2e5c;
   --ink: #0c0818; --pink: #ff6bb8; --cyan: #5cd6ff; --yellow: #ffd84d; --green: #6fe38a; --purple: #a47bff;
+  --pet: #5cd6ff;
   --rule: rgba(164, 123, 255, .10); --sel: rgba(255, 107, 184, .28);
   --ui: "Fredoka", "Ubuntu", system-ui, sans-serif;
   --book: "Literata", "Georgia", "Noto Serif", "DejaVu Serif", serif;
@@ -21,10 +22,12 @@ body.light {
   color-scheme: light;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; }
 body { font-family: var(--ui); color: var(--text); background: linear-gradient(150deg, var(--bg1), var(--bg2)); overflow: hidden; }
 ::selection { background: var(--sel); }
 button { font-family: var(--ui); cursor: pointer; color: inherit; }
+input, select, textarea { font-family: var(--ui); }
 .app { display: grid; grid-template-columns: 340px 1fr; height: 100vh; transition: grid-template-columns .35s ease; }
 body.focus .app { grid-template-columns: 0 1fr; }
 
@@ -33,16 +36,19 @@ aside { background: var(--side); border-right: 3px solid var(--ink); display: fl
 .brand { padding: 22px 22px 6px; }
 .brand h1 { margin: 0; font-size: 1.7rem; font-weight: 700; letter-spacing: -.01em; }
 .brand .whisper { margin-top: 6px; color: var(--muted); font-size: .92rem; line-height: 1.35; }
-.new { margin: 14px 22px 10px; padding: 13px 16px; border: 3px solid var(--ink); border-radius: 18px; background: var(--pink);
+.newrow { display: flex; gap: 8px; margin: 14px 22px 10px; }
+.new { flex: 1; padding: 13px 16px; border: 3px solid var(--ink); border-radius: 18px; background: var(--pink);
   color: #2b0f22; font-size: 1.08rem; font-weight: 700; box-shadow: 4px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
 .new:hover { transform: translate(-1px, -2px); box-shadow: 5px 7px 0 var(--ink); }
 .new:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 var(--ink); }
-.search { margin: 4px 22px 10px; position: relative; }
+.new.small { flex: 0 0 auto; padding: 13px 14px; background: var(--yellow); color: #2b2008; }
+.search { margin: 4px 22px 8px; position: relative; display: flex; gap: 6px; }
 .search input { width: 100%; padding: 11px 14px 11px 38px; border-radius: 14px; border: 2px solid var(--line); background: var(--card);
   color: var(--text); font: 500 .98rem var(--ui); outline: none; }
 .search input:focus { border-color: var(--purple); }
 .search span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); opacity: .7; }
-.filters { display: flex; gap: 6px; padding: 0 22px 10px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.nbsel { margin: 0 22px 8px; width: calc(100% - 44px); padding: 8px 10px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); font: 600 .9rem var(--ui); }
+.filters { display: flex; gap: 6px; padding: 0 22px 8px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
 .filters::-webkit-scrollbar { display: none; }
 .chip { flex-shrink: 0; padding: 6px 11px; border-radius: 999px; border: 2px solid var(--line); background: transparent; font-size: .86rem; font-weight: 600; color: var(--muted); }
 .chip.on { background: var(--card2); border-color: var(--purple); color: var(--text); }
@@ -56,11 +62,16 @@ aside { background: var(--side); border-right: 3px solid var(--ink); display: fl
 .item .p { color: var(--muted); font-size: .86rem; margin-top: 3px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.35; }
 .item .m { color: var(--faint); font-size: .76rem; margin-top: 5px; font-weight: 500; }
 .item .mood { font-size: 1.05rem; }
-.foot { border-top: 2px solid var(--line); padding: 14px 22px 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 8px 14px; border-top: 2px solid var(--line); }
+.nav button { background: none; border: 0; border-radius: 12px; padding: 7px 4px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.nav button span { display: block; font-size: 1.15rem; }
+.nav button:hover, .nav button.on { background: var(--card); color: var(--text); }
+.foot { border-top: 2px solid var(--line); padding: 12px 22px 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
 .stat b { display: block; font-size: 1.2rem; }
 .stat span { color: var(--muted); font-size: .74rem; font-weight: 600; }
-.trashlink { grid-column: 1 / -1; background: none; border: 0; color: var(--faint); font-size: .84rem; margin-top: 4px; }
-.trashlink:hover { color: var(--muted); }
+.goal { grid-column: 1 / -1; background: none; border: 0; padding: 4px 0 0; text-align: left; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.goal .track { height: 8px; border-radius: 99px; background: var(--card2); overflow: hidden; margin-top: 5px; }
+.goal .fill { height: 100%; background: linear-gradient(90deg, var(--pet), var(--pink)); border-radius: 99px; transition: width .5s; }
 
 /* ------------------------------------------------ main */
 main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
@@ -71,42 +82,56 @@ main { display: flex; flex-direction: column; min-width: 0; height: 100vh; }
 .tool:hover { border-color: var(--purple); }
 .tool:active { transform: translateY(1px); }
 .tool.on { background: var(--card2); border-color: var(--pink); }
+.tool.rec { background: #ff4d6d; border-color: var(--ink); color: #fff; animation: pulse 1.2s infinite; }
+.tool:disabled { opacity: .45; cursor: default; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 77, 109, .25); } }
+.tool.go { background: var(--green); color: #0f2a16; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.tool.warn { background: var(--pink); color: #2b0f22; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
 .saved { color: var(--muted); font-size: .86rem; font-weight: 500; white-space: nowrap; }
 .saved.dirty { color: var(--yellow); }
 .menu { position: absolute; top: calc(100% + 8px); right: 0; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 5px 6px 0 var(--ink);
-  padding: 6px; min-width: 270px; z-index: 20; display: none; text-align: left; }
+  padding: 6px; min-width: 280px; z-index: 20; display: none; text-align: left; max-height: 75vh; overflow-y: auto; }
+.menu.left { left: 0; right: auto; }
 .menu.open { display: block; animation: pop .14s ease; }
 .menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 10px 12px; font-size: .95rem; font-weight: 600; }
 .menu button small { display: block; color: var(--muted); font-weight: 500; font-size: .8rem; margin-top: 2px; }
 .menu button:hover { background: var(--card2); }
+.menu hr { border: 0; border-top: 2px solid var(--line); margin: 4px 6px; }
 @keyframes pop { from { transform: scale(.94) translateY(-4px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 .scroll { flex: 1; overflow-y: auto; padding: 6px 22px 80px; scroll-behavior: smooth; }
 .sheet { max-width: 780px; margin: 0 auto; background: var(--paper); border: 3px solid var(--ink); border-radius: 26px; box-shadow: 8px 10px 0 var(--ink);
   padding: 36px 56px 56px; position: relative; min-height: calc(100vh - 140px); transition: max-width .3s; }
+.sheet.wide { max-width: 980px; }
 body.focus .sheet { max-width: 720px; box-shadow: none; border-color: transparent; background: transparent; }
 .kinds { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
 .kind { border: 2px solid var(--line); background: transparent; border-radius: 999px; padding: 6px 11px; font-size: .88rem; font-weight: 600; color: var(--muted); transition: all .15s; }
 .kind:hover { color: var(--text); }
 .kind.on { color: #1c1030; border-color: var(--ink); background: var(--yellow); box-shadow: 2px 3px 0 var(--ink); }
-.dateline { color: var(--pink); font-weight: 600; font-size: .86rem; text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 10px; align-items: center; }
+.dateline { color: var(--pink); font-weight: 600; font-size: .86rem; text-transform: uppercase; letter-spacing: .08em; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .moods { display: flex; gap: 2px; margin-left: auto; }
 .moods button { border: 0; background: none; font-size: 1.25rem; padding: 3px 4px; border-radius: 10px; opacity: .35; filter: grayscale(.6); transition: all .15s; }
 .moods button:hover { opacity: .85; filter: none; transform: translateY(-2px); }
 .moods button.on { opacity: 1; filter: none; background: var(--card2); transform: scale(1.15); }
 .title { width: 100%; border: 0; outline: none; background: transparent; color: var(--text); font: 700 2.3rem/1.2 var(--ui); margin: 14px 0 6px; padding: 0; }
 .title::placeholder { color: var(--faint); }
+.tagsrow { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 6px; }
+.tagsrow label { display: inline-flex; align-items: center; gap: 4px; color: var(--faint); font-size: .85rem; font-weight: 600; }
+.tagsrow input { border: 0; border-bottom: 2px dashed var(--line); background: transparent; color: var(--muted); font: 500 .88rem var(--ui); outline: none; padding: 3px 2px; width: 150px; }
+.tagsrow input:focus { border-color: var(--purple); color: var(--text); }
 .spark { display: flex; align-items: center; gap: 10px; margin: 8px 0 4px; padding: 10px 14px; border-radius: 16px; background: var(--card2); color: var(--muted); font-size: .95rem; border: 2px dashed var(--line); }
 .spark b { color: var(--text); font-weight: 600; flex: 1; }
 .spark button { border: 0; background: none; font-size: 1.1rem; }
-.fmt { display: flex; gap: 4px; margin: 14px 0 6px; opacity: .55; transition: opacity .2s; }
+.fmt { display: flex; gap: 4px; margin: 14px 0 6px; opacity: .55; transition: opacity .2s; flex-wrap: wrap; position: sticky; top: -6px; z-index: 3; padding: 4px 0; }
 .sheet:hover .fmt, .fmt:focus-within { opacity: 1; }
 .fmt button { border: 0; background: var(--card2); border-radius: 9px; min-width: 34px; height: 32px; font-size: .92rem; font-weight: 700; color: var(--muted); }
 .fmt button:hover { color: var(--text); }
+.fmt .sep { width: 10px; }
 .body { width: 100%; border: 0; outline: none; resize: none; background: transparent; color: var(--text); padding: 0; margin-top: 6px; overflow: hidden;
   font: 400 1.22rem/2.1rem var(--book); min-height: 50vh; caret-color: var(--pink);
   background-image: repeating-linear-gradient(transparent 0 calc(2.1rem - 1px), var(--rule) calc(2.1rem - 1px) 2.1rem); background-attachment: local; }
 .body::placeholder { color: var(--faint); font-style: italic; }
+.body.drop { outline: 3px dashed var(--pink); outline-offset: 8px; border-radius: 8px; }
 body.f-cosy .body { font-family: var(--ui); font-size: 1.2rem; }
 body.f-type .body { font-family: var(--type); font-size: 1.08rem; }
 .preview { font: 400 1.18rem/1.85 var(--book); margin-top: 10px; overflow-wrap: anywhere; }
@@ -116,31 +141,106 @@ body.f-cosy .preview { font-family: var(--ui); } body.f-type .preview { font-fam
 .preview code { background: var(--card2); padding: 1px 6px; border-radius: 6px; font-family: var(--type); font-size: .92em; }
 .preview pre { background: var(--card2); padding: 14px; border-radius: 12px; overflow-x: auto; }
 .preview a { color: var(--cyan); }
+.preview a.wiki { color: var(--pink); text-decoration: none; border-bottom: 2px dotted var(--pink); cursor: pointer; }
+.preview img { max-width: 100%; border-radius: 16px; border: 3px solid var(--ink); display: block; margin: 1em auto; }
+.preview audio { width: 100%; margin: .6em 0; }
 .preview hr { border: 0; border-top: 2px dashed var(--line); margin: 2em 0; }
-.wc { position: sticky; bottom: 0; text-align: right; color: var(--faint); font-size: .82rem; font-weight: 500; padding-top: 18px; }
+.media-strip { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.media-strip img { height: 74px; border-radius: 10px; border: 2px solid var(--line); cursor: pointer; }
+.media-strip audio { height: 36px; }
+.wc { position: sticky; bottom: 0; text-align: right; color: var(--faint); font-size: .82rem; font-weight: 500; padding: 22px 0 4px; pointer-events: none;
+  background: linear-gradient(transparent, var(--paper) 55%); }
+body.focus .wc { background: none; }
 .peek { position: absolute; right: -14px; bottom: -22px; font-size: 3.4rem; transform: rotate(8deg); transition: transform .3s; user-select: none; }
 .peek:hover { transform: rotate(-6deg) translateY(-6px); }
 .peek span { position: absolute; right: 64px; bottom: 34px; background: var(--card); border: 3px solid var(--ink); border-radius: 14px; padding: 6px 10px; font-size: .82rem; font-weight: 600;
   white-space: nowrap; transform: rotate(-8deg); opacity: 0; transition: opacity .2s; pointer-events: none; color: var(--text); }
-.peek:hover span { opacity: 1; }
-body.focus .peek, body.focus .kinds, body.focus .fmt { display: none; }
+.peek:hover span, .peek.talk span { opacity: 1; }
+.peek.dance { animation: dance .5s ease-in-out 4; }
+@keyframes dance { 25% { transform: rotate(-14deg) translateY(-12px); } 75% { transform: rotate(14deg) translateY(-6px); } }
+body.focus .peek, body.focus .kinds, body.focus .fmt, body.focus .tagsrow, body.focus .blogpanel { display: none; }
 
-/* empty + deleted views */
-.empty { text-align: center; padding: 12vh 20px; }
+/* blog panel */
+.blogpanel { margin: 26px 0 0; padding: 18px 20px; border-radius: 20px; background: var(--card2); border: 2px solid var(--line); }
+.blogpanel h4 { margin: 0 0 10px; font-size: 1rem; }
+.blogpanel .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.blogpanel input, .blogpanel textarea, .field { width: 100%; padding: 9px 12px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--text); font: 500 .92rem var(--ui); outline: none; }
+.blogpanel textarea { resize: vertical; min-height: 54px; grid-column: 1 / -1; }
+.blogpanel input:focus, .blogpanel textarea:focus, .field:focus { border-color: var(--purple); }
+.checks { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; font-size: .9rem; }
+.checks li { display: flex; gap: 8px; }
+.checks li.ok { color: var(--muted); }
+.helpers { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* letters */
+.envelope { text-align: center; padding: 8vh 20px; }
+.envelope .big { font-size: 6rem; display: block; animation: float 3s ease-in-out infinite; }
+.sealrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; padding: 12px 14px; border-radius: 16px; background: var(--card2); border: 2px dashed var(--pink); font-size: .92rem; }
+.sealrow input { padding: 6px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--card); color: var(--text); font: 600 .9rem var(--ui); }
+
+/* empty + other views */
+.empty { text-align: center; padding: 8vh 20px 4vh; }
 .empty .big { font-size: 5rem; display: block; animation: float 3s ease-in-out infinite; }
 .empty h2 { margin: 14px 0 6px; font-size: 1.8rem; }
 .empty p { color: var(--muted); font-size: 1.05rem; max-width: 460px; margin: 0 auto 22px; line-height: 1.5; }
 @keyframes float { 50% { transform: translateY(-10px) rotate(-3deg); } }
+.memories { max-width: 640px; margin: 10px auto 0; display: grid; gap: 10px; }
+.memory { text-align: left; display: block; width: 100%; padding: 16px 18px; border-radius: 20px; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--ink); }
+.memory:hover { transform: translateY(-2px); }
+.memory small { color: var(--pink); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; }
+.memory b { display: block; font-size: 1.08rem; margin: 4px 0; }
+.memory p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.4; }
 .drow { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--card); margin-bottom: 8px; border: 2px solid var(--line); }
 .drow .grow { flex: 1; min-width: 0; }
 .drow .grow b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .drow small { color: var(--muted); }
+.hl { padding: 16px 20px; border-left: 5px solid var(--yellow); background: var(--card); border-radius: 6px 18px 18px 6px; margin-bottom: 12px; }
+.hl q { font: italic 400 1.15rem/1.6 var(--book); display: block; }
+.hl q::before, .hl q::after { content: ""; }
+.hl div { margin-top: 8px; display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: .84rem; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.cal .dow { text-align: center; color: var(--faint); font-size: .76rem; font-weight: 700; text-transform: uppercase; }
+.cal .day { aspect-ratio: 1; border-radius: 14px; border: 2px solid var(--line); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: .82rem; font-weight: 600; color: var(--muted); position: relative; padding: 0; }
+.cal .day .e { font-size: 1.3rem; line-height: 1.1; }
+.cal .day.wrote { color: var(--text); border-color: var(--ink); }
+.cal .day.today { outline: 3px solid var(--pink); outline-offset: 1px; }
+.cal .day.out { visibility: hidden; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; color: var(--muted); font-size: .82rem; margin-top: 12px; }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
+.card { padding: 16px; border-radius: 20px; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--ink); }
+.card b { display: block; font-size: 1.9rem; }
+.card span { color: var(--muted); font-size: .86rem; font-weight: 600; }
+.insight { padding: 14px 18px; border-radius: 18px; background: var(--card2); margin: 8px 0; line-height: 1.5; }
+.settings section { padding: 18px 0; border-bottom: 2px dashed var(--line); }
+.settings section:last-child { border: 0; }
+.settings h3 { margin: 0 0 6px; }
+.settings p { color: var(--muted); margin: 4px 0 12px; line-height: 1.45; font-size: .95rem; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.row .field { width: auto; flex: 1; min-width: 160px; }
+.switch { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
+.switch input { width: 20px; height: 20px; accent-color: var(--pink); }
 
+/* overlays */
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(30px); background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 5px 0 var(--ink);
-  border-radius: 16px; padding: 11px 18px; font-weight: 600; opacity: 0; transition: all .25s; pointer-events: none; z-index: 50; }
+  border-radius: 16px; padding: 11px 18px; font-weight: 600; opacity: 0; transition: all .25s; pointer-events: none; z-index: 70; max-width: 90vw; }
 .toast.show { opacity: 1; transform: translateX(-50%); }
-.locked { display: none; position: fixed; inset: 0; place-items: center; text-align: center; padding: 30px; }
-.locked.show { display: grid; }
+.cover { display: none; position: fixed; inset: 0; place-items: center; text-align: center; padding: 30px; z-index: 60; background: linear-gradient(150deg, var(--bg1), var(--bg2)); }
+.cover.show { display: grid; }
+.cover .box { max-width: 420px; }
+.cover .big { font-size: 4.5rem; display: block; animation: float 3s ease-in-out infinite; }
+.cover input { width: 100%; text-align: center; font: 700 1.3rem var(--ui); letter-spacing: .2em; padding: 14px; border-radius: 16px; border: 3px solid var(--ink); background: var(--card); color: var(--text); outline: none; margin: 14px 0; }
+.cover input.shake { animation: shake .35s; border-color: #ff4d6d; }
+@keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.modal { display: none; position: fixed; inset: 0; z-index: 55; background: rgba(5, 3, 12, .6); place-items: center; padding: 20px; }
+.modal.show { display: grid; animation: pop .15s; }
+.modal .box { background: var(--card); border: 3px solid var(--ink); box-shadow: 8px 10px 0 var(--ink); border-radius: 24px; padding: 24px 26px; max-width: 620px; width: 100%; max-height: 85vh; overflow-y: auto; }
+.modal h3 { margin-top: 0; }
+.modal .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.modal pre { white-space: pre-wrap; font: 400 1rem/1.6 var(--book); background: var(--card2); padding: 14px; border-radius: 14px; max-height: 40vh; overflow-y: auto; }
+.pick { display: block; width: 100%; text-align: left; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--card2); margin: 6px 0; font-weight: 600; font-size: 1rem; }
+.pick:hover { border-color: var(--pink); }
 .menu-btn { display: none; }
 @media (max-width: 860px) {
   .app { grid-template-columns: 0 1fr; }
@@ -148,6 +248,7 @@ body.focus .peek, body.focus .kinds, body.focus .fmt { display: none; }
   .menu-btn { display: inline-flex; }
   .sheet { padding: 26px 24px 46px; border-radius: 20px; }
   .title { font-size: 1.8rem; }
+  .blogpanel .grid { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -158,15 +259,30 @@ body.focus .peek, body.focus .kinds, body.focus .fmt { display: none; }
       <h1>✍️ My writing</h1>
       <div class="whisper" id="whisper">Just for you. Nothing here is ever shared.</div>
     </div>
-    <button class="new" id="new">＋ New page</button>
-    <div class="search"><span>🔎</span><input id="q" placeholder="Search your writing…" autocomplete="off"></div>
+    <div class="newrow">
+      <button class="new" id="new">＋ New page</button>
+      <div style="position:relative">
+        <button class="new small" id="tplbtn" title="Start from a template">📋</button>
+        <div class="menu left" id="tplmenu"></div>
+      </div>
+    </div>
+    <div class="search"><span>🔎</span><input id="q" placeholder="Search everything you wrote…" autocomplete="off"></div>
+    <select class="nbsel" id="nb" title="Notebooks"></select>
     <div class="filters" id="filters"></div>
     <div class="list" id="list"></div>
+    <div class="nav">
+      <button data-view="calendar"><span>🗓️</span>Moods</button>
+      <button data-view="highlights"><span>⭐</span>Starred</button>
+      <button id="randombtn"><span>🎲</span>A memory</button>
+      <button data-view="year"><span>🎉</span>My year</button>
+      <button data-view="settings"><span>⚙️</span>Settings</button>
+      <button data-view="deleted"><span>🗑️</span>Deleted</button>
+    </div>
     <div class="foot">
       <div class="stat"><b id="s-pieces">0</b><span>pieces</span></div>
       <div class="stat"><b id="s-words">0</b><span>words</span></div>
       <div class="stat"><b id="s-streak">0</b><span>day streak 🔥</span></div>
-      <button class="trashlink" id="trashlink">🗑️ Recently deleted</button>
+      <button class="goal" id="goal" data-view="settings"></button>
     </div>
   </aside>
 
@@ -175,27 +291,38 @@ body.focus .peek, body.focus .kinds, body.focus .fmt { display: none; }
       <button class="tool menu-btn" id="sidebtn" title="Your pieces">☰</button>
       <span class="saved" id="saved"></span>
       <span class="grow"></span>
+      <button class="tool" id="sprintbtn" title="A 25-minute writing sprint">⏱️ Sprint</button>
+      <button class="tool" id="micbtn" title="Speak a voice note (turned into text on your computer)">🎤</button>
       <button class="tool" id="previewbtn" title="See it formatted (Ctrl+P)">👁️ Preview</button>
       <div style="position:relative">
         <button class="tool" id="copybtn" title="Copy for a blog or anywhere">📋 Copy ▾</button>
         <div class="menu" id="copymenu">
           <button data-copy="rich">✨ Formatted text<small>Paste into Medium, Substack, WordPress, Google Docs</small></button>
-          <button data-copy="md">Ⓜ️ Markdown<small>For Dev.to, Hashnode, Ghost, GitHub</small></button>
+          <button data-copy="md">Ⓜ️ Markdown<small>For Hashnode, Ghost, GitHub</small></button>
           <button data-copy="plain">📄 Plain text<small>Just the words</small></button>
+          <hr>
+          <button data-copy="hugo">📦 Markdown + front matter<small>For Hugo, Jekyll, Astro, Eleventy</small></button>
+          <button data-copy="devto">🧑‍💻 Dev.to post<small>With Dev.to's own front matter</small></button>
           <button data-copy="download">⬇️ Download as .md<small>A file you can keep or upload</small></button>
         </div>
       </div>
       <div style="position:relative">
         <button class="tool" id="morebtn" title="More">⋯</button>
-        <div class="menu" id="moremenu" style="min-width:230px">
+        <div class="menu" id="moremenu" style="min-width:250px">
           <button id="pinbtn">📌 Pin to top</button>
+          <button id="historybtn">🕰️ Earlier versions<small>See or bring back how it looked before</small></button>
+          <button id="sealbtn">💌 Seal as a letter to the future</button>
+          <hr>
           <button data-font="book">📖 Book font</button>
           <button data-font="cosy">🫧 Cosy font</button>
           <button data-font="type">⌨️ Typewriter font</button>
           <button id="themebtn">☀️ Paper (light) theme</button>
+          <button id="soundbtn">🎹 Typing sounds: off</button>
+          <hr>
           <button id="delbtn">🗑️ Delete this page<small>You can bring it back from Recently deleted</small></button>
         </div>
       </div>
+      <button class="tool" id="lockbtn" title="Lock my writing now" hidden>🔒</button>
       <button class="tool" id="focusbtn" title="Focus mode (Esc to leave)">🌙 Focus</button>
     </div>
     <div class="scroll" id="scroll">
@@ -203,19 +330,44 @@ body.focus .peek, body.focus .kinds, body.focus .fmt { display: none; }
     </div>
   </main>
 </div>
+<input type="file" id="photo" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+<input type="file" id="importfile" accept=".md,.markdown,.txt,.json" multiple hidden>
 <div class="toast" id="toast"></div>
-<div class="locked" id="locked"><div><div style="font-size:4rem">🔒</div><h2>Your writing is private</h2>
+<div class="modal" id="modal"><div class="box" id="modalbox"></div></div>
+<div class="cover" id="forbidden"><div class="box"><span class="big">🔒</span><h2>Your writing is private</h2>
   <p style="color:var(--muted)">Open it from your wibblet: right-click it → ✍️ My writing, or run <code>fun write</code>.</p></div></div>
+<div class="cover" id="lockscreen"><div class="box"><span class="big" id="lockpet">🔒</span><h2>Welcome back</h2>
+  <p style="color:var(--muted)">Your writing is locked. Type your passcode to open it.</p>
+  <form id="unlockform"><input type="password" id="passcode" autocomplete="current-password" placeholder="••••" aria-label="Passcode"><button class="new" style="width:100%">🔓 Open my writing</button></form>
+  <p style="color:var(--faint);font-size:.85rem;margin-top:16px">Everything stays encrypted on your computer until you open it.</p></div></div>
 
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const today = () => new Date().toLocaleDateString("en-CA");  // YYYY-MM-DD in your time zone
 
-let META = null, ENTRIES = [], FILTER = "all", QUERY = "", VIEW = "list";
-let cur = null;            // the open piece: {id, kind, title, mood, body, pinned, created}
+let META = null, ENTRIES = [], FILTER = "all", NOTEBOOK = "", QUERY = "", HITS = null, VIEW = "welcome";
+let cur = null;            // the open piece
 let dirty = false, saving = null, saveTimer = null, preview = false;
+
+const TEMPLATES = [
+  { emoji: "🌅", label: "Morning pages", kind: "diary", title: "Morning pages", hint: "Three pages, no stopping",
+    body: "## Today I want to…\n\n\n## Right now I'm feeling…\n\n\n## One thing that would make today great\n\n" },
+  { emoji: "🌙", label: "Evening reflection", kind: "diary", title: "Evening reflection", hint: "Close the day kindly",
+    body: "## What went well\n\n\n## What was hard\n\n\n## What I learned\n\n\n## Tomorrow I'll…\n\n" },
+  { emoji: "🙏", label: "Gratitude list", kind: "gratitude", title: "", hint: "Three good things",
+    body: "1. \n2. \n3. \n\nThe one that mattered most, and why:\n\n" },
+  { emoji: "💌", label: "Letter to future me", kind: "letter", title: "To me, one year from now", hint: "Seal it until a day you choose",
+    body: "Dear future me,\n\n", seal: true },
+  { emoji: "🔄", label: "Weekly reset", kind: "note", title: "Weekly reset", hint: "Look back, plan ahead",
+    body: "## This week's wins\n- \n\n## What drained me\n- \n\n## Next week's top 3\n1. \n2. \n3. \n\n## One thing to let go of\n\n" },
+  { emoji: "📚", label: "Book notes", kind: "note", title: "", hint: "Remember what you read",
+    body: "**Book:** \n**Author:** \n**Rating:** ⭐⭐⭐⭐⭐\n\n## Big ideas\n- \n\n## Lines I loved\n> \n\n## What I'll do differently\n\n" },
+  { emoji: "📰", label: "Blog post", kind: "blog", title: "", hint: "Hook, story, takeaway",
+    body: "Start with the moment it clicked…\n\n## The problem\n\n\n## What I tried\n\n\n## What I learned\n\n" },
+];
 
 // ------------------------------------------------ settings kept in this browser
 const pref = (k, d) => localStorage.getItem("wibblet-write-" + k) ?? d;
@@ -225,21 +377,58 @@ function applyPrefs() {
   document.body.classList.remove("f-book", "f-cosy", "f-type");
   document.body.classList.add("f-" + pref("font", "book"));
   $("#themebtn").textContent = pref("theme", "dark") === "light" ? "🌙 Night theme" : "☀️ Paper (light) theme";
+  $("#soundbtn").textContent = "🎹 Typing sounds: " + (pref("sounds", "off") === "on" ? "on" : "off");
 }
 
 // ------------------------------------------------ talking to your wibblet
-async function api(path, body) {
-  const opt = body === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+async function api(path, body, raw) {
+  const opt = body === undefined ? {} : raw ? { method: "POST", body } :
+    { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
   const r = await fetch("/api/writing" + path, opt);
-  if (r.status === 403) { $("#locked").classList.add("show"); throw new Error("locked"); }
+  if (r.status === 403 && !path.startsWith("/lock")) { $("#forbidden").classList.add("show"); throw new Error("forbidden"); }
+  if (r.status === 423) { showLock(); throw new Error("locked"); }
   const j = await r.json();
   if (!r.ok) throw new Error(j.error || "error");
   return j;
 }
-function toast(msg, ms = 2600) {
+function toast(msg, ms = 2800) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("show");
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), ms);
 }
+function modal(html) {
+  $("#modalbox").innerHTML = html; $("#modal").classList.add("show");
+  return $("#modalbox");
+}
+function closeModal() { $("#modal").classList.remove("show"); }
+function petSays(text, dance) {
+  const p = $(".peek"); if (!p) return toast(text);
+  p.querySelector("span").textContent = text; p.classList.add("talk");
+  if (dance) { p.classList.remove("dance"); void p.offsetWidth; p.classList.add("dance"); }
+  clearTimeout(petSays.h); petSays.h = setTimeout(() => { p.classList.remove("talk"); p.querySelector("span").textContent = `${META.pet} won't peek 🙈`; }, 4000);
+}
+
+// ------------------------------------------------ the lock
+function showLock() {
+  $("#lockscreen").classList.add("show");
+  $("#lockpet").textContent = META ? META.pet_emoji : "🔒";
+  setTimeout(() => $("#passcode").focus(), 50);
+}
+$("#unlockform").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const inp = $("#passcode");
+  inp.disabled = true;
+  try {
+    await api("/lock/unlock", { passcode: inp.value });
+    inp.value = ""; $("#lockscreen").classList.remove("show");
+    const wasEditing = cur; await refresh(true);
+    if (wasEditing && dirty) save();
+    else if (!cur) welcome();
+    toast("🔓 Welcome back");
+  } catch (err) {
+    inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake");
+    toast(err.message === "locked" ? "🔒" : "That's not the passcode");
+  } finally { inp.disabled = false; inp.focus(); inp.select(); }
+});
 
 // ------------------------------------------------ the list
 const KIND = (id) => META.kinds.find((k) => k.id === id) || META.kinds[0];
@@ -249,26 +438,34 @@ function when(iso) {
   const diff = Math.round((day(now) - day(d)) / 864e5);
   if (diff === 0) return "Today";
   if (diff === 1) return "Yesterday";
-  if (diff < 7) return "This week";
+  if (diff < 7 && diff > 0) return "This week";
   return d.toLocaleDateString(undefined, { month: "long", year: "numeric" });
 }
 function shortTime(iso) {
   const d = new Date(iso);
   const diff = (new Date() - d) / 864e5;
-  return diff < 1 ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
-    : d.toLocaleDateString(undefined, { weekday: diff < 7 ? "long" : undefined, day: "numeric", month: "short" });
+  return diff < 1 && diff >= 0 ? d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })
+    : d.toLocaleDateString(undefined, { weekday: diff < 7 && diff > 0 ? "long" : undefined, day: "numeric", month: "short", year: diff > 300 ? "numeric" : undefined });
 }
+const longDate = (s) => new Date(s + "T12:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+function inNotebook(e) { return !NOTEBOOK || e.notebook === NOTEBOOK; }
 function drawFilters() {
   const counts = {};
-  ENTRIES.forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
+  ENTRIES.filter(inNotebook).forEach((e) => (counts[e.kind] = (counts[e.kind] || 0) + 1));
   const chips = [{ id: "all", emoji: "✨", label: "All" }, ...META.kinds.filter((k) => counts[k.id])];
   $("#filters").innerHTML = chips.map((k) =>
     `<button class="chip ${FILTER === k.id ? "on" : ""}" data-f="${k.id}">${k.emoji} ${esc(k.label)}${k.id !== "all" ? ` <span style="opacity:.6">${counts[k.id]}</span>` : ""}</button>`).join("");
+  const books = [...new Set(ENTRIES.map((e) => e.notebook).filter(Boolean))].sort();
+  if (NOTEBOOK && !books.includes(NOTEBOOK)) NOTEBOOK = "";
+  $("#nb").innerHTML = `<option value="">📚 All notebooks</option>` +
+    books.map((b) => `<option value="${esc(b)}" ${b === NOTEBOOK ? "selected" : ""}>📁 ${esc(b)} (${ENTRIES.filter((e) => e.notebook === b).length})</option>`).join("");
+  $("#nb").hidden = !books.length;
 }
+function titleOf(e) { return e.title || (e.preview || "").split(/[.!?\n]/)[0].slice(0, 60) || "Untitled"; }
 function drawList() {
-  const q = QUERY.toLowerCase();
-  const shown = ENTRIES.filter((e) => (FILTER === "all" || e.kind === FILTER) &&
-    (!q || (e.title + " " + e.preview).toLowerCase().includes(q)));
+  const q = QUERY.toLowerCase().trim();
+  const shown = ENTRIES.filter((e) => (FILTER === "all" || e.kind === FILTER) && inNotebook(e) &&
+    (!q || (HITS ? HITS.has(e.id) : (e.title + " " + e.preview + " " + e.tags).toLowerCase().includes(q))));
   if (!ENTRIES.length) { $("#list").innerHTML = `<div class="group">Nothing here yet</div>`; return; }
   if (!shown.length) { $("#list").innerHTML = `<div class="group">No matches</div>`; return; }
   let html = "", last = null;
@@ -277,25 +474,32 @@ function drawList() {
     const g = e.pinned ? "📌 Pinned" : when(e.created);
     if (g !== last) { html += `<div class="group">${esc(g)}</div>`; last = g; }
     const k = KIND(e.kind);
-    const title = e.title || e.preview.split(/[.!?\n]/)[0].slice(0, 60) || "Untitled";
+    const sub = e.sealed ? `💌 Sealed until ${esc(longDate(e.opens))}` : e.preview && e.title ? esc(e.preview) : "";
     html += `<button class="item ${cur && cur.id === e.id ? "on" : ""}" data-id="${e.id}">
-      <div class="t"><span>${k.emoji}</span><b>${esc(title)}</b><span class="mood">${esc(e.mood)}</span></div>
-      ${e.preview && e.title ? `<div class="p">${esc(e.preview)}</div>` : ""}
-      <div class="m">${esc(shortTime(e.created))} · ${e.words} word${e.words === 1 ? "" : "s"}</div></button>`;
+      <div class="t"><span>${e.sealed ? "💌" : k.emoji}</span><b>${esc(titleOf(e))}</b><span class="mood">${esc(e.mood)}${e.media ? " 📎" : ""}</span></div>
+      ${sub ? `<div class="p">${sub}</div>` : ""}
+      <div class="m">${esc(shortTime(e.created))} · ${e.words} word${e.words === 1 ? "" : "s"}${e.notebook && !NOTEBOOK ? " · 📁 " + esc(e.notebook) : ""}</div></button>`;
   }
   $("#list").innerHTML = html;
 }
 function drawStats() {
-  const s = { ...META.stats, pieces: ENTRIES.length, words: ENTRIES.reduce((n, e) => n + e.words, 0) };
-  if (ENTRIES.some((e) => new Date(e.created).toDateString() === new Date().toDateString())) s.streak = Math.max(s.streak, 1);
+  const s = META.stats;
+  s.pieces = ENTRIES.length; s.words = ENTRIES.reduce((n, e) => n + e.words, 0);
   $("#s-pieces").textContent = s.pieces;
   $("#s-words").textContent = s.words >= 10000 ? (s.words / 1000).toFixed(1) + "k" : s.words.toLocaleString();
   $("#s-streak").textContent = s.streak;
+  const goal = (META.prefs.goal || 0);
+  $("#goal").innerHTML = goal
+    ? `Today: ${s.today.toLocaleString()} / ${goal.toLocaleString()} words ${s.today >= goal ? "🎯" : ""}<div class="track"><div class="fill" style="width:${Math.min(100, 100 * s.today / goal)}%"></div></div>`
+    : `🎯 Set a daily writing goal`;
 }
-async function refresh() {
+async function refresh(full) {
   const j = await api("");
-  ENTRIES = j.entries;
-  META = j;
+  if (j.locked) { META = { ...(META || {}), ...j }; showLock(); throw new Error("locked"); }
+  ENTRIES = j.entries; META = j;
+  document.documentElement.style.setProperty("--pet", META.pet_color || "#5cd6ff");
+  $("#lockbtn").hidden = !META.lock.on;
+  $("#whisper").textContent = `Just for you. ${META.pet} won't peek, and nothing here is shared or sent to an AI${META.lock.on ? " · 🔒 locked with your passcode" : ""}.`;
   drawFilters(); drawList(); drawStats();
 }
 
@@ -309,72 +513,157 @@ const PLACE = {
 };
 function dateline(iso) {
   const d = iso ? new Date(iso) : new Date();
-  return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" }) + " · " +
+  return d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined }) + " · " +
     d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 function openSheet() {
   VIEW = "sheet";
+  if (cur.sealed) return envelope();
   const k = KIND(cur.kind);
   const empty = !cur.body.trim();
+  const books = [...new Set(ENTRIES.map((e) => e.notebook).filter(Boolean))];
   $("#view").innerHTML = `
     <div class="sheet">
       <div class="kinds">${META.kinds.map((x) => `<button class="kind ${x.id === cur.kind ? "on" : ""}" data-kind="${x.id}">${x.emoji} ${esc(x.label)}</button>`).join("")}</div>
       <div class="dateline"><span>${esc(dateline(cur.created))}</span>
         <div class="moods" title="How do you feel?">${META.moods.filter(Boolean).map((m) => `<button class="${cur.mood === m ? "on" : ""}" data-mood="${m}">${m}</button>`).join("")}</div></div>
       <input class="title" id="title" placeholder="${esc(k.hint)}" value="${esc(cur.title)}" maxlength="200">
+      <div class="tagsrow">
+        <label title="Notebook">📁<input id="notebook" list="books" placeholder="Notebook" value="${esc(cur.notebook || "")}" maxlength="40"></label>
+        <label title="Tags, separated by commas">🏷️<input id="tags" placeholder="tags, like this" value="${esc(cur.tags || "")}"></label>
+        <datalist id="books">${books.map((b) => `<option value="${esc(b)}">`).join("")}</datalist>
+      </div>
+      ${cur.kind === "letter" ? sealRow() : ""}
       ${empty && ["diary", "thought", "gratitude", "dream", "letter", "poem", "story"].includes(cur.kind) ?
         `<div class="spark" id="spark">💡 <b id="sparktext">${esc(META.prompt)}</b><button id="shuffle" title="Another one">🔀</button><button id="usespark" title="Use it as the title">↵</button></div>` : ""}
       <div class="fmt" ${preview ? "hidden" : ""}>
         <button data-md="**" title="Bold (Ctrl+B)"><b>B</b></button><button data-md="*" title="Italic (Ctrl+I)"><i>I</i></button>
         <button data-line="## " title="Heading">H</button><button data-line="> " title="Quote">❝</button>
         <button data-line="- " title="List">•</button><button data-link="1" title="Link (Ctrl+K)">🔗</button>
-        <button data-hr="1" title="Divider">―</button>
+        <button data-wikilink="1" title="Link to another of your pieces">[[ ]]</button>
+        <button data-hr="1" title="Divider">―</button><span class="sep"></span>
+        <button id="photobtn" title="Add a photo (or paste / drop one)">📷</button>
+        <button id="starbtn" title="Star the words you selected">⭐</button>
       </div>
       ${preview ? `<div class="preview" id="preview">${md(cur.body) || `<p style="color:var(--faint)">Nothing to preview yet.</p>`}</div>`
         : `<textarea class="body" id="body" placeholder="${esc(PLACE[cur.kind] || "")}" spellcheck="true">${esc(cur.body)}</textarea>`}
+      ${!preview ? mediaStrip() : ""}
+      ${cur.kind === "blog" ? blogPanel() : ""}
       <div class="wc" id="wc"></div>
-      <div class="peek" title="">${esc(META.pet_emoji)}<span>${esc(META.pet)} won't peek 🙈</span></div>
+      <div class="peek">${esc(META.pet_emoji)}<span>${esc(META.pet)} won't peek 🙈</span></div>
     </div>`;
   const body = $("#body");
-  if (body) { grow(body); body.addEventListener("input", () => { grow(body); changed(); }); }
+  if (body) {
+    grow(body);
+    body.addEventListener("input", () => { grow(body); changed(); });
+    body.addEventListener("keydown", typingSound);
+    body.addEventListener("paste", pasteImage);
+    body.addEventListener("dragover", (e) => { e.preventDefault(); body.classList.add("drop"); });
+    body.addEventListener("dragleave", () => body.classList.remove("drop"));
+    body.addEventListener("drop", dropImage);
+  }
   $("#title").addEventListener("input", changed);
+  $("#notebook").addEventListener("change", changed);
+  $("#tags").addEventListener("change", changed);
+  $$(".blogpanel [data-field]").forEach((el) => el.addEventListener("input", () => { cur[el.dataset.field] = el.value; changed(); }));
   $("#previewbtn").classList.toggle("on", preview);
   $("#pinbtn").textContent = cur.pinned ? "📌 Unpin" : "📌 Pin to top";
+  $("#sealbtn").hidden = cur.kind !== "letter";
   words();
   drawList();
 }
-function grow(t) { t.style.height = "auto"; t.style.height = t.scrollHeight + 40 + "px"; }
+function sealRow() {
+  return `<div class="sealrow">💌 <span>Seal this letter until</span>
+    <input type="date" id="opens" min="${new Date(Date.now() + 864e5).toLocaleDateString("en-CA")}" value="${new Date(Date.now() + 365 * 864e5).toLocaleDateString("en-CA")}">
+    <button class="tool warn" id="sealnow">Seal it</button><small style="color:var(--muted)">${esc(META.pet)} will bring it to you on that day.</small></div>`;
+}
+function envelope() {
+  $("#view").innerHTML = `<div class="sheet"><div class="envelope"><span class="big">💌</span>
+    <h2>${esc(cur.title || "A letter to the future")}</h2>
+    <p style="color:var(--muted);font-size:1.1rem">Sealed on ${esc(new Date(cur.updated).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" }))}.<br>
+    It opens on <b style="color:var(--pink)">${esc(longDate(cur.opens))}</b>, and ${esc(META.pet)} will bring it to you.</p>
+    <p style="color:var(--faint)">No peeking, not even you 🤫</p></div></div>`;
+  setSaved("");
+  drawList();
+}
+function mediaStrip() {
+  const items = [...cur.body.matchAll(/!?\[[^\]]*\]\(media\/([0-9a-f]{16}\.(\w+))\)/g)];
+  if (!items.length) return "";
+  return `<div class="media-strip">${items.map(([, n, ext]) => ["wav", "webm", "ogg", "m4a", "mp3"].includes(ext)
+    ? `<audio controls src="/api/writing/media/${n}"></audio>` : `<img src="/api/writing/media/${n}" alt="" title="In your page as media/${n}">`).join("")}</div>`;
+}
+function blogPanel() {
+  const n = (cur.body.match(/\S+/g) || []).length;
+  const first = (cur.body.trim().split(/\n\s*\n/)[0] || "").replace(/^#+\s*/, "");
+  const firstLine = first.split(/(?<=[.!?])\s/)[0] || "";
+  const checks = [
+    [cur.title.length >= 10 && cur.title.length <= 70, `A title of 10–70 characters (${cur.title.length} now)`],
+    [firstLine.split(/\s+/).filter(Boolean).length > 0 && firstLine.split(/\s+/).length <= 25, "A first line that hooks: short and clear (25 words at most)"],
+    [n >= 300, `Enough to say something: 300+ words (${n} now, ${Math.max(1, Math.round(n / 220))} min read)`],
+    [/^#{2,3}\s/m.test(cur.body) || n < 600, "Headings to help readers skim (for posts over 600 words)"],
+    [(cur.description || "").length >= 50, "A description for search and sharing (50+ characters)"],
+    [!!(cur.tags || "").trim(), "A few tags"],
+  ];
+  const b = META.brain;
+  return `<div class="blogpanel">
+    <h4>📰 Ready to publish?</h4>
+    <ul class="checks">${checks.map(([ok, t]) => `<li class="${ok ? "ok" : ""}">${ok ? "✅" : "⬜"} ${esc(t)}</li>`).join("")}</ul>
+    <div class="grid">
+      <input data-field="slug" placeholder="slug-for-the-url" value="${esc(cur.slug || "")}">
+      <input value="${esc(cur.tags || "")}" placeholder="tags (also above)" disabled>
+      <textarea data-field="description" placeholder="One or two sentences for search results and link previews" maxlength="300">${esc(cur.description || "")}</textarea>
+    </div>
+    <h4 style="margin-top:16px">✨ Blog helper <small style="color:var(--muted);font-weight:500">optional · asks you first · sends only this post</small></h4>
+    <div class="helpers">
+      <button class="tool" data-assist="titles" ${b.connected ? "" : "disabled"}>💡 3 title ideas</button>
+      <button class="tool" data-assist="grammar" ${b.connected ? "" : "disabled"}>✅ Fix grammar</button>
+      <button class="tool" data-assist="punchy" ${b.connected ? "" : "disabled"}>🎣 Punchier intro</button>
+      ${b.connected ? "" : `<small style="color:var(--muted);align-self:center">Connect a brain to use it (right-click ${esc(META.pet)} → 🧠)</small>`}
+    </div></div>`;
+}
+function grow(t) { const y = $("#scroll").scrollTop; t.style.height = "auto"; t.style.height = t.scrollHeight + 40 + "px"; $("#scroll").scrollTop = y; }
+let lastCount = 0;
 function words() {
   const n = (cur.body.match(/\S+/g) || []).length;
+  if (sprint.on && n > lastCount && cur === sprint.piece) sprint.words += n - lastCount;
+  lastCount = n;
   const mins = Math.max(1, Math.round(n / 220));
-  $("#wc").textContent = n ? `${n.toLocaleString()} word${n === 1 ? "" : "s"} · ${mins} min read` : "";
+  const el = $("#wc"); if (el) el.textContent = n ? `${n.toLocaleString()} word${n === 1 ? "" : "s"} · ${mins} min read` : "";
 }
-function newPiece(kind) {
+function newPiece(kind, tpl) {
   flush();
-  cur = { id: null, kind: kind || (FILTER !== "all" ? FILTER : "diary"), title: "", mood: "", body: "", pinned: false, created: new Date().toISOString() };
-  preview = false;
+  cur = { id: null, kind: kind || (FILTER !== "all" ? FILTER : "diary"), title: "", mood: "", body: "", pinned: false, created: new Date().toISOString(),
+    notebook: NOTEBOOK, tags: "", slug: "", description: "", opens: "" };
+  if (tpl) Object.assign(cur, { kind: tpl.kind, title: tpl.title, body: tpl.body });
+  preview = false; lastCount = 0;
   openSheet();
   setSaved("New page");
-  setTimeout(() => ($("#body") || $("#title")).focus(), 30);
+  if (tpl) { dirty = true; changed(); }
+  setTimeout(() => { const b = $("#body"); if (b && tpl) { b.focus(); const i = b.value.indexOf("\n\n") + 1 || b.value.length; b.setSelectionRange(i, i); } else ($("#body") || $("#title")).focus(); }, 30);
   document.body.classList.remove("side");
+  if (sprint.on) sprint.piece = cur;
 }
 async function openPiece(id) {
   flush();
   if (saving) await saving;
-  try { cur = await api("/" + id); } catch (e) { return toast("Couldn't open that page 😢"); }
-  preview = false;
+  try { cur = await api("/" + id); } catch (e) { if (e.message !== "locked") toast("Couldn't open that page 😢"); return; }
+  preview = false; lastCount = (cur.body.match(/\S+/g) || []).length;
   openSheet();
-  setSaved("Saved ✓");
+  setSaved(cur.sealed ? "" : "Saved ✓");
   $("#scroll").scrollTop = 0;
   document.body.classList.remove("side");
+  if (sprint.on) sprint.piece = cur;
 }
 
 // ------------------------------------------------ saving (automatic)
 function setSaved(s, isDirty) { const el = $("#saved"); el.textContent = s; el.classList.toggle("dirty", !!isDirty); }
 function changed() {
-  const t = $("#title"), b = $("#body");
+  if (!cur || cur.sealed) return;
+  const t = $("#title"), b = $("#body"), nb = $("#notebook"), tg = $("#tags");
   if (t) cur.title = t.value;
   if (b) cur.body = b.value;
+  if (nb) cur.notebook = nb.value.trim();
+  if (tg) cur.tags = tg.value;
   dirty = true;
   setSaved("Writing…", true);
   words();
@@ -382,57 +671,78 @@ function changed() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(save, 900);
 }
-async function save() {
+async function save(extra) {
   clearTimeout(saveTimer);
-  if (!dirty || !cur) return;
+  if ((!dirty && !extra) || !cur || cur.sealed) return;
   if (!cur.id && !cur.body.trim() && !cur.title.trim()) return;
-  if (saving) { await saving; return save(); }
+  if (saving) { await saving; return save(extra); }
   dirty = false;
   const piece = cur;
   setSaved("Saving…", true);
   saving = (async () => {
     try {
-      const r = await api("/save", { id: piece.id, title: piece.title, body: piece.body, kind: piece.kind, mood: piece.mood, pinned: piece.pinned });
-      piece.id = r.id;
+      const r = await api("/save", { id: piece.id, title: piece.title, body: piece.body, kind: piece.kind, mood: piece.mood, pinned: piece.pinned,
+        notebook: piece.notebook || "", tags: piece.tags || "", slug: piece.slug || "", description: piece.description || "", ...(extra || {}) });
+      piece.id = r.id; piece.tags = r.tags; piece.opens = r.opens; piece.sealed = r.sealed;
       const i = ENTRIES.findIndex((e) => e.id === r.id);
       if (i >= 0) ENTRIES[i] = r; else ENTRIES.unshift(r);
+      META.stats.today = r.today; META.stats.streak = r.streak;
       if (cur === piece) setSaved("Saved ✓ " + new Date().toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }));
       (r.msgs || []).forEach((m) => toast("✨ " + m));
+      if (r.celebrate) { petSays(`🔥 ${r.celebrate} days in a row!`, true); toast(`🔥 ${r.celebrate}-day writing streak! ${META.pet} is dancing`, 5000); }
+      const goal = META.prefs.goal || 0;
+      if (goal && r.today >= goal && pref("goal-hit", "") !== today()) { setPref("goal-hit", today()); petSays("🎯 Goal reached!", true); toast(`🎯 You hit today's goal: ${goal.toLocaleString()} words`); }
       drawFilters(); drawList(); drawStats();
+      if (cur === piece && piece.kind === "blog" && !preview) refreshBlogChecks();
     } catch (e) {
       dirty = true;
-      if (e.message !== "locked") { setSaved("Not saved yet: is your wibblet awake? Retrying…", true); saveTimer = setTimeout(save, 4000); }
+      if (e.message === "locked" || e.message === "forbidden") return;
+      if (/sealed|future|date/i.test(e.message)) { toast(e.message); return; }
+      setSaved("Not saved yet: is your wibblet awake? Retrying…", true); saveTimer = setTimeout(save, 4000);
     } finally { saving = null; }
   })();
   return saving;
+}
+function refreshBlogChecks() {
+  const old = $(".blogpanel"); if (!old) return;
+  const focused = document.activeElement && old.contains(document.activeElement);
+  if (focused) return;
+  const tmp = document.createElement("div"); tmp.innerHTML = blogPanel();
+  old.replaceWith(tmp.firstElementChild);
+  $$(".blogpanel [data-field]").forEach((el) => el.addEventListener("input", () => { cur[el.dataset.field] = el.value; changed(); }));
 }
 function flush() { if (dirty) save(); }
 window.addEventListener("beforeunload", (e) => { if (dirty) { save(); e.preventDefault(); } });
 document.addEventListener("visibilitychange", () => document.hidden && flush());
 
 // ------------------------------------------------ a tiny, safe Markdown (for preview and copying)
-function inline(s) {
+const AUDIO = /\.(wav|webm|ogg|m4a|mp3)$/;
+function inline(s, forExport) {
   return esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/!\[([^\]]*)\]\(media\/([0-9a-f]{16}\.(?:png|jpe?g|gif|webp))\)/g, forExport ? "" : '<img src="/api/writing/media/$2" alt="$1">')
+    .replace(/\[([^\]]*)\]\(media\/([0-9a-f]{16}\.(?:wav|webm|ogg|m4a|mp3))\)/g, forExport ? "" : '<audio controls src="/api/writing/media/$2"></audio>')
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
+    .replace(/\[\[([^\]]{1,200})\]\]/g, forExport ? "$1" : '<a class="wiki" data-wiki="$1">$1</a>')
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 }
-function md(src) {
+function md(src, forExport) {
   const out = []; let list = null, para = [], code = null;
-  const endPara = () => { if (para.length) { out.push("<p>" + para.map(inline).join("<br>") + "</p>"); para = []; } };
+  const il = (s) => inline(s, forExport);
+  const endPara = () => { if (para.length) { const h = para.map(il).join("<br>"); if (h.replace(/<br>/g, "").trim()) out.push("<p>" + h + "</p>"); para = []; } };
   const endList = () => { if (list) { out.push(`</${list}>`); list = null; } };
   for (const line of (src || "").split("\n")) {
     if (code !== null) { if (/^```/.test(line)) { out.push("<pre><code>" + esc(code.join("\n")) + "</code></pre>"); code = null; } else code.push(line); continue; }
     if (/^```/.test(line)) { endPara(); endList(); code = []; continue; }
     let m;
-    if ((m = line.match(/^(#{1,3})\s+(.*)/))) { endPara(); endList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
+    if ((m = line.match(/^(#{1,3})\s+(.*)/))) { endPara(); endList(); out.push(`<h${m[1].length}>${il(m[2])}</h${m[1].length}>`); continue; }
     if (/^\s*(---|\*\*\*)\s*$/.test(line)) { endPara(); endList(); out.push("<hr>"); continue; }
-    if ((m = line.match(/^>\s?(.*)/))) { endPara(); endList(); out.push(`<blockquote>${inline(m[1])}</blockquote>`); continue; }
+    if ((m = line.match(/^>\s?(.*)/))) { endPara(); endList(); out.push(`<blockquote>${il(m[1])}</blockquote>`); continue; }
     if ((m = line.match(/^\s*[-*]\s+(.*)/)) || (m = line.match(/^\s*\d+[.)]\s+(.*)/))) {
       endPara(); const t = /^\s*\d/.test(line) ? "ol" : "ul";
       if (list !== t) { endList(); out.push(`<${t}>`); list = t; }
-      out.push(`<li>${inline(m[1])}</li>`); continue;
+      out.push(`<li>${il(m[1])}</li>`); continue;
     }
     if (!line.trim()) { endPara(); endList(); continue; }
     endList(); para.push(line);
@@ -443,35 +753,48 @@ function md(src) {
 }
 
 // ------------------------------------------------ copying for a blog (or anywhere)
-function asMarkdown() { return (cur.title ? `# ${cur.title}\n\n` : "") + cur.body.trim() + "\n"; }
+const forBlog = (body) => body.replace(/!?\[[^\]]*\]\(media\/[0-9a-f]{16}\.\w+\)\n?/g, "").replace(/\[\[([^\]]+)\]\]/g, "$1").trim();
+function asMarkdown() { return (cur.title ? `# ${cur.title}\n\n` : "") + forBlog(cur.body) + "\n"; }
 function asPlain() {
-  const tmp = document.createElement("div"); tmp.innerHTML = md(cur.body);
+  const tmp = document.createElement("div"); tmp.innerHTML = md(forBlog(cur.body), true);
   return (cur.title ? cur.title + "\n\n" : "") + tmp.innerText.trim() + "\n";
 }
+const yq = (s) => JSON.stringify(String(s || ""));
+const tagList = () => (cur.tags || "").split(",").map((t) => t.trim()).filter(Boolean);
+function slugOf() { return cur.slug || (cur.title || "my-post").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80); }
+function asFrontMatter(kind) {
+  const tags = tagList();
+  if (kind === "devto") {
+    return `---\ntitle: ${yq(cur.title)}\npublished: false\ndescription: ${yq(cur.description)}\ntags: ${tags.slice(0, 4).map((t) => t.replace(/[^a-z0-9]/g, "")).join(", ")}\n---\n\n${forBlog(cur.body)}\n`;
+  }
+  return `---\ntitle: ${yq(cur.title)}\ndate: ${new Date(cur.created).toISOString()}\ndescription: ${yq(cur.description)}\ntags: [${tags.map(yq).join(", ")}]\nslug: ${yq(slugOf())}\ndraft: true\n---\n\n${forBlog(cur.body)}\n`;
+}
 async function copy(kind) {
-  if (!cur || (!cur.body.trim() && !cur.title.trim())) return toast("Write something first ✍️");
+  if (!cur || cur.sealed || (!cur.body.trim() && !cur.title.trim())) return toast("Write something first ✍️");
   await save();
+  const hasMedia = /\]\(media\//.test(cur.body);
   if (kind === "download") {
-    const name = (cur.title || "my-writing").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 60) || "my-writing";
+    const name = slugOf() || "my-writing";
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([asMarkdown()], { type: "text/markdown" }));
-    a.download = name + ".md"; a.click(); URL.revokeObjectURL(a.href);
+    a.href = URL.createObjectURL(new Blob([cur.kind === "blog" ? asFrontMatter("hugo") : asMarkdown()], { type: "text/markdown" }));
+    a.download = name + ".md"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     return toast("⬇️ Downloaded " + name + ".md");
   }
+  const text = kind === "md" ? asMarkdown() : kind === "hugo" || kind === "devto" ? asFrontMatter(kind) : asPlain();
   try {
     if (kind === "rich" && window.ClipboardItem) {
-      const html = (cur.title ? `<h1>${esc(cur.title)}</h1>\n` : "") + md(cur.body);
+      const html = (cur.title ? `<h1>${esc(cur.title)}</h1>\n` : "") + md(forBlog(cur.body), true);
       await navigator.clipboard.write([new ClipboardItem({
         "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([asPlain()], { type: "text/plain" }) })]);
     } else {
-      await navigator.clipboard.writeText(kind === "md" ? asMarkdown() : asPlain());
+      await navigator.clipboard.writeText(text);
     }
-    toast({ rich: "✨ Copied with formatting: paste it into your blog", md: "Ⓜ️ Copied as Markdown", plain: "📄 Copied as plain text" }[kind]);
   } catch (e) {
-    const ta = document.createElement("textarea"); ta.value = kind === "md" ? asMarkdown() : asPlain();
+    const ta = document.createElement("textarea"); ta.value = text;
     document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
-    toast("📋 Copied");
   }
+  toast({ rich: "✨ Copied with formatting: paste it into your blog", md: "Ⓜ️ Copied as Markdown", plain: "📄 Copied as plain text",
+    hugo: "📦 Copied with front matter (a draft)", devto: "🧑‍💻 Copied for Dev.to (unpublished)" }[kind] + (hasMedia ? " · photos stay here: upload them to your blog too" : ""), 4000);
 }
 
 // ------------------------------------------------ formatting buttons + keys
@@ -488,6 +811,14 @@ function linePrefix(p) {
   const s = b.value.lastIndexOf("\n", b.selectionStart - 1) + 1;
   b.setRangeText(p, s, s, "end"); b.focus(); changed();
 }
+function insertText(text) {
+  const b = $("#body");
+  if (!b) { cur.body += (cur.body.endsWith("\n") || !cur.body ? "" : "\n") + text; dirty = true; save(); return openSheet(); }
+  const s = b.selectionStart;
+  const before = b.value.slice(0, s);
+  const pad = before && !before.endsWith("\n") && /^!?\[/.test(text) ? "\n" : "";
+  b.setRangeText(pad + text, s, b.selectionEnd, "end"); grow(b); b.focus(); changed();
+}
 function link() {
   const b = $("#body"); if (!b) return;
   const url = prompt("Link to (https://…)", "https://");
@@ -495,104 +826,542 @@ function link() {
   const [s, e] = [b.selectionStart, b.selectionEnd];
   b.setRangeText(`[${b.value.slice(s, e) || "link"}](${url})`, s, e, "end"); b.focus(); changed();
 }
+function wikiLink() {
+  const others = ENTRIES.filter((e) => e.id !== cur.id && e.title && !e.sealed).slice(0, 60);
+  const box = modal(`<h3>🔗 Link to another piece</h3><p style="color:var(--muted)">In Preview, the link opens it.</p>
+    <input class="field" id="wikiq" placeholder="Search your titles…">
+    <div id="wikilist">${others.map((e) => `<button class="pick" data-pickwiki="${esc(e.title)}">${KIND(e.kind).emoji} ${esc(e.title)}</button>`).join("") || "<p>Give your pieces titles to link them.</p>"}</div>
+    <div class="actions"><button class="tool" data-close="1">Cancel</button></div>`);
+  const q = $("#wikiq", box); q.focus();
+  q.addEventListener("input", () => $$("#wikilist .pick").forEach((p) => (p.hidden = !p.textContent.toLowerCase().includes(q.value.toLowerCase()))));
+}
+function openWiki(title) {
+  const e = ENTRIES.find((x) => x.title.toLowerCase() === title.toLowerCase());
+  if (e) return openPiece(e.id);
+  if (confirm(`You don't have a piece called “${title}” yet. Start one?`)) { newPiece(); $("#title").value = title; changed(); }
+}
+
+// ------------------------------------------------ photos
+async function uploadImage(file) {
+  if (!file || !/^image\/(png|jpeg|gif|webp)$/.test(file.type)) return toast("Photos only: png, jpg, gif or webp");
+  if (file.size > 15 * 1024 * 1024) return toast("That photo is over 15 MB");
+  if (!cur.id && !cur.body.trim() && !cur.title.trim()) { cur.title = cur.title || KIND(cur.kind).label; }
+  toast("📷 Adding your photo…");
+  const ext = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" }[file.type];
+  try {
+    const r = await api("/media?ext=" + ext, file, true);
+    insertText(`![photo](media/${r.name})\n`);
+    toast("📷 Added. Only you can see it here.");
+    if (!preview) { const s = $(".media-strip"); const html = mediaStrip(); if (s) s.outerHTML = html || ""; else $("#body").insertAdjacentHTML("afterend", html); }
+  } catch (e) { if (e.message !== "locked") toast("Couldn't add it: " + e.message); }
+}
+function pasteImage(e) {
+  const f = [...(e.clipboardData?.files || [])].find((x) => x.type.startsWith("image/"));
+  if (f) { e.preventDefault(); uploadImage(f); }
+}
+function dropImage(e) {
+  e.preventDefault(); $("#body").classList.remove("drop");
+  [...e.dataTransfer.files].filter((x) => x.type.startsWith("image/")).forEach(uploadImage);
+}
+
+// ------------------------------------------------ voice notes (offline speech-to-text)
+const rec = { on: false };
+async function toggleMic() {
+  if (rec.on) return stopMic();
+  if (!cur || cur.sealed) { newPiece("diary"); }
+  if (!META.voice_ready) {
+    return modal(`<h3>🎤 Voice notes</h3><p>Speak instead of typing, and your words appear on the page. It's turned into text <b>on your computer</b>, never in the cloud.</p>
+      <p>It needs the free offline speech engine first. Run this once in a terminal:</p><pre>fun voice setup</pre>
+      <div class="actions"><button class="tool" data-close="1">OK</button></div>`);
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } });
+    const ctx = new AudioContext({ sampleRate: 16000 });
+    const src = ctx.createMediaStreamSource(stream);
+    const proc = ctx.createScriptProcessor(4096, 1, 1);
+    const chunks = [];
+    proc.onaudioprocess = (ev) => { chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0))); };
+    src.connect(proc); proc.connect(ctx.destination);
+    Object.assign(rec, { on: true, stream, ctx, proc, chunks, start: Date.now() });
+    $("#micbtn").classList.add("rec");
+    rec.timer = setInterval(() => {
+      const s = Math.round((Date.now() - rec.start) / 1000);
+      $("#micbtn").textContent = `⏹️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      if (s >= 300) stopMic();
+    }, 500);
+    toast("🎤 Listening… press ⏹️ when you're done");
+  } catch (e) { toast("🎤 I couldn't use the microphone: " + (e.name === "NotAllowedError" ? "allow it for this page" : e.message)); }
+}
+async function stopMic() {
+  if (!rec.on) return;
+  rec.on = false; clearInterval(rec.timer);
+  rec.proc.disconnect(); rec.stream.getTracks().forEach((t) => t.stop());
+  const rate = rec.ctx.sampleRate; await rec.ctx.close();
+  $("#micbtn").classList.remove("rec"); $("#micbtn").textContent = "⏳";
+  let len = rec.chunks.reduce((n, c) => n + c.length, 0);
+  const all = new Float32Array(len); let o = 0; rec.chunks.forEach((c) => { all.set(c, o); o += c.length; });
+  const step = rate / 16000;   // in case the browser didn't give us 16 kHz
+  len = Math.floor(all.length / step);
+  const pcm = new Int16Array(len);
+  for (let i = 0; i < len; i++) pcm[i] = Math.max(-1, Math.min(1, all[Math.floor(i * step)])) * 0x7fff;
+  const keep = pref("keepaudio", "on") === "on";
+  try {
+    toast("✍️ Turning your words into text…", 8000);
+    const r = await api("/voice" + (keep ? "?keep=1" : ""), new Blob([pcm.buffer]), true);
+    let text = r.text ? r.text + " " : "";
+    if (r.audio) text += `\n[🎧 voice note](media/${r.audio})\n`;
+    if (!text.trim()) toast("🎤 I didn't catch anything that time");
+    else { if (preview) { preview = false; openSheet(); } insertText(text); toast("🎤 Added your voice note"); }
+  } catch (e) { if (e.message !== "locked") toast(e.message); }
+  $("#micbtn").textContent = "🎤";
+}
+
+// ------------------------------------------------ typing sounds and sprints
+let actx = null;
+function typingSound(e) {
+  if (pref("sounds", "off") !== "on" || e.ctrlKey || e.metaKey || e.key.length > 1 && !["Enter", "Backspace", " "].includes(e.key)) return;
+  actx = actx || new AudioContext();
+  const t = actx.currentTime, len = e.key === "Enter" ? .09 : .035;
+  const buf = actx.createBuffer(1, Math.floor(actx.sampleRate * len), actx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+  const src = actx.createBufferSource(); src.buffer = buf;
+  const f = actx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = e.key === "Enter" ? 900 : 1800 + Math.random() * 900;
+  const g = actx.createGain(); g.gain.value = e.key === "Enter" ? .5 : .22;
+  src.connect(f); f.connect(g); g.connect(actx.destination); src.start(t);
+}
+const sprint = { on: false, words: 0 };
+function toggleSprint() {
+  if (sprint.on) return endSprint(true);
+  if (!cur || cur.sealed) newPiece();
+  Object.assign(sprint, { on: true, words: 0, end: Date.now() + 25 * 60e3, piece: cur });
+  lastCount = (cur.body.match(/\S+/g) || []).length;
+  $("#sprintbtn").classList.add("on");
+  sprint.timer = setInterval(() => {
+    const left = Math.max(0, sprint.end - Date.now());
+    $("#sprintbtn").textContent = `⏱️ ${Math.floor(left / 60e3)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")} · ${sprint.words}w`;
+    if (!left) endSprint(false);
+  }, 500);
+  toast("⏱️ 25 minutes. Just write, don't edit. Go!");
+  ($("#body") || $("#title")).focus();
+}
+function endSprint(early) {
+  clearInterval(sprint.timer); sprint.on = false;
+  $("#sprintbtn").classList.remove("on"); $("#sprintbtn").textContent = "⏱️ Sprint";
+  const msg = `⏱️ Sprint ${early ? "stopped" : "done"}: ${sprint.words.toLocaleString()} words!`;
+  toast(msg, 5000); petSays(early ? msg : "🎉 " + sprint.words + " words!", !early);
+  if (!early && pref("sounds", "off") === "on") typingSound({ key: "Enter" });
+}
+
+// ------------------------------------------------ highlights (lines you starred)
+async function starSelection() {
+  let text = "";
+  const b = $("#body");
+  if (b && b.selectionEnd > b.selectionStart) text = b.value.slice(b.selectionStart, b.selectionEnd);
+  else text = String(window.getSelection() || "");
+  text = text.replace(/[*_`#>]/g, "").trim();
+  if (!text) return toast("⭐ Select some words you love first, then press ⭐");
+  if (!cur.id) await save();
+  if (!cur.id) return toast("Write a little first ✍️");
+  await api("/highlight", { id: cur.id, text });
+  toast("⭐ Starred. Find it under Starred.");
+}
+async function showHighlights() {
+  flush(); VIEW = "highlights"; cur = null;
+  const { highlights } = await api("/highlights");
+  $("#view").innerHTML = `<div class="sheet"><h2 style="margin-top:0">⭐ Lines I starred</h2>
+    <p style="color:var(--muted)">Select words you love in any piece and press ⭐. They gather here.</p>
+    ${highlights.length ? highlights.map((h) => {
+      const e = ENTRIES.find((x) => x.id === h.id);
+      return `<div class="hl"><q>${esc(h.text)}</q><div>— ${esc(e ? titleOf(e) : "a deleted piece")}, ${esc(new Date(h.created).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }))}
+        ${e ? `<button class="tool" data-id="${e.id}">Open</button>` : ""}<button class="tool" data-unstar="${h.hid}" title="Unstar">✖</button></div></div>`;
+    }).join("") : `<div class="empty"><span class="big">⭐</span><p>Nothing starred yet.</p></div>`}</div>`;
+  setSaved(""); drawList(); navOn("highlights");
+}
+
+// ------------------------------------------------ mood calendar
+let CALMONTH = null;
+function moodColor(score) {
+  if (!score) return "";
+  const c = ["#5b6bd6", "#7f73d9", "#b18cf0", "#ffb86b", "#6fe38a"][Math.max(0, Math.min(4, Math.round(score) - 1))];
+  return `background:${c}33;border-color:${c}`;
+}
+function showCalendar(delta) {
+  flush(); VIEW = "calendar"; cur = null;
+  const now = new Date();
+  CALMONTH = delta === undefined ? new Date(now.getFullYear(), now.getMonth(), 1) : new Date(CALMONTH.getFullYear(), CALMONTH.getMonth() + delta, 1);
+  const y = CALMONTH.getFullYear(), m = CALMONTH.getMonth();
+  const byDay = {};
+  for (const e of ENTRIES) {
+    const d = new Date(e.created).toLocaleDateString("en-CA");
+    (byDay[d] = byDay[d] || []).push(e);
+  }
+  const score = (es) => { const s = es.map((e) => META.mood_score[e.mood]).filter(Boolean); return s.length ? s.reduce((a, b) => a + b) / s.length : 0; };
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  let cells = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => `<div class="dow">${d}</div>`).join("");
+  for (let i = 0; i < first; i++) cells += `<div class="day out"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    const es = byDay[key] || [], sc = score(es);
+    const top = es.find((e) => e.mood)?.mood || (es.length ? "✍️" : "");
+    cells += `<button class="day ${es.length ? "wrote" : ""} ${key === today() ? "today" : ""}" style="${moodColor(sc)}" ${es.length ? `data-day="${key}"` : "disabled"}
+      title="${es.length ? es.length + " piece" + (es.length > 1 ? "s" : "") : ""}"><span class="e">${top}</span>${d}</button>`;
+  }
+  // patterns, worked out here from your moods (nothing is sent anywhere)
+  const dow = Array.from({ length: 7 }, () => []);
+  for (const e of ENTRIES) if (META.mood_score[e.mood]) dow[new Date(e.created).getDay()].push(META.mood_score[e.mood]);
+  const names = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+  const avg = dow.map((s, i) => ({ i, n: s.length, a: s.length ? s.reduce((a, b) => a + b) / s.length : 0 })).filter((x) => x.n >= 2);
+  const faceOf = (a) => a >= 4.5 ? "😄" : a >= 3.6 ? "🙂" : a >= 2.8 ? "😐" : a >= 2 ? "😔" : "😢";
+  let insights = "";
+  if (avg.length >= 2) {
+    const best = avg.reduce((a, b) => (b.a > a.a ? b : a)), worst = avg.reduce((a, b) => (b.a < a.a ? b : a));
+    if (best.a - worst.a >= .5) insights += `<div class="insight">📈 <b>${names[best.i]}</b> tend to be your best days ${faceOf(best.a)}, and <b>${names[worst.i]}</b> the hardest ${faceOf(worst.a)}.</div>`;
+  }
+  const tagMood = {};
+  for (const e of ENTRIES) if (META.mood_score[e.mood]) for (const t of (e.tags || "").split(",").map((x) => x.trim()).filter(Boolean)) (tagMood[t] = tagMood[t] || []).push(META.mood_score[e.mood]);
+  const tags = Object.entries(tagMood).filter(([, s]) => s.length >= 2).map(([t, s]) => [t, s.reduce((a, b) => a + b) / s.length]).sort((a, b) => b[1] - a[1]);
+  if (tags.length && tags[0][1] >= 4) insights += `<div class="insight">🏷️ You're happiest when you write about <b>${esc(tags[0][0])}</b> ${faceOf(tags[0][1])}</div>`;
+  const counts = {}; ENTRIES.forEach((e) => e.mood && (counts[e.mood] = (counts[e.mood] || 0) + 1));
+  const topMoods = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (topMoods.length) insights += `<div class="insight">💭 Your moods so far: ${topMoods.map(([m, n]) => `${m} ×${n}`).join(" · ")}</div>`;
+  if (!insights) insights = `<div class="insight">Pick a mood (the faces next to the date) when you write, and patterns will show up here.</div>`;
+  $("#view").innerHTML = `<div class="sheet">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">🗓️ ${esc(CALMONTH.toLocaleDateString(undefined, { month: "long", year: "numeric" }))}</h2>
+      <span><button class="tool" data-cal="-1">‹</button> <button class="tool" data-cal="0">Today</button> <button class="tool" data-cal="1">›</button></span></div>
+    <div class="cal">${cells}</div>
+    <div class="legend">Mood: <span><i style="${moodColor(5)}"></i>great</span><span><i style="${moodColor(4)}"></i>good</span><span><i style="${moodColor(3)}"></i>okay</span><span><i style="${moodColor(2)}"></i>low</span><span><i style="${moodColor(1)}"></i>sad</span></div>
+    <h3 style="margin-top:26px">Patterns</h3>${insights}
+    <p style="color:var(--faint);font-size:.85rem">Worked out on this page from the moods you picked. Nothing is sent anywhere.</p>
+    <div id="dayview"></div></div>`;
+  setSaved(""); drawList(); navOn("calendar");
+}
+function showDay(key) {
+  const es = ENTRIES.filter((e) => new Date(e.created).toLocaleDateString("en-CA") === key);
+  $("#dayview").innerHTML = `<h3>${esc(longDate(key))}</h3>` + es.map((e) => `<div class="drow"><span style="font-size:1.4rem">${KIND(e.kind).emoji}</span>
+    <div class="grow"><b>${esc(titleOf(e))} ${esc(e.mood)}</b><small>${e.words} words</small></div><button class="tool" data-id="${e.id}">Open</button></div>`).join("");
+  $("#dayview").scrollIntoView({ behavior: "smooth" });
+}
+
+// ------------------------------------------------ your year in words
+async function showYear(y) {
+  flush(); VIEW = "year"; cur = null;
+  y = y || new Date().getFullYear();
+  const Y = await api("/year/" + y);
+  const years = [...new Set(ENTRIES.map((e) => +e.created.slice(0, 4)))].concat([new Date().getFullYear()]);
+  const yrs = [...new Set(years)].sort();
+  const monthName = Y.best_month ? new Date(2000, +Y.best_month - 1, 1).toLocaleDateString(undefined, { month: "long" }) : "";
+  $("#view").innerHTML = `<div class="sheet wide">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:2rem">🎉 ${Y.year} in words</h2>
+      <span>${yrs.map((v) => `<button class="tool ${v === Y.year ? "on" : ""}" data-year="${v}">${v}</button>`).join(" ")}</span></div>
+    ${Y.pieces ? `
+    <div class="cards">
+      <div class="card"><b>${Y.words.toLocaleString()}</b><span>words written</span></div>
+      <div class="card"><b>${Y.pieces}</b><span>pieces</span></div>
+      <div class="card"><b>${Y.days}</b><span>days you wrote</span></div>
+      <div class="card"><b>${Y.longest_streak} 🔥</b><span>longest streak</span></div>
+      ${Y.moods.length ? `<div class="card"><b>${Y.moods[0][0]}</b><span>your most common mood</span></div>` : ""}
+      ${monthName ? `<div class="card"><b style="font-size:1.4rem">${esc(monthName)}</b><span>your busiest month</span></div>` : ""}
+    </div>
+    <div class="insight">📚 That's about <b>${Math.max(1, Math.round(Y.words / 250))} book pages</b>${Y.words > 50000 ? ", a whole novel" : ""}. ${Y.kinds.length ? "You wrote mostly " + Y.kinds.slice(0, 3).map(([k, n]) => `${KIND(k).emoji} ${esc(KIND(k).label.toLowerCase())} (${n})`).join(", ") + "." : ""}</div>
+    ${Y.first ? `<div class="insight">🌱 Your first piece this year: <a href="#" data-id="${Y.first.id}" style="color:var(--cyan)">${esc(Y.first.title)}</a> on ${esc(new Date(Y.first.created).toLocaleDateString(undefined, { day: "numeric", month: "long" }))}.</div>` : ""}
+    ${Y.longest_piece ? `<div class="insight">📏 Your longest: <a href="#" data-id="${Y.longest_piece.id}" style="color:var(--cyan)">${esc(Y.longest_piece.title)}</a>, ${Y.longest_piece.words.toLocaleString()} words.</div>` : ""}
+    <h3 style="margin-top:26px">⭐ Lines you loved</h3>
+    ${Y.highlights.length ? Y.highlights.map((h) => `<div class="hl"><q>${esc(h.text)}</q></div>`).join("") : `<p style="color:var(--muted)">Star lines you love (select them and press ⭐) and they'll shine here.</p>`}
+    ` : `<div class="empty"><span class="big">🌱</span><p>Nothing written in ${Y.year} yet.</p></div>`}
+    <p style="color:var(--faint);font-size:.85rem">Counted on your computer. Nothing is guessed by an AI or sent anywhere.</p></div>`;
+  setSaved(""); drawList(); navOn("year");
+}
+
+// ------------------------------------------------ earlier versions
+async function showHistory() {
+  if (!cur || !cur.id) return toast("Save something first");
+  flush(); if (saving) await saving;
+  const { versions } = await api(`/${cur.id}/versions`);
+  modal(`<h3>🕰️ Earlier versions of “${esc(titleOf(cur))}”</h3>
+    <p style="color:var(--muted)">A version is kept whenever you come back to edit (at most every 10 minutes).</p>
+    ${versions.length ? versions.map((v) => `<button class="pick" data-version="${v.stamp}">${esc(new Date(v.when).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}
+      <small style="color:var(--muted);font-weight:500"> · ${v.words} words${v.title && v.title !== cur.title ? " · “" + esc(v.title) + "”" : ""}</small></button>`).join("")
+      : "<p>No earlier versions yet. They appear once you edit this piece again later.</p>"}
+    <div class="actions"><button class="tool" data-close="1">Close</button></div>`);
+}
+async function showVersion(stamp) {
+  const v = await api(`/${cur.id}/versions/${stamp}`);
+  modal(`<h3>🕰️ ${esc(new Date(v.updated).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }))}</h3>
+    ${v.title ? `<h2 style="margin:0 0 8px">${esc(v.title)}</h2>` : ""}<pre>${esc(v.body)}</pre>
+    <div class="actions"><button class="tool" id="historybtn">‹ All versions</button><button class="tool go" data-restoreversion="${stamp}">↩️ Bring this version back</button></div>
+    <p style="color:var(--faint);font-size:.85rem;text-align:right">What's there now is kept as a version too, so nothing is lost.</p>`);
+}
+
+// ------------------------------------------------ settings
+function showSettings() {
+  flush(); VIEW = "settings"; cur = null;
+  const L = META.lock, P = META.prefs;
+  $("#view").innerHTML = `<div class="sheet settings"><h2 style="margin-top:0">⚙️ Settings</h2>
+    <section><h3>🔒 Lock</h3>
+      ${!L.available ? `<p>The lock needs one small package: <code>sudo apt install python3-cryptography</code></p>` : L.on ? `
+        <p>Your writing is <b>encrypted</b> with your passcode. It locks itself after 15 minutes without writing.</p>
+        <div class="row"><button class="tool" id="locknow">🔒 Lock now</button></div>
+        <div class="row"><input class="field" type="password" id="oldpass" placeholder="Current passcode"><input class="field" type="password" id="newpass" placeholder="New passcode"><button class="tool" id="changepass">Change passcode</button></div>
+        <div class="row"><input class="field" type="password" id="offpass" placeholder="Passcode"><button class="tool" id="lockoff">Turn the lock off</button></div>` : `
+        <p>Add a passcode and every piece, photo and voice note is <b>encrypted</b> on your computer. Even someone using your laptop can't read them.</p>
+        <p style="color:var(--pink)">⚠️ If you forget the passcode, nobody can open your writing, not even us. Make a backup first (below).</p>
+        <div class="row"><input class="field" type="password" id="pass1" placeholder="Passcode (4+ characters)" autocomplete="new-password"><input class="field" type="password" id="pass2" placeholder="Same again" autocomplete="new-password"><button class="tool go" id="lockon">🔒 Lock my writing</button></div>`}
+    </section>
+    <section><h3>🎯 Daily goal</h3><p>A gentle target. Your progress shows at the bottom of the sidebar.</p>
+      <div class="row"><input class="field" type="number" id="goalin" min="0" max="20000" step="50" value="${P.goal || ""}" placeholder="Words a day, like 300" style="max-width:220px">
+      <button class="tool" id="goalsave">Save</button>${[100, 300, 500, 750].map((n) => `<button class="chip" data-goal="${n}">${n}</button>`).join("")}</div></section>
+    <section><h3>🌙 Evening nudge</h3><p>${esc(META.pet)} asks if you'd like to write, once in the evening, only if you haven't yet that day.</p>
+      <div class="row"><label class="switch"><input type="checkbox" id="nudge" ${P.nudge !== false ? "checked" : ""}> Nudge me at</label>
+      <input class="field" type="time" id="nudgetime" value="${esc(P.nudge_time || "20:30")}" style="max-width:140px"></div></section>
+    <section><h3>🎤 Voice notes</h3><p>${META.voice_ready ? "Ready: your voice is turned into text on your computer." : "Run <code>fun voice setup</code> once to turn on free, offline speech-to-text."}</p>
+      <label class="switch"><input type="checkbox" id="keepaudio" ${pref("keepaudio", "on") === "on" ? "checked" : ""}> Keep the recording with the text</label></section>
+    <section><h3>💾 Backup</h3><p>Every piece as a Markdown file, plus your photos, voice notes and starred lines, in one zip.</p>
+      <div class="row"><a class="tool go" href="/api/writing/export" download style="text-decoration:none">⬇️ Download a backup</a></div></section>
+    <section><h3>🔄 Sync folder</h3><p>Keep a copy in a folder you choose, like a USB drive, Nextcloud, Dropbox or Syncthing folder. Every save is copied there ${L.on ? "(still encrypted)" : ""}.</p>
+      <div class="row"><input class="field" id="syncdir" placeholder="/home/you/Nextcloud/Writing" value="${esc(P.sync_dir || "")}"><button class="tool" id="syncsave">${P.sync_dir ? "Change" : "Start syncing"}</button>${P.sync_dir ? `<button class="tool" id="syncoff">Stop</button>` : ""}</div></section>
+    <section><h3>📥 Import</h3><p>Bring in older writing: Markdown or text files, a Day One JSON export, or Journey entries.</p>
+      <div class="row"><button class="tool" id="importbtn">📥 Choose files…</button></div></section>
+    <section><h3>📂 Where it lives</h3><p><code>${esc(META.folder)}</code>: plain Markdown files${L.on ? " (encrypted)" : ""} that only your user account can open.</p></section>
+  </div>`;
+  setSaved(""); drawList(); navOn("settings");
+}
+async function setPrefs(p, msg) {
+  try { const r = await api("/prefs", p); META.prefs = r.prefs; drawStats(); if (msg) toast(msg); }
+  catch (e) { toast(e.message); }
+}
+async function importFiles(files) {
+  const list = [];
+  for (const f of files) if (f.size < 20e6) list.push({ name: f.name, text: await f.text(), modified: f.lastModified });
+  try { const r = await api("/import", { files: list }); await refresh(); toast(`📥 Imported ${r.added} piece${r.added === 1 ? "" : "s"}`); if (VIEW === "settings") showSettings(); }
+  catch (e) { toast("Couldn't import: " + e.message); }
+}
+
+// ------------------------------------------------ the blog helper (asks every time)
+async function assist(action) {
+  const b = META.brain;
+  const where = b.local ? `${esc(b.name)}, which runs on your computer` : `${esc(b.name)} over the internet`;
+  const box = modal(`<h3>✨ Send this post to your brain?</h3>
+    <p>This sends <b>only this blog post</b> to ${where}. Your diary and everything else stays here.</p>
+    <div class="actions"><button class="tool" data-close="1">Cancel</button><button class="tool go" id="assistgo">Send it</button></div>`);
+  $("#assistgo", box).onclick = async () => {
+    $("#assistgo", box).disabled = true; $("#assistgo", box).textContent = "Thinking…";
+    await save({ snapshot: true });   // a version to come back to
+    try {
+      const { text } = await api("/assist", { id: cur.id, action });
+      if (action === "titles") {
+        const ts = text.split("\n").map((t) => t.replace(/^[-*\d.)\s"“]+|["”]$/g, "").trim()).filter(Boolean).slice(0, 5);
+        modal(`<h3>💡 Title ideas</h3>${ts.map((t) => `<button class="pick" data-usetitle="${esc(t)}">${esc(t)}</button>`).join("")}<div class="actions"><button class="tool" data-close="1">Keep mine</button></div>`);
+      } else {
+        modal(`<h3>${action === "grammar" ? "✅ Grammar fixed" : "🎣 A punchier intro"}</h3><pre>${esc(text)}</pre>
+          <div class="actions"><button class="tool" data-close="1">Keep mine</button><button class="tool go" id="applyassist">${action === "grammar" ? "Use this version" : "Use this intro"}</button></div>
+          <p style="color:var(--faint);font-size:.85rem;text-align:right">Your version is kept under ⋯ → Earlier versions.</p>`);
+        $("#applyassist").onclick = () => {
+          if (action === "grammar") cur.body = text.replace(/^#\s+.*\n+/, "");
+          else { const parts = cur.body.split(/\n\s*\n/); const i = parts.findIndex((p) => p.trim() && !/^#/.test(p.trim())); parts[i < 0 ? 0 : i] = text; cur.body = parts.join("\n\n"); }
+          dirty = true; closeModal(); openSheet(); save(); toast("✨ Updated");
+        };
+      }
+    } catch (e) { modal(`<h3>😢 That didn't work</h3><p>${esc(e.message)}</p><div class="actions"><button class="tool" data-close="1">OK</button></div>`); }
+  };
+}
 
 // ------------------------------------------------ deleted pages
 async function showDeleted() {
-  flush();
-  VIEW = "deleted"; cur = null;
+  flush(); VIEW = "deleted"; cur = null;
   const j = await api("/deleted");
   $("#view").innerHTML = `<div class="sheet">
     <h2 style="margin-top:0">🗑️ Recently deleted</h2>
     <p style="color:var(--muted)">Pages you deleted wait here. Bring any of them back.</p>
     ${j.entries.length ? j.entries.map((e) => `<div class="drow"><span style="font-size:1.4rem">${KIND(e.kind).emoji}</span>
-      <div class="grow"><b>${esc(e.title || e.preview.slice(0, 60) || "Untitled")}</b><small>${esc(shortTime(e.created))} · ${e.words} words</small></div>
+      <div class="grow"><b>${esc(titleOf(e))}</b><small>${esc(shortTime(e.created))} · ${e.words} words</small></div>
       <button class="tool" data-restore="${e.id}">↩️ Bring back</button></div>`).join("") : `<p>Nothing here 🌿</p>`}
   </div>`;
-  setSaved("");
-  drawList();
+  setSaved(""); drawList(); navOn("deleted");
 }
 
-// ------------------------------------------------ welcome
+// ------------------------------------------------ welcome, on this day, a random memory
+function memories() {
+  const now = new Date(), md_ = (d) => d.getMonth() * 100 + d.getDate();
+  const old = ENTRIES.filter((e) => !e.sealed);
+  const out = [];
+  for (const e of old) {
+    const d = new Date(e.created), years = now.getFullYear() - d.getFullYear();
+    if (years > 0 && md_(d) === md_(now)) out.push([years === 1 ? "One year ago today" : `${years} years ago today`, e]);
+  }
+  const ago = (days, label) => {
+    const t = new Date(now - days * 864e5).toLocaleDateString("en-CA");
+    const e = old.find((x) => new Date(x.created).toLocaleDateString("en-CA") === t);
+    if (e && !out.some(([, x]) => x.id === e.id)) out.push([label, e]);
+  };
+  ago(30, "One month ago"); ago(7, "One week ago");
+  return out.slice(0, 3);
+}
 function welcome() {
-  VIEW = "welcome";
-  const n = META.stats.pieces;
+  VIEW = "welcome"; cur = null;
+  const n = ENTRIES.length, mem = memories();
+  const s = META.stats, goal = META.prefs.goal || 0;
   $("#view").innerHTML = `<div class="empty">
     <span class="big">${esc(META.pet_emoji)}</span>
     <h2>${n ? "Welcome back 💙" : "Your first page is waiting"}</h2>
-    <p>${n ? `You've written ${META.stats.words.toLocaleString()} words here. What's on your mind today?`
+    <p>${n ? `You've written ${s.words.toLocaleString()} words here${s.streak > 1 ? `, ${s.streak} days in a row 🔥` : ""}. ${goal && s.today < goal ? `${(goal - s.today).toLocaleString()} more to today's goal.` : "What's on your mind today?"}`
       : `A diary, a thought, a poem, a letter, a blog post… anything. It stays on your computer, and ${esc(META.pet)} won't peek.`}</p>
     <p style="margin-bottom:26px"><i>💡 ${esc(META.prompt)}</i></p>
-    <button class="new" style="margin:0" id="start">✍️ Start writing</button></div>`;
-  setSaved("");
+    <button class="new" style="margin:0;padding:13px 28px" id="start">✍️ Start writing</button></div>
+    ${mem.length ? `<div class="memories"><div class="group" style="text-align:center">📅 On this day</div>${mem.map(([label, e]) => `<button class="memory" data-id="${e.id}">
+      <small>${esc(label)}</small><b>${KIND(e.kind).emoji} ${esc(titleOf(e))} ${esc(e.mood)}</b><p>${esc(e.preview.slice(0, 140))}${e.preview.length > 140 ? "…" : ""}</p></button>`).join("")}</div>` : ""}`;
+  setSaved(""); drawList(); navOn("");
 }
+function randomMemory() {
+  const old = ENTRIES.filter((e) => !e.sealed && (Date.now() - new Date(e.created)) > 3 * 864e5);
+  const pool = old.length ? old : ENTRIES.filter((e) => !e.sealed);
+  if (!pool.length) return toast("Write a few pieces first, then come back for memories 🎲");
+  const e = pool[Math.floor(Math.random() * pool.length)];
+  openPiece(e.id).then(() => toast(`🎲 From ${new Date(e.created).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}`));
+}
+function navOn(v) { $$(".nav [data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === v)); }
+const VIEWS = { calendar: () => showCalendar(), highlights: showHighlights, year: () => showYear(), settings: showSettings, deleted: showDeleted };
 
 // ------------------------------------------------ events
 document.addEventListener("click", async (ev) => {
-  const t = ev.target.closest("button");
-  if (!$("#copymenu").contains(t) && t !== $("#copybtn")) $("#copymenu").classList.remove("open");
-  if (!$("#moremenu").contains(t) && t !== $("#morebtn")) $("#moremenu").classList.remove("open");
+  const t = ev.target.closest("button, a[data-id], a[data-wiki]");
+  for (const [btn, menu] of [["#copybtn", "#copymenu"], ["#morebtn", "#moremenu"], ["#tplbtn", "#tplmenu"]])
+    if (!t || (!$(menu).contains(t) && t !== $(btn))) $(menu).classList.remove("open");
+  if (ev.target === $("#modal")) return closeModal();
   if (!t) return;
-  if (t.id === "new" || t.id === "start") return newPiece();
-  if (t.dataset.id) return openPiece(t.dataset.id);
-  if (t.dataset.f) { FILTER = t.dataset.f; drawFilters(); drawList(); return; }
-  if (t.dataset.kind && cur) {
-    cur.kind = t.dataset.kind; $$(".kind").forEach((b) => b.classList.toggle("on", b === t));
-    $("#title").placeholder = KIND(cur.kind).hint; const b = $("#body"); if (b) b.placeholder = PLACE[cur.kind] || "";
-    if (cur.id || cur.body.trim()) { dirty = true; save(); } return;
+  const d = t.dataset;
+  try {
+    if (d.close) return closeModal();
+    if (t.id === "new" || t.id === "start") return newPiece();
+    if (t.id === "tplbtn") return $("#tplmenu").classList.toggle("open");
+    if (d.tpl !== undefined) { $("#tplmenu").classList.remove("open"); return newPiece(null, TEMPLATES[+d.tpl]); }
+    if (d.id) { ev.preventDefault(); closeModal(); return openPiece(d.id); }
+    if (d.wiki) { ev.preventDefault(); return openWiki(d.wiki); }
+    if (d.pickwiki) { closeModal(); return insertText(`[[${d.pickwiki}]]`); }
+    if (d.f) { FILTER = d.f; drawFilters(); drawList(); return; }
+    if (d.view) { document.body.classList.remove("side"); return VIEWS[d.view](); }
+    if (t.id === "randombtn") return randomMemory();
+    if (d.kind && cur) {
+      cur.kind = d.kind; dirty = !!(cur.id || cur.body.trim());
+      openSheet(); if (dirty) save(); return;
+    }
+    if (d.mood && cur) {
+      cur.mood = cur.mood === d.mood ? "" : d.mood;
+      $$(".moods button").forEach((b) => b.classList.toggle("on", b.dataset.mood === cur.mood));
+      if (cur.id || cur.body.trim()) { dirty = true; save(); } return;
+    }
+    if (d.md) return wrap(d.md);
+    if (d.line) return linePrefix(d.line);
+    if (d.link) return link();
+    if (d.wikilink) return wikiLink();
+    if (d.hr) return linePrefix("\n---\n");
+    if (t.id === "photobtn") return $("#photo").click();
+    if (t.id === "starbtn") return starSelection();
+    if (t.id === "micbtn") return toggleMic();
+    if (t.id === "sprintbtn") return toggleSprint();
+    if (t.id === "shuffle") { $("#sparktext").textContent = META.prompts[Math.floor(Math.random() * META.prompts.length)]; return; }
+    if (t.id === "usespark") { $("#title").value = $("#sparktext").textContent; changed(); $("#body").focus(); return; }
+    if (t.id === "copybtn") return $("#copymenu").classList.toggle("open");
+    if (d.copy) { $("#copymenu").classList.remove("open"); return copy(d.copy); }
+    if (t.id === "morebtn") return $("#moremenu").classList.toggle("open");
+    if (d.font) { setPref("font", d.font); applyPrefs(); $("#moremenu").classList.remove("open"); return; }
+    if (t.id === "themebtn") { setPref("theme", pref("theme", "dark") === "light" ? "dark" : "light"); applyPrefs(); return; }
+    if (t.id === "soundbtn") { setPref("sounds", pref("sounds", "off") === "on" ? "off" : "on"); applyPrefs(); if (pref("sounds") === "on") typingSound({ key: "a" }); return; }
+    if (t.id === "pinbtn" && cur) { cur.pinned = !cur.pinned; dirty = true; await save(); $("#moremenu").classList.remove("open"); openSheet(); return toast(cur.pinned ? "📌 Pinned" : "Unpinned"); }
+    if (t.id === "historybtn") { $("#moremenu").classList.remove("open"); return showHistory(); }
+    if (d.version) return showVersion(d.version);
+    if (d.restoreversion) {
+      const r = await api(`/${cur.id}/restore-version/${d.restoreversion}`, {});
+      closeModal(); await openPiece(r.id); return toast("↩️ That version is back");
+    }
+    if (t.id === "sealbtn") { $("#moremenu").classList.remove("open"); const s = $("#opens"); if (s) s.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    if (t.id === "sealnow" && cur) {
+      const opens = $("#opens").value;
+      if (!opens) return toast("Pick a day");
+      if (!cur.body.trim()) return toast("Write your letter first 💌");
+      if (!confirm(`Seal this letter until ${longDate(opens)}?\n\nYou won't be able to read or change it until then.`)) return;
+      await save({ opens }); if (cur.sealed || cur.opens) { cur.sealed = true; envelope(); petSays("💌 I'll keep it safe!", true); toast("💌 Sealed. See you on " + longDate(opens)); }
+      return;
+    }
+    if (t.id === "delbtn" && cur) {
+      $("#moremenu").classList.remove("open");
+      if (!cur.id) { cur = null; return welcome(); }
+      await save();
+      await api("/" + cur.id + "/delete", {});
+      ENTRIES = ENTRIES.filter((e) => e.id !== cur.id); cur = null;
+      drawFilters(); drawList(); drawStats(); welcome();
+      return toast("🗑️ Moved to Recently deleted");
+    }
+    if (d.restore) { await api("/" + d.restore + "/restore", {}); await refresh(); toast("↩️ It's back"); return openPiece(d.restore); }
+    if (d.unstar) { await api(`/highlight/${d.unstar}/remove`, {}); return showHighlights(); }
+    if (d.cal !== undefined) return +d.cal === 0 ? showCalendar() : showCalendar(+d.cal);
+    if (d.day) return showDay(d.day);
+    if (d.year) return showYear(+d.year);
+    if (d.usetitle) { cur.title = d.usetitle; dirty = true; closeModal(); openSheet(); save(); return toast("💡 New title"); }
+    if (d.assist) return assist(d.assist);
+    if (t.id === "previewbtn" && cur && !cur.sealed) { flush(); preview = !preview; return openSheet(); }
+    if (t.id === "focusbtn") return document.body.classList.toggle("focus");
+    if (t.id === "sidebtn") return document.body.classList.toggle("side");
+    if (t.id === "lockbtn" || t.id === "locknow") { flush(); if (saving) await saving; await api("/lock/now", {}); cur = null; $("#view").innerHTML = ""; return showLock(); }
+    // settings
+    if (t.id === "lockon") {
+      const a = $("#pass1").value, b = $("#pass2").value;
+      if (a.length < 4) return toast("Use at least 4 characters");
+      if (a !== b) return toast("The two passcodes don't match");
+      if (!confirm("Lock your writing with this passcode?\n\nIf you forget it, nobody can open your writing. Not even us.")) return;
+      t.disabled = true; t.textContent = "Encrypting…";
+      await api("/lock/set", { passcode: a }); await refresh(); showSettings(); return toast("🔒 Locked and encrypted");
+    }
+    if (t.id === "changepass") { await api("/lock/change", { old: $("#oldpass").value, new: $("#newpass").value }); showSettings(); return toast("🔑 Passcode changed"); }
+    if (t.id === "lockoff") {
+      if (!confirm("Turn the lock off? Your writing goes back to plain files on your computer.")) return;
+      await api("/lock/remove", { passcode: $("#offpass").value }); await refresh(); showSettings(); return toast("🔓 Lock off");
+    }
+    if (t.id === "goalsave") return setPrefs({ goal: +$("#goalin").value || 0 }, "🎯 Goal saved");
+    if (d.goal) { $("#goalin").value = d.goal; return setPrefs({ goal: +d.goal }, `🎯 ${d.goal} words a day`); }
+    if (t.id === "syncsave") return setPrefs({ sync_dir: $("#syncdir").value.trim() }, "🔄 Syncing to that folder").then(() => VIEW === "settings" && showSettings());
+    if (t.id === "syncoff") return setPrefs({ sync_dir: "" }, "Stopped syncing").then(showSettings);
+    if (t.id === "importbtn") return $("#importfile").click();
+  } catch (e) {
+    if (!["locked", "forbidden"].includes(e.message)) toast(e.message);
   }
-  if (t.dataset.mood && cur) {
-    cur.mood = cur.mood === t.dataset.mood ? "" : t.dataset.mood;
-    $$(".moods button").forEach((b) => b.classList.toggle("on", b.dataset.mood === cur.mood));
-    if (cur.id || cur.body.trim()) { dirty = true; save(); } return;
-  }
-  if (t.dataset.md) return wrap(t.dataset.md);
-  if (t.dataset.line) return linePrefix(t.dataset.line);
-  if (t.dataset.link) return link();
-  if (t.dataset.hr) return linePrefix("\n---\n");
-  if (t.id === "shuffle") { $("#sparktext").textContent = META.prompts[Math.floor(Math.random() * META.prompts.length)]; return; }
-  if (t.id === "usespark") { $("#title").value = $("#sparktext").textContent; changed(); $("#body").focus(); return; }
-  if (t.id === "copybtn") return $("#copymenu").classList.toggle("open");
-  if (t.dataset.copy) { $("#copymenu").classList.remove("open"); return copy(t.dataset.copy); }
-  if (t.id === "morebtn") return $("#moremenu").classList.toggle("open");
-  if (t.dataset.font) { setPref("font", t.dataset.font); applyPrefs(); $("#moremenu").classList.remove("open"); return; }
-  if (t.id === "themebtn") { setPref("theme", pref("theme", "dark") === "light" ? "dark" : "light"); applyPrefs(); $("#moremenu").classList.remove("open"); return; }
-  if (t.id === "pinbtn" && cur) { cur.pinned = !cur.pinned; dirty = true; await save(); $("#moremenu").classList.remove("open"); openSheet(); return toast(cur.pinned ? "📌 Pinned" : "Unpinned"); }
-  if (t.id === "delbtn" && cur) {
-    $("#moremenu").classList.remove("open");
-    if (!cur.id) { cur = null; return welcome(); }
-    await save();
-    await api("/" + cur.id + "/delete", {});
-    ENTRIES = ENTRIES.filter((e) => e.id !== cur.id); cur = null;
-    drawFilters(); drawList(); drawStats(); welcome();
-    return toast("🗑️ Moved to Recently deleted");
-  }
-  if (t.dataset.restore) { await api("/" + t.dataset.restore + "/restore", {}); await refresh(); toast("↩️ It's back"); return openPiece(t.dataset.restore); }
-  if (t.id === "trashlink") return showDeleted();
-  if (t.id === "previewbtn" && cur) { flush(); preview = !preview; return openSheet(); }
-  if (t.id === "focusbtn") return document.body.classList.toggle("focus");
-  if (t.id === "sidebtn") return document.body.classList.toggle("side");
 });
-$("#q").addEventListener("input", (e) => { QUERY = e.target.value; drawList(); });
+document.addEventListener("change", (e) => {
+  if (e.target.id === "nudge" || e.target.id === "nudgetime") setPrefs({ nudge: $("#nudge").checked, nudge_time: $("#nudgetime").value }, "🌙 Saved");
+  if (e.target.id === "keepaudio") { setPref("keepaudio", e.target.checked ? "on" : "off"); toast("🎤 Saved"); }
+  if (e.target.id === "nb") { NOTEBOOK = e.target.value; FILTER = "all"; drawFilters(); drawList(); }
+  if (e.target.id === "photo") { [...e.target.files].forEach(uploadImage); e.target.value = ""; }
+  if (e.target.id === "importfile") { importFiles([...e.target.files]); e.target.value = ""; }
+});
+let searchT = null;
+$("#q").addEventListener("input", (e) => {
+  QUERY = e.target.value; HITS = null; drawList();
+  clearTimeout(searchT);
+  if (QUERY.trim().length >= 2) searchT = setTimeout(async () => {
+    try { const r = await api("/search?q=" + encodeURIComponent(QUERY.trim())); if (e.target.value === QUERY) { HITS = new Set(r.ids); drawList(); } } catch (err) { /* keep the quick results */ }
+  }, 250);
+});
 document.addEventListener("keydown", (e) => {
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
-  if (e.key === "Escape") { document.body.classList.remove("focus"); $$(".menu").forEach((m) => m.classList.remove("open")); }
+  if (e.key === "Escape") { document.body.classList.remove("focus"); $$(".menu").forEach((m) => m.classList.remove("open")); closeModal(); }
   if (!mod) return;
   if (k === "s") { e.preventDefault(); dirty = dirty || !!cur; save().then(() => toast("💾 Saved")); }
   else if (k === "b" && $("#body")) { e.preventDefault(); wrap("**"); }
   else if (k === "i" && $("#body")) { e.preventDefault(); wrap("*"); }
   else if (k === "k" && $("#body")) { e.preventDefault(); link(); }
-  else if (k === "p" && cur) { e.preventDefault(); flush(); preview = !preview; openSheet(); }
+  else if (k === "p" && cur && !cur.sealed) { e.preventDefault(); flush(); preview = !preview; openSheet(); }
   else if (e.altKey && k === "n") { e.preventDefault(); newPiece(); }
 });
 
 // ------------------------------------------------ start
 (async () => {
   applyPrefs();
+  $("#tplmenu").innerHTML = TEMPLATES.map((t, i) => `<button data-tpl="${i}">${t.emoji} ${esc(t.label)}<small>${esc(t.hint)}</small></button>`).join("");
   try { await refresh(); } catch (e) { return; }
-  $("#whisper").textContent = `Just for you. ${META.pet} won't peek, and nothing here is ever shared or sent to an AI.`;
   const want = new URLSearchParams(location.search);
   if (want.get("new") !== null) newPiece(want.get("new") || undefined);
   else if (ENTRIES.length && want.get("open")) openPiece(want.get("open"));
+  else if (want.get("view") && VIEWS[want.get("view")]) VIEWS[want.get("view")]();
   else welcome();
 })();
 </script>

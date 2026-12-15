@@ -116,7 +116,7 @@ def build_deb(ver):
         size = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(root) for f in fs) // 1024
         with open(os.path.join(root, "DEBIAN/control"), "w") as f:
             f.write(f"Package: wibblet\nVersion: {ver}\nArchitecture: all\nMaintainer: {maint}\n"
-                    f"Installed-Size: {size}\nDepends: {DEPENDS}\nRecommends: xwayland\n"
+                    f"Installed-Size: {size}\nDepends: {DEPENDS}\nRecommends: xwayland, python3-cryptography\n"
                     f"Section: utils\nPriority: optional\n"
                     f"Description: {SUMMARY}\n"
                     " A cosy cartoon desktop for Linux with a little pet who knows your day, cheers\n"

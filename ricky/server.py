@@ -58,34 +58,114 @@ class StartPageHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _bytes(self, data, ctype, filename=None):
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(data)))
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.end_headers()
+        self.wfile.write(data)
+
     def _writing_get(self, parts):
+        """Your own writing (see writing.py). Only our pages may ask, and nothing here leaves the computer."""
         import writing
         try:
             if not parts:
-                return self._json({"entries": writing.entries(), **writing.meta()})
+                return self._json(writing.status())
             if parts == ["deleted"]:
                 return self._json({"entries": writing.entries(deleted=True)})
-            return self._json(writing.read(parts[0]))
+            if parts == ["search"]:
+                from urllib.parse import parse_qs
+                q = parse_qs(self.path.partition("?")[2]).get("q", [""])[0]
+                return self._json({"ids": writing.search(q)})
+            if parts == ["highlights"]:
+                return self._json({"highlights": writing.highlights()})
+            if parts[0] == "year" and len(parts) == 2:
+                return self._json(writing.year(parts[1]))
+            if parts == ["export"]:
+                return self._bytes(writing.export_zip(), "application/zip",
+                                   time.strftime("wibblet-writing-%Y-%m-%d.zip"))
+            if parts[0] == "media" and len(parts) == 2:
+                return self._bytes(*writing.read_media(parts[1]))
+            if len(parts) == 2 and parts[1] == "versions":
+                return self._json({"versions": writing.versions(parts[0])})
+            if len(parts) == 3 and parts[1] == "versions":
+                return self._json(writing.version(parts[0], parts[2]))
+            if len(parts) == 1:
+                return self._json(writing.read(parts[0]))
+        except writing.Locked:
+            return self._json({"error": "locked", "locked": True}, 423)
         except (ValueError, OSError):
             return self._json({"error": "not found"}, 404)
+        return self._json({"error": "not found"}, 404)
 
     def _writing_post(self, parts):
         import writing
-        try:
-            n = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(n).decode("utf-8")) if 0 < n <= 4 * writing.MAX_CHARS else {}
-        except (ValueError, UnicodeDecodeError):
-            body = {}
+        query = dict(q.split("=", 1) for q in self.path.partition("?")[2].split("&") if "=" in q)
+        n = int(self.headers.get("Content-Length") or 0)
+        raw_parts = parts in (["media"], ["voice"])
+        limit = writing.MAX_MEDIA if raw_parts else 4 * writing.MAX_CHARS + 65536
+        if n > limit:
+            return self._json({"error": "That's too big."}, 413)
+        raw = self.rfile.read(n) if n > 0 else b""
+        body = {}
+        if not raw_parts:
+            try:
+                body = json.loads(raw.decode("utf-8")) if raw else {}
+            except (ValueError, UnicodeDecodeError):
+                body = {}
+            if not isinstance(body, dict):
+                body = {}
         try:
             if parts == ["save"]:
-                return self._json(writing.save(body.get("id"), body.get("body", ""), body.get("title", ""),
-                                               body.get("kind", "thought"), body.get("mood", ""), body.get("pinned")))
+                extra = {k: body[k] for k in ("notebook", "tags", "slug", "description", "opens", "snapshot")
+                         if k in body}
+                out = writing.save(body.get("id"), body.get("body", ""), body.get("title", ""),
+                                   body.get("kind", "thought"), body.get("mood", ""), body.get("pinned"), **extra)
+                if out.get("celebrate") and PET:  # a writing streak: your pet dances (it never sees the words)
+                    days = out["celebrate"]
+                    GLib.idle_add(lambda: PET.announce(f"🔥 {days} days of writing in a row! So proud of you ✍️",
+                                                       "dance", False) and False)
+                return self._json(out)
+            if parts == ["lock", "unlock"]:
+                ok = writing.unlock(body.get("passcode", ""))
+                return self._json({"ok": ok} if ok else {"error": "That's not the passcode."}, 200 if ok else 403)
+            if parts == ["lock", "now"]:
+                writing.lock_now()
+                return self._json({"ok": True})
+            if parts == ["lock", "set"]:
+                return self._json({"ok": writing.set_lock(body.get("passcode", ""))})
+            if parts == ["lock", "remove"]:
+                return self._json({"ok": writing.remove_lock(body.get("passcode", ""))})
+            if parts == ["lock", "change"]:
+                return self._json({"ok": writing.change_passcode(body.get("old", ""), body.get("new", ""))})
+            if parts == ["media"]:
+                return self._json({"name": writing.save_media(raw, query.get("ext", ""))})
+            if parts == ["voice"]:
+                return self._json(writing.voice_note(raw, query.get("keep") == "1"))
+            if parts == ["highlight"]:
+                return self._json(writing.add_highlight(body.get("id"), body.get("text")))
+            if len(parts) == 3 and parts[0] == "highlight" and parts[2] == "remove":
+                return self._json({"ok": writing.remove_highlight(parts[1])})
+            if parts == ["import"]:
+                return self._json({"added": writing.import_files(list(body.get("files") or []))})
+            if parts == ["prefs"]:
+                keys = ("goal", "nudge", "nudge_time", "sync_dir")
+                return self._json({"prefs": writing.set_prefs(**{k: body[k] for k in keys if k in body})})
+            if parts == ["assist"]:
+                return self._json(writing.assist(body.get("id"), body.get("action")))
             if len(parts) == 2 and parts[1] in ("delete", "restore"):
                 getattr(writing, parts[1])(parts[0])
                 return self._json({"ok": True})
+            if len(parts) == 3 and parts[1] == "restore-version":
+                return self._json(writing.restore_version(parts[0], parts[2]))
+        except writing.Locked:
+            return self._json({"error": "locked", "locked": True}, 423)
         except FileNotFoundError:
             return self._json({"error": "not found"}, 404)
-        except ValueError as e:
+        except (ValueError, TypeError) as e:
             return self._json({"error": str(e)}, 400)
         return self._json({"error": "unknown"}, 404)
 

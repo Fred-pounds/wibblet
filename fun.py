@@ -26,6 +26,7 @@
   fun tidy         sort Downloads into folders (all · undo · on|off)
   fun dark on|off  dark mode for the desktop, cards and pages (on by default)
   fun write        my writing: your own diary, thoughts, poems, stories, blog drafts (private)
+  fun write backup        save all your writing as Markdown in one zip · fun write nudge on|off
   fun journal      answer Ricky's evening question
   fun todo         your to-do list (add "..." --due fri  ·  done N  ·  rm N)
   fun focus        start / stop a 25 min focus
@@ -905,9 +906,27 @@ def main(argv):
         print(f"  {C['cyan']}💙 Ricky:{C['off']} {reply}")
     elif cmd == "write":
         import writing
-        s = writing.stats()
-        print(f"  ✍️  {s['pieces']} pieces · {s['words']:,} words · 🔥 {s['streak']} day streak")
-        print(f"  {C['grey']}Private: kept in {writing.folder()} and never sent anywhere.{C['off']}")
+        sub = argv[2:]
+        if sub[:1] == ["nudge"] and sub[1:2] in (["on"], ["off"]):
+            writing.set_prefs(nudge=sub[1] == "on")
+            print(f"  ✍️  Evening writing nudge {'on 🌙' if sub[1] == 'on' else 'off'}")
+            return
+        if sub[:1] == ["backup"]:
+            if writing.lock_on():
+                print("  🔒 Your writing is locked: make a backup from the page (⚙️ → Backup), after unlocking.")
+                return
+            out = os.path.expanduser(time.strftime("~/wibblet-writing-%Y-%m-%d.zip"))
+            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as f:
+                f.write(writing.export_zip())
+            print(f"  💾 Saved every piece as Markdown in {out}")
+            return
+        if writing.lock_on():
+            print("  ✍️  🔒 Your writing is locked with a passcode: opening it so you can unlock it.")
+        else:
+            s = writing.stats()
+            print(f"  ✍️  {s['pieces']} pieces · {s['words']:,} words · 🔥 {s['streak']} day streak")
+        print(f"  {C['grey']}Private: kept in {writing.root()} and never sent anywhere.{C['off']}")
         play = os.path.expanduser("~/.local/bin/fun-play")
         url = f"http://127.0.0.1:{os.environ.get('WIBBLET_PORT', '7777')}/write.html"
         subprocess.Popen([play, "write"] if os.path.exists(play) else ["xdg-open", url], start_new_session=True,
