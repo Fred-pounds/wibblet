@@ -1,4 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap");
+/* Fredoka is bundled with Funbox (SIL Open Font License, startpage/fonts/OFL.txt): no calls to Google */
+@font-face { font-family: "Fredoka"; src: url("../fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }
 :root {
   --ink: #2b2340; --pink: #ff5fa2; --yellow: #ffd23f; --blue: #3ec5ff;
   --green: #5ee27a; --purple: #a06bff; --orange: #ff9a3c; --cream: #fffdf7;

@@ -81,7 +81,6 @@ and read the top of [plugins.py](plugins.py). Share yours in an issue and we may
 |---|---|---|
 | Try Funbox on KDE, XFCE, Cinnamon or MATE and report what works | issues | tiny |
 | A flavour pack for your country (local slang + public holidays) | `brain.py` `FLAVOURS`, `ricky/config.py` `holiday()` | small |
-| Ship the Fredoka font with the app instead of loading it from Google Fonts (privacy) | `startpage/` | small |
 | A plugin: football scores card, prayer times, water tracker, study timer stats... | `examples/plugins/` | small |
 | A new mini-game | `startpage/play/` (copy `bubble.html`) | medium |
 | A new place on Ricky's Journey | `desktop/places.py` | medium |
