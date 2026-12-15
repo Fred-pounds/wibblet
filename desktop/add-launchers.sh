@@ -20,6 +20,7 @@ ITEMS=(
   "stars|Star Catcher|stars|python3 $HOME/.wibblet/app/arcade.py|Terminal arcade game"
   "quests|Quest Board|quests|fun-play start|Your level, quests and start page"
   "album|Sticker Album|album|fun-play album|Your stickers, weekly boss and wallpaper scenes"
+  "write|My Writing|write|fun-play write|Your own diary, thoughts, poems, stories and blog drafts"
   "diary|Pet Diary|diary|fun-play diary|Your wibblet writes about your day every night"
   "trophies|Trophy Room|trophies|fun-play trophies|Every trophy you've won"
   "fishing|Harbour Fishing|fishing|fun-play fishing|Story game: catch fish at Sunny Harbour"
@@ -41,6 +42,7 @@ cat > "$HOME/.local/bin/fun-play" <<'EOF'
 page="${1:-index}"
 url="http://127.0.0.1:7777/play/${page}.html"
 [ "$page" = "start" ] && url="http://127.0.0.1:7777/"
+[ "$page" = "write" ] && url="http://127.0.0.1:7777/write.html"
 up() { python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7777/api/state', timeout=1)" 2>/dev/null; }
 if ! up; then  # the web server lives inside the pet: wake it up
   nohup python3 "$HOME/.wibblet/app/pet.py" >/dev/null 2>&1 &

@@ -100,6 +100,9 @@ class MenuMixin:
         item("🔇  Mute fun sounds" if snd else "🔊  Turn sounds on",
              lambda: (core.set_setting("sounds", not snd), self.say("Shhh 🤫" if snd else "Boop! 🔊", 2),
                       core.sound("pop")))
+        item("✍️  My writing", lambda: subprocess.Popen([os.path.expanduser("~/.local/bin/fun-play"), "write"],
+                                                       start_new_session=True, stdout=subprocess.DEVNULL,
+                                                       stderr=subprocess.DEVNULL))
         item("📔  Ricky's diary", self.open_diary)
         item("📝  Tonight's question", lambda: self.ask_journal(force=True))
         item("🧹  Tidy my Downloads", self.tidy_all)

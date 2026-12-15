@@ -25,6 +25,7 @@ ICONS = {
     "quests": ("🗺️", "#5ee27a", "#ffd23f"),
     "album": ("📒", "#ffc4e1", "#a06bff"),
     "diary": ("📔", "#e9e1ff", "#ff8fc4"),
+    "write": ("✍️", "#fff1c9", "#ff6bb8"),
     "trophies": ("🏆", "#fff1b8", "#ffb000"),
     "fishing": ("🎣", "#bfe9ff", "#2fb4ff"),
     "sled": ("🛷", "#e6f4ff", "#a06bff"),

@@ -43,12 +43,13 @@ const GAMES = [
   { id: "wheel", name: "Break Wheel", e: "🎡", d: "Spin for a healthy break mission.", bg: "linear-gradient(135deg,#3ec5ff,#5ee27a)" },
   { id: "fortune", name: "Fortune Cookie", e: "🥠", d: "Crack a cookie, read your fortune.", bg: "linear-gradient(135deg,#ffe9a8,#ff9a3c)" },
   { id: "trophies", name: "Trophy Room", e: "🏆", d: "Every trophy you've won, and what's next.", bg: "linear-gradient(135deg,#ffd84a,#ff7ab8)" },
+  { id: "write", href: "/write.html", name: "My Writing", e: "✍️", d: "Your own diary, thoughts, poems and blog drafts. Private.", bg: "linear-gradient(135deg,#fff1c9,#ff6bb8)" },
   { id: "diary", name: "Ricky's Diary", e: "📔", d: "Ricky writes about your day every night.", bg: "linear-gradient(135deg,#e9e1ff,#ffb3cf)" },
   { id: "album", name: "Sticker Album", e: "📒", d: "Your stickers, the weekly boss and wallpaper scenes.", bg: "linear-gradient(135deg,#ffc4e1,#a06bff)" },
 ];
 document.getElementById("grid").innerHTML = GAMES.map((g) => {
   const b = +(localStorage.getItem(`fun-best-${g.id}`) || 0);
-  return `<a class="game" href="${g.id}.html"><div class="art" style="background:${g.bg}"><span>${g.e}</span></div>
+  return `<a class="game" href="${g.href || g.id + ".html"}"><div class="art" style="background:${g.bg}"><span>${g.e}</span></div>
     <b>${g.name}</b><small>${g.d}</small>${b ? `<span class="best">🏅 ${b}</span>` : ""}</a>`;
 }).join("");
 document.getElementById("grid").addEventListener("mouseover", (e) => { if (e.target.closest(".game") && !e.target.closest(".game").dataset.h) { e.target.closest(".game").dataset.h = 1; Fun.sfx.click(); } });

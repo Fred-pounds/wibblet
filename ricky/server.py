@@ -58,6 +58,37 @@ class StartPageHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _writing_get(self, parts):
+        import writing
+        try:
+            if not parts:
+                return self._json({"entries": writing.entries(), **writing.meta()})
+            if parts == ["deleted"]:
+                return self._json({"entries": writing.entries(deleted=True)})
+            return self._json(writing.read(parts[0]))
+        except (ValueError, OSError):
+            return self._json({"error": "not found"}, 404)
+
+    def _writing_post(self, parts):
+        import writing
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = json.loads(self.rfile.read(n).decode("utf-8")) if 0 < n <= 4 * writing.MAX_CHARS else {}
+        except (ValueError, UnicodeDecodeError):
+            body = {}
+        try:
+            if parts == ["save"]:
+                return self._json(writing.save(body.get("id"), body.get("body", ""), body.get("title", ""),
+                                               body.get("kind", "thought"), body.get("mood", ""), body.get("pinned")))
+            if len(parts) == 2 and parts[1] in ("delete", "restore"):
+                getattr(writing, parts[1])(parts[0])
+                return self._json({"ok": True})
+        except FileNotFoundError:
+            return self._json({"error": "not found"}, 404)
+        except ValueError as e:
+            return self._json({"error": str(e)}, 400)
+        return self._json({"error": "unknown"}, 404)
+
     def do_GET(self):
         if not self._host_ok():
             return self._json({"error": "forbidden"}, 403)
@@ -67,6 +98,10 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             return self._json({"todos": core.todos(include_done=True)})
         if self.path.startswith("/api/trophies"):
             return self._json({"trophies": core.trophies(), "stats": core.read_state().get("stats", {})})
+        if self.path.startswith("/api/writing"):  # your own writing: private, so only our pages may read it
+            if not self._caller_ok():
+                return self._json({"error": "forbidden"}, 403)
+            return self._writing_get(self.path.split("?")[0].strip("/").split("/")[2:])
         if self.path.startswith("/api/diary"):
             return self._json({"entries": brain.diary_entries(), "connected": brain.connected()})
         if self.path.split("?")[0] == "/dark.css":  # dark mode for every page (empty when it's off)
@@ -95,6 +130,8 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             if len(parts) == 4 and parts[3].isdigit():
                 msgs = core.on_game(parts[2], int(parts[3]))
                 return self._json({"msgs": msgs, "state": core.public_state()})
+        if self.path.startswith("/api/writing/"):
+            return self._writing_post(self.path.split("?")[0].strip("/").split("/")[2:])
         if self.path.startswith("/api/listen"):  # `fun listen`, e.g. from a keyboard shortcut
             if PET:
                 GLib.idle_add(lambda: __import__("ricky.voice_ui", fromlist=["x"]).listen(PET) and False)

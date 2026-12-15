@@ -25,6 +25,7 @@
   fun chat         open the chat window
   fun tidy         sort Downloads into folders (all · undo · on|off)
   fun dark on|off  dark mode for the desktop, cards and pages (on by default)
+  fun write        my writing: your own diary, thoughts, poems, stories, blog drafts (private)
   fun journal      answer Ricky's evening question
   fun todo         your to-do list (add "..." --due fri  ·  done N  ·  rm N)
   fun focus        start / stop a 25 min focus
@@ -902,6 +903,15 @@ def main(argv):
             return
         brain.save_chat(hist + [("user", msg), ("model", reply)])
         print(f"  {C['cyan']}💙 Ricky:{C['off']} {reply}")
+    elif cmd == "write":
+        import writing
+        s = writing.stats()
+        print(f"  ✍️  {s['pieces']} pieces · {s['words']:,} words · 🔥 {s['streak']} day streak")
+        print(f"  {C['grey']}Private: kept in {writing.folder()} and never sent anywhere.{C['off']}")
+        play = os.path.expanduser("~/.local/bin/fun-play")
+        url = f"http://127.0.0.1:{os.environ.get('WIBBLET_PORT', '7777')}/write.html"
+        subprocess.Popen([play, "write"] if os.path.exists(play) else ["xdg-open", url], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     elif cmd == "story":
         i = core.story_info()
         print(f"  📖 Chapter {i['number']}: {i['title']}  ({i['emoji']} {i['place_name']})")
