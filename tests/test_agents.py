@@ -8,13 +8,13 @@ import tempfile
 import unittest
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import agent_hook
 import agents
 import connect_agents
 
 
-class TestHook(FunboxTest):
+class TestHook(WibbletTest):
     def setUp(self):
         super().setUp()
         self.sent = []
@@ -68,7 +68,7 @@ class TestHook(FunboxTest):
             self.assertEqual(out.getvalue().strip(), "{}")
 
 
-class TestBoard(FunboxTest):
+class TestBoard(WibbletTest):
     def test_order_forget_and_clear(self):
         import time
         t = time.time() - 4000
@@ -90,7 +90,7 @@ class TestConnect(unittest.TestCase):
     """Runs against a fake home with existing settings that must survive connect + undo."""
 
     def setUp(self):
-        self.home = tempfile.mkdtemp(prefix="funbox-agents-")
+        self.home = tempfile.mkdtemp(prefix="wibblet-agents-")
         self.addCleanup(shutil.rmtree, self.home, True)
         empty = os.path.join(self.home, "bin")
         os.makedirs(empty)
@@ -124,7 +124,7 @@ class TestConnect(unittest.TestCase):
         gem = self.read(".gemini/settings.json")
         self.assertEqual(gem["security"], self.gemini["security"])
         self.assertEqual(gem["hooks"]["AfterAgent"][0]["hooks"][0]["timeout"], 5000)
-        self.assertEqual(gem["mcpServers"]["ricky"]["args"][-1].rsplit("/", 1)[-1], "ricky_mcp.py")
+        self.assertEqual(gem["mcpServers"]["wibblet"]["args"][-1].rsplit("/", 1)[-1], "ricky_mcp.py")
         with mock.patch("sys.stdout", io.StringIO()):  # twice is the same as once
             connect_agents.main(["codex"])
         self.assertEqual(len(self.read(".codex/hooks.json")["hooks"]["Stop"]), 2)
@@ -132,8 +132,23 @@ class TestConnect(unittest.TestCase):
             connect_agents.main(["--undo"])
         self.assertEqual(self.read(".codex/hooks.json"), self.codex_hooks)
         self.assertEqual(self.read(".gemini/settings.json"), self.gemini)
-        self.assertTrue(os.path.exists(os.path.join(self.home, ".gemini/settings.json.before-ricky")))
+        self.assertTrue(os.path.exists(os.path.join(self.home, ".gemini/settings.json.before-wibblet")))
         self.assertFalse(os.path.exists(os.path.join(self.home, ".claude/settings.json")))
+
+    def test_old_funbox_entries_are_replaced(self):
+        """Hooks and the "ricky" MCP entry from when the project was called Funbox."""
+        old = "python3 /home/someone/.funbox/app/agent_hook.py gemini AfterAgent"
+        self.write(".gemini/settings.json", dict(self.gemini, hooks={"AfterAgent": [{"hooks": [
+            {"type": "command", "command": old, "name": "ricky"}]}]},
+            mcpServers={"ricky": {"command": "python3", "args": ["/home/someone/.funbox/app/ricky_mcp.py"]},
+                        "other": {"command": "x"}}))
+        with mock.patch("sys.stdout", io.StringIO()):
+            connect_agents.main(["gemini"])
+        gem = self.read(".gemini/settings.json")
+        cmds = [h["command"] for g in gem["hooks"]["AfterAgent"] for h in g["hooks"]]
+        self.assertEqual(len(cmds), 1)
+        self.assertIn("/.wibblet/app/agent_hook.py", cmds[0])
+        self.assertEqual(sorted(gem["mcpServers"]), ["other", "wibblet"])
 
     def test_unknown_agent(self):
         with mock.patch("sys.stdout", io.StringIO()) as out:

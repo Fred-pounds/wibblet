@@ -1,4 +1,4 @@
-// Funbox game kit: top bar, sounds, confetti, toasts, XP, best scores, game-over panel.
+// Wibblet game kit: top bar, sounds, confetti, toasts, XP, best scores, game-over panel.
 const Fun = (() => {
   const $ = (s) => document.querySelector(s);
   let muted = localStorage.getItem("fun-muted") === "1";

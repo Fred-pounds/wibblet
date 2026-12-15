@@ -6,7 +6,7 @@ import sys
 import time
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 from tests.test_voice import quiet, tone
 import core
 import voice
@@ -31,7 +31,7 @@ json.dump(d, open(db, "w"))
 '''
 
 
-class TestWakeWord(FunboxTest):
+class TestWakeWord(WibbletTest):
     def test_match(self):
         names = ["Ricky"]
         m = voice_dsp.wake_match
@@ -113,7 +113,7 @@ class TestWakeWord(FunboxTest):
             f.write(FAKE_GSETTINGS)
         os.chmod(gs, os.stat(gs).st_mode | stat.S_IEXEC)
         db = os.path.join(core.HOME, "gs.json")
-        doodle = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/funbox-doodle/"
+        doodle = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/wibblet-doodle/"
         with open(db, "w") as f:
             json.dump({f"{voice.KEYS} custom-keybindings": str([doodle])}, f)
         env = {"PATH": bindir + os.pathsep + os.environ["PATH"], "FAKE_GS": db}

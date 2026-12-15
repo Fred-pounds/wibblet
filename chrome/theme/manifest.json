@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Rickyland (Funbox theme)",
+  "name": "Wibblet Land (Wibblet theme)",
   "version": "1.0",
-  "description": "Ricky's dark cartoon colours for Chrome.",
+  "description": "Wibblet's dark cartoon colours for Chrome.",
   "theme": {
     "images": { "theme_ntp_background": "ntp.png" },
     "colors": {

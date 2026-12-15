@@ -8,7 +8,7 @@ import types
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import brain
 import core
 import providers
@@ -53,7 +53,7 @@ class Fake(BaseHTTPRequestHandler):
         self._send({}, 404)
 
 
-class ProviderTest(FunboxTest):
+class ProviderTest(WibbletTest):
     @classmethod
     def setUpClass(cls):
         cls.srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)

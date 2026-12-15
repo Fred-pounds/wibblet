@@ -46,7 +46,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             return origin in (f"http://127.0.0.1:{PORT}", f"http://localhost:{PORT}")
         if self.headers.get("Sec-Fetch-Site") == "same-origin":
             return True
-        tok = self.headers.get("X-Funbox-Token", "")
+        tok = self.headers.get("X-Wibblet-Token", "")
         return bool(tok) and hmac.compare_digest(tok, core.api_token())
 
     def _json(self, obj, code=200):
@@ -166,7 +166,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
                 core.set_setting("place_view", pid)
             else:
                 return self._json({"error": "Ricky hasn't been there yet!"}, 400)
-            subprocess.Popen([sys.executable, os.path.expanduser("~/.funbox/desktop/wallpaper.py"), "--apply"],
+            subprocess.Popen([sys.executable, os.path.expanduser("~/.wibblet/desktop/wallpaper.py"), "--apply"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return self._json({"msgs": ["Travelling there... 🧳 (the wallpaper repaints in about 20 seconds)"]})
         if self.path.startswith("/api/scene/"):
@@ -174,7 +174,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
             if sid not in core.read_state().get("scenes", ["classic"]):
                 return self._json({"error": "locked"}, 400)
             core.set_setting("scene", sid)
-            subprocess.Popen([sys.executable, os.path.expanduser("~/.funbox/desktop/wallpaper.py"), "--apply"],
+            subprocess.Popen([sys.executable, os.path.expanduser("~/.wibblet/desktop/wallpaper.py"), "--apply"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return self._json({"msgs": ["Painting your new wallpaper... 🎨 (about 20 seconds)"]})
         if self.path.startswith("/api/sounds/"):

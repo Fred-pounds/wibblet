@@ -28,7 +28,7 @@ def _row(grid, y, label, widget, hint=None):
 def open_setup(pet, first_run=False):
     from ricky.chat import connect_brain_dialog
     st = core.settings()
-    win = Gtk.Window(title="Welcome to Funbox 👋" if first_run else "Ricky's settings ⚙️")
+    win = Gtk.Window(title="Welcome to Wibblet 👋" if first_run else "Settings ⚙️")
     win.set_default_size(560, -1)
     win.set_position(Gtk.WindowPosition.CENTER)
     win.set_keep_above(True)
@@ -39,11 +39,25 @@ def open_setup(pet, first_run=False):
 
     head = Gtk.Label(xalign=0, wrap=True)
     head.set_max_width_chars(56)
-    head.set_markup("<span size='x-large' weight='bold'>Hi! I'm Ricky 💙</span>\n"
-                    "Let's set things up. Everything here is optional and you can change it any time "
-                    "(right-click me → ⚙️ Settings)." if first_run else
+    head.set_markup("<span size='x-large' weight='bold'>Hi! I'm your new wibblet 🫧</span>\n"
+                    "Pick what I look like and give me a name. The rest is optional, and you can change "
+                    "everything later (right-click me → ⚙️ Settings)." if first_run else
                     "<span size='large' weight='bold'>Settings</span>")
     outer.add(head)
+    pet_name = None
+    if first_run:
+        from ricky.pick_ui import creature_row
+        import characters
+        row, picked, _ = creature_row(win, characters.current()["id"], 1, size=(96, 122))
+        outer.add(row)
+        pet_name = Gtk.Entry(max_length=20, placeholder_text="e.g. Kofi, Mochi, Biscuit, Nova…")
+        pet_name.set_hexpand(True)
+        name_row = Gtk.Box(spacing=12)
+        nl = Gtk.Label()
+        nl.set_markup("<b>Call me</b>")
+        name_row.pack_start(nl, False, False, 0)
+        name_row.pack_start(pet_name, True, True, 0)
+        outer.add(name_row)
 
     grid = Gtk.Grid(column_spacing=14, row_spacing=8)
     outer.add(grid)
@@ -102,7 +116,8 @@ def open_setup(pet, first_run=False):
     pet_btn.connect("clicked", lambda *_: __import__("ricky.pick_ui", fromlist=["x"]).open_picker(pet, refresh_pet))
     pet_box.pack_start(pet_lbl, True, True, 0)
     pet_box.pack_start(pet_btn, False, False, 0)
-    y = _row(grid, y, "Your pet", pet_box, "A blob, cat, bunny, frog or sprout, with any name you like.")
+    if not first_run:
+        y = _row(grid, y, "Your pet", pet_box, "A blob, cat, bunny, frog or sprout, with any name you like.")
 
     import phone
     phone_box = Gtk.Box(spacing=10)
@@ -148,6 +163,16 @@ def open_setup(pet, first_run=False):
                 "sounds": sounds.get_active()}
         city = place.get_text().strip()
         dark = look.get_active_id() == "dark"
+        if pet_name is not None:
+            import characters
+            try:
+                characters.choose(kind=picked["kind"],
+                                  name=pet_name.get_text().strip() or characters.CHARACTERS[picked["kind"]]["name"])
+            except ValueError as e:
+                save.set_sensitive(True)
+                status.set_markup(f"<span foreground='#e0405a'>{GLib.markup_escape_text(str(e))}</span>")
+                return
+            pet._char_at = 0
 
         def work():
             err = None
@@ -180,7 +205,8 @@ def open_setup(pet, first_run=False):
         who = core.settings().get("user_name")
         pet.confetti()
         pet.do_trick("jump")
-        pet.say(f"All set{', ' + who if who else ''}! 💙" + ("" if brain.connected() else
+        import characters
+        pet.say(f"All set{', ' + who if who else ''}! I'm {characters.name()} 💙" + ("" if brain.connected() else
                 " Right-click me any time to connect a brain."), 7)
 
     save.connect("clicked", on_save)

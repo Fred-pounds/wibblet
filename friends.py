@@ -97,7 +97,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        self._reply(200, {"funbox": True})
+        self._reply(200, {"wibblet": True})
 
     def do_POST(self):
         ip = self.client_address[0]

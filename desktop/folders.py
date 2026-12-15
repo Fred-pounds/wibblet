@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the Funbox cartoon folder icon theme.
+"""Draws the Wibblet cartoon folder icon theme.
 
 Usage: folders.py THEME_DIR BASE_THEME
 Makes an icon theme that only replaces folder icons and inherits everything else from
@@ -161,7 +161,7 @@ def main():
             folder(cr, hexc(f), hexc(b), emoji, size <= 32)
             surf.write_to_png(os.path.join(out, d, f"{name}.png"))
     with open(os.path.join(out, "index.theme"), "w") as fh:
-        fh.write("[Icon Theme]\nName=Funbox\nComment=Cartoon folders on top of " + base + "\n")
+        fh.write("[Icon Theme]\nName=Wibblet\nComment=Cartoon folders on top of " + base + "\n")
         fh.write(f"Inherits={base},Yaru,hicolor\nDirectories={','.join(d for d, *_ in dirs)}\n")
         for d, size, lo, hi in dirs:
             fh.write(f"\n[{d}]\nSize={size}\nContext=Places\nType=Scalable\nMinSize={lo}\nMaxSize={hi}\n")

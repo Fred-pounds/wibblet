@@ -3,7 +3,7 @@
 
 Claude can read your day (to-dos, deadlines, calendar, quests, focus), add / finish / remove to-dos,
 and make Ricky tell you something (speech bubble + desktop / phone notification).
-Everything stays on this laptop: it reads ~/.funbox and talks to Ricky at 127.0.0.1:7777.
+Everything stays on this laptop: it reads ~/.wibblet and talks to Ricky at 127.0.0.1:7777.
 
 Plain MCP over stdio (JSON-RPC 2.0, one message per line); no extra packages needed.
 """
@@ -17,9 +17,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import core  # noqa: E402
 
 VERSION = core.VERSION
-PET_URL = os.environ.get("FUNBOX_PET_URL", "http://127.0.0.1:7777")  # Ricky's local server
+PET_URL = os.environ.get("WIBBLET_PET_URL", "http://127.0.0.1:7777")  # Ricky's local server
+def _named(text):
+    """Agents should call the pet by the name its owner gave it."""
+    import characters
+    return characters.named(text)
+
+
 INSTRUCTIONS = (
-    "Ricky is the user's desktop pet and personal to-do agent on their Ubuntu laptop. "
+    "Ricky (a Wibblet) is the user's desktop pet and personal to-do agent on their Ubuntu laptop. "
     "When you make a plan, a study schedule, a list of next steps or bugs to fix for the user, offer to put the "
     "steps on Ricky's to-do list with add_todos (short, action-first items, with due dates when there are any). "
     "Use get_my_day to see what the user has on (to-dos, deadlines, calendar, quests) before planning their time. "
@@ -87,7 +93,7 @@ def t_get_my_day(_args):
     quests = []
     for q in st["quests"]:
         quests.append(f"{q['name']} ({'done' if q['done'] else str(q['progress']) + '/' + str(q['goal'])})")
-    lines.append("\nToday's Funbox quests: " + "; ".join(quests))
+    lines.append("\nToday's Wibblet quests: " + "; ".join(quests))
     try:
         with open(os.path.join(core.HOME, "focus.json")) as f:
             fo = json.load(f)
@@ -188,7 +194,7 @@ def t_get_week_review(args):
 
 TOOLS = {
     "get_my_day": (t_get_my_day, "Everything the user has on: open to-dos, deadlines, upcoming calendar events, "
-                   "today's Funbox quests and the focus timer. Use before planning the user's time.",
+                   "today's Wibblet quests and the focus timer. Use before planning the user's time.",
                    {"type": "object", "properties": {}}),
     "list_todos": (t_list_todos, "List the user's to-dos (open ones first, sorted by due date).",
                    {"type": "object", "properties": {
@@ -248,12 +254,13 @@ def handle(req):
     if method == "initialize":
         return reply(mid, {"protocolVersion": params.get("protocolVersion", "2025-06-18"),
                            "capabilities": {"tools": {"listChanged": False}},
-                           "serverInfo": {"name": "ricky", "title": "Ricky (Funbox)", "version": VERSION},
-                           "instructions": INSTRUCTIONS})
+                           "serverInfo": {"name": "wibblet", "title": "Wibblet", "version": VERSION},
+                           "instructions": _named(INSTRUCTIONS)})
     if method == "ping":
         return reply(mid, {})
     if method == "tools/list":
-        return reply(mid, {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]})
+        return reply(mid, {"tools": [{"name": n, "description": _named(d), "inputSchema": s}
+                                     for n, (_, d, s) in TOOLS.items()]})
     if method == "tools/call":
         name = params.get("name")
         if name not in TOOLS:

@@ -1,6 +1,6 @@
-"""Funbox plugins: small Python add-ons that give Ricky new quests, lines, cards and reactions.
+"""Wibblet plugins: small Python add-ons that give Ricky new quests, lines, cards and reactions.
 
-A plugin is a folder ~/.funbox/plugins/<name>/ with a plugin.py that may define any of:
+A plugin is a folder ~/.wibblet/plugins/<name>/ with a plugin.py that may define any of:
 
     QUESTS = [{"id": "water_plants", "name": "Water the plants", "icon": "🪴", "goal": 1, "xp": 20}]
     LINES = ["Did you know octopuses have three hearts? 🐙"]
@@ -22,7 +22,7 @@ Plugins are code that runs as you, so each one stays OFF until you turn it on:
     fun plugins                 list them
     fun plugins add FOLDER      copy a plugin in (asks before turning it on)
     fun plugins on|off NAME
-A plugin that raises an error is skipped and logged to ~/.funbox/plugins.log; Ricky keeps going.
+A plugin that raises an error is skipped and logged to ~/.wibblet/plugins.log; Ricky keeps going.
 See examples/plugins/hello for a complete one.
 """
 import importlib.util
@@ -78,7 +78,7 @@ def load():
         mods = {}
         for n in names:
             try:
-                spec = importlib.util.spec_from_file_location(f"funbox_plugin_{n.replace('-', '_')}",
+                spec = importlib.util.spec_from_file_location(f"wibblet_plugin_{n.replace('-', '_')}",
                                                               os.path.join(DIR, n, "plugin.py"))
                 mod = importlib.util.module_from_spec(spec)
                 spec.loader.exec_module(mod)

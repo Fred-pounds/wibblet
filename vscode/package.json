@@ -1,9 +1,9 @@
 {
-  "name": "ricky-buddy",
-  "displayName": "Ricky Buddy (Funbox)",
-  "description": "Ricky lives in your status bar: cheers passing tests, gasps at errors, dances on commits. Plus the Rickyland Dark theme.",
+  "name": "buddy",
+  "displayName": "Wibblet Buddy",
+  "description": "Your wibblet lives in your status bar: cheers passing tests, gasps at errors, dances on commits. Plus the Wibblet Land Dark theme.",
   "version": "1.0.0",
-  "publisher": "funbox",
+  "publisher": "wibblet",
   "engines": { "vscode": "^1.93.0" },
   "categories": ["Other", "Themes"],
   "icon": "ricky-128.png",
@@ -11,18 +11,18 @@
   "activationEvents": ["onStartupFinished"],
   "contributes": {
     "commands": [
-      { "command": "ricky.chat", "title": "Ricky: Chat with Ricky" },
-      { "command": "ricky.focus", "title": "Ricky: Start / stop a 25 min focus" },
-      { "command": "ricky.menu", "title": "Ricky: Show Ricky's menu" }
+      { "command": "ricky.chat", "title": "Wibblet: Chat with your pet" },
+      { "command": "ricky.focus", "title": "Wibblet: Start / stop a 25 min focus" },
+      { "command": "ricky.menu", "title": "Wibblet: Show the menu" }
     ],
     "configuration": {
-      "title": "Ricky Buddy",
+      "title": "Wibblet Buddy",
       "properties": {
-        "ricky.desktopReactions": { "type": "boolean", "default": true, "description": "Also make desktop Ricky react (dance on commits, cheer on passing tests)." }
+        "ricky.desktopReactions": { "type": "boolean", "default": true, "description": "Also make your desktop wibblet react (dance on commits, cheer on passing tests)." }
       }
     },
     "themes": [
-      { "label": "Rickyland Dark", "uiTheme": "vs-dark", "path": "./themes/rickyland-dark.json" }
+      { "label": "Wibblet Land Dark", "uiTheme": "vs-dark", "path": "./themes/rickyland-dark.json" }
     ]
   }
 }

@@ -101,6 +101,9 @@ def dark_paint(cr, fn, lift=(0.12, 0.085, 0.21)):
 
 
 def text(cr, s, x, y, font="Sans Bold 11", rgba=INK, align="left", width=None, wrap=False):
+    if "Ricky" in s:  # your wibblet goes by the name you gave it
+        import characters
+        s = characters.named(s)
     if _KEEP is not None:
         # inside the dark filter: ink text -> almost black (comes out almost white), and white text
         # on a coloured header -> ink (comes out light on the darkened header)

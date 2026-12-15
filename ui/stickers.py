@@ -41,8 +41,8 @@ class StickerWindow(Gtk.Window):
     def __init__(self, mgr, item):
         super().__init__()
         self.mgr, self.item = mgr, item
-        self.set_wmclass("funbox-widget", "Funbox-widget")
-        self.set_title("Funbox sticker")
+        self.set_wmclass("wibblet-widget", "Wibblet-widget")
+        self.set_title("Wibblet sticker")
         self.set_decorated(False)
         self.set_app_paintable(True)
         self.set_resizable(False)

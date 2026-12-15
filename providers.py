@@ -9,7 +9,7 @@
   lmstudio    LM Studio on this computer (free, offline, no key)
   custom      any other OpenAI-compatible server (you give the address)
 
-Keys are saved one per provider in ~/.funbox/secrets/<provider>.key (folder 0700, file 0600),
+Keys are saved one per provider in ~/.wibblet/secrets/<provider>.key (folder 0700, file 0600),
 only ever sent to that provider, and always in a header, never in a URL.
 """
 import json
@@ -22,7 +22,7 @@ import urllib.request
 import core
 
 SECRETS = os.path.join(core.HOME, "secrets")
-UA = "Funbox-Ricky/1.0"  # some providers (Groq) block Python's default "Python-urllib" User-Agent
+UA = "Wibblet/1.0"  # some providers (Groq) block Python's default "Python-urllib" User-Agent
 
 
 class BrainError(Exception):

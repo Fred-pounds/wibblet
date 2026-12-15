@@ -4,12 +4,12 @@ import json
 import os
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import review
 
 
-class TestReview(FunboxTest):
+class TestReview(WibbletTest):
     def setUp(self):
         super().setUp()
         today = datetime.date.today()

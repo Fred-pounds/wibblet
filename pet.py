@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ricky, the Funbox desktop pet. Also serves the start page and Fun Zone on 127.0.0.1:7777.
+"""Ricky, the Wibblet desktop pet. Also serves the start page and Fun Zone on 127.0.0.1:7777.
 
 The code lives in the ricky/ package; this file just starts it."""
 import os

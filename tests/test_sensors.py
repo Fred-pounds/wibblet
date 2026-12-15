@@ -2,11 +2,11 @@
 import os
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 from ricky import sensors
 
 
-class TestSensors(FunboxTest):
+class TestSensors(WibbletTest):
     def test_session_names(self):
         cases = {"ubuntu:GNOME": "gnome", "KDE": "kde", "XFCE": "xfce", "X-Cinnamon": "cinnamon", "MATE": "mate",
                  "Unity": "gnome", "Hyprland": "hyprland", "": "unknown"}

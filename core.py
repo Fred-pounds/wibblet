@@ -1,5 +1,5 @@
-"""Funbox core: XP, levels, unlocks and daily quests shared by the pet,
-the terminal, the arcade and the start page. State lives in ~/.funbox/state.json."""
+"""Wibblet core: XP, levels, unlocks and daily quests shared by the pet,
+the terminal, the arcade and the start page. State lives in ~/.wibblet/state.json."""
 import datetime
 import fcntl
 import json
@@ -12,7 +12,7 @@ import sys
 import time
 from contextlib import contextmanager
 
-HOME = os.environ.get("FUNBOX_HOME") or os.path.expanduser("~/.funbox")  # tests point this elsewhere
+HOME = os.environ.get("WIBBLET_HOME") or os.path.expanduser("~/.wibblet")  # tests point this elsewhere
 STATE_FILE = os.path.join(HOME, "state.json")
 LOCK_FILE = os.path.join(HOME, ".lock")
 LEVEL_FILE = os.path.join(HOME, "level")  # tiny cache read by the bash prompt
@@ -122,7 +122,7 @@ BOSSES = [
      "how": "complete 8 focus sessions"},
 ]
 # Wallpaper scenes unlocked by beating weekly bosses, in order.
-SCENES = [("classic", "Classic Rickyland"), ("blossom", "Cherry Blossom"), ("snow", "Snowy Rickyland"),
+SCENES = [("classic", "Classic Wibblet Land"), ("blossom", "Cherry Blossom"), ("snow", "Snowy Wibblet Land"),
           ("autumn", "Autumn Glow"), ("candy", "Candy Land"), ("aurora", "Aurora Nights")]
 SETTINGS_FILE = os.path.join(HOME, "settings.json")
 SOUND_DIR = os.path.join(HOME, "sounds")
@@ -262,7 +262,7 @@ def _push(state, kind, text):
 
 def _desktop_notify(title, body):
     try:
-        subprocess.Popen(["notify-send", "-a", "Funbox", "-i", "starred", title, body],
+        subprocess.Popen(["notify-send", "-a", "Wibblet", "-i", "starred", title, body],
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     except OSError:
         pass
@@ -714,7 +714,7 @@ def ensure_since():
 PLACES = {
     "village": ("Pepperleaf Village", "🛖"), "forest": ("Whispering Forest", "🌲"), "city": ("Neon City", "🏙️"),
     "harbour": ("Sunny Harbour", "⛵"), "mountains": ("Frosty Peaks", "🏔️"), "space": ("The Star Garden", "🚀"),
-    "meadow": ("Rickyland", "🌈"),
+    "meadow": ("Wibblet Land", "🌈"),
 }
 # (place, title, story, things Ricky says while he's there, XP to reach the next chapter)
 STORY = [
@@ -829,7 +829,7 @@ def geocode(q):
 def apply_dark(on):
     """Switch dark mode: setting, system colour scheme, wallpaper sky, and restart the widgets."""
     set_setting("dark", bool(on))
-    try:  # remember the look before Funbox first changes it
+    try:  # remember the look before Wibblet first changes it
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import snapshot
         snapshot.save()
@@ -841,7 +841,7 @@ def apply_dark(on):
     if os.path.exists(wp) and settings().get("install_mode", "full") == "full":  # only the fun desktop owns the wallpaper
         subprocess.Popen([sys.executable, wp, "--apply"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)
-    subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py$"])
+    subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py$"])
     fw = os.path.expanduser("~/.local/bin/fun-widgets")
     if os.path.exists(fw):
         time.sleep(0.8)
@@ -872,10 +872,10 @@ def api_token():
 def pet_post(path, payload=None, timeout=3, url=None):
     """POST to Ricky's local server with the token. Returns the JSON reply, or None if Ricky isn't running."""
     import urllib.request
-    url = url or os.environ.get("FUNBOX_PET_URL", "http://127.0.0.1:7777")
+    url = url or os.environ.get("WIBBLET_PET_URL", "http://127.0.0.1:7777")
     try:
         req = urllib.request.Request(url + path, data=json.dumps(payload or {}).encode(), method="POST",
-                                     headers={"Content-Type": "application/json", "X-Funbox-Token": api_token()})
+                                     headers={"Content-Type": "application/json", "X-Wibblet-Token": api_token()})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
     except Exception:
@@ -902,7 +902,7 @@ def set_setting(key, value):
 
 
 def sound(name):
-    """Play a short Funbox sound (pop, chime, boing, levelup, loot, plug, tick, done) unless muted."""
+    """Play a short Wibblet sound (pop, chime, boing, levelup, loot, plug, tick, done) unless muted."""
     if not settings().get("sounds", True):
         return
     path = os.path.join(SOUND_DIR, f"{name}.wav")

@@ -1,9 +1,9 @@
 """Your week in review: every Sunday evening, Ricky looks back at the last 7 days.
 
-It gathers what Funbox already knows (the diary, minutes per kind of app, XP, quests, focus,
+It gathers what Wibblet already knows (the diary, minutes per kind of app, XP, quests, focus,
 breaks, finished and overdue to-dos, study sessions, jobs Ricky did) and turns it into a short
 story: what went well, what slipped, and one thing to try next week. With a brain it's written
-in Ricky's voice; without one, a friendly built-in version. Saved in ~/.funbox/reviews/.
+in Ricky's voice; without one, a friendly built-in version. Saved in ~/.wibblet/reviews/.
 """
 import datetime
 import json

@@ -1,6 +1,6 @@
 """What Ricky can sense about the desktop, on any desktop.
 
-GNOME: the Funbox GNOME Shell extension (exact, works on Wayland too).
+GNOME: the Wibblet GNOME Shell extension (exact, works on Wayland too).
 Elsewhere (KDE, XFCE, Cinnamon, MATE, i3...): plain X11. The active window from _NET_ACTIVE_WINDOW,
 its app class from WM_CLASS, and idle time from org.freedesktop.ScreenSaver or the X screensaver
 extension. Like the extension, these never read window titles or contents.
@@ -16,7 +16,7 @@ except ValueError:
     pass
 from gi.repository import Gdk, Gio, GLib  # noqa: E402
 
-WIDGET_CLASS = "Funbox-widget"
+WIDGET_CLASS = "Wibblet-widget"
 
 
 def session():

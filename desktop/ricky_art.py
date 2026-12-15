@@ -167,7 +167,7 @@ def main():
         def draw(cr, s, h=h, squash=squash):
             ricky(cr, s / 2, s * 0.62 - h * s * 0.22, s * 0.2, squash=squash, lw=s * 0.022)
         png(os.path.join(frames, f"ricky-{i}.png"), 240, draw)
-    for name, msg in (("text-boot.png", "Waking up Ricky..."), ("text-bye.png", "Bye bye! 💙")):
+    for name, msg in (("text-boot.png", "Waking up..."), ("text-bye.png", "Bye bye! 💙")):
         s = cairo.ImageSurface(cairo.FORMAT_ARGB32, 520, 60)
         text(cairo.Context(s), msg, 260, 8, "Ubuntu Sans Heavy 26", (1, 0.85, 0.3, 1))
         s.write_to_png(os.path.join(frames, name))
@@ -177,7 +177,7 @@ def main():
     cr.set_source_rgb(1, 0.48, 0.72)
     cr.fill()
     s.write_to_png(os.path.join(frames, "dot.png"))
-    # login background: Rickyland + a big waving Ricky
+    # login background: Wibblet Land + a big waving Ricky
     bg = sys.argv[2] if len(sys.argv) > 2 else None
     if bg and os.path.exists(bg):
         img = cairo.ImageSurface.create_from_png(bg)

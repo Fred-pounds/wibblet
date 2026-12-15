@@ -22,7 +22,7 @@ NEEDS_YOU = {"notification", "permissionrequest"}
 
 
 def pet_url():
-    return os.environ.get("FUNBOX_PET_URL") or f"http://127.0.0.1:{os.environ.get('FUNBOX_PORT', '7777')}"
+    return os.environ.get("WIBBLET_PET_URL") or f"http://127.0.0.1:{os.environ.get('WIBBLET_PORT', '7777')}"
 
 
 def token():
@@ -36,7 +36,7 @@ def token():
 def post(payload):
     try:
         req = urllib.request.Request(pet_url() + "/api/agent", data=json.dumps(payload).encode(),
-                                     headers={"Content-Type": "application/json", "X-Funbox-Token": token()},
+                                     headers={"Content-Type": "application/json", "X-Wibblet-Token": token()},
                                      method="POST")
         urllib.request.urlopen(req, timeout=1).read()
     except Exception:

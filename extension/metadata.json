@@ -1,7 +1,7 @@
 {
-  "uuid": "funbox-tracker@funbox.local",
-  "name": "Funbox Tracker",
-  "description": "Funbox helpers for Ricky the desktop pet: tells him where your active window is and what kind of app it is (position, size and app class name only, never titles or content), keeps the desktop widgets under your apps, adds top-bar Ricky with your level, quests and focus timer, and lets him wave on the lock screen.",
+  "uuid": "wibblet-tracker@wibblet.local",
+  "name": "Wibblet Tracker",
+  "description": "Wibblet helpers for your desktop pet: tells it where your active window is and what kind of app it is (position, size and app class name only, never titles or content), keeps the desktop widgets under your apps, adds top-bar Ricky with your level, quests and focus timer, and lets him wave on the lock screen.",
   "shell-version": [
     "45",
     "46",

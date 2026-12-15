@@ -26,7 +26,7 @@ BREAK_AFTER = 300        # an idle stretch this long counts as a real break
 HUNGRY_AFTER = 2 * 3600  # no break for this long -> hungry
 
 
-PORT = int(os.environ.get("FUNBOX_PORT", "7777"))  # change for a second Ricky (demos, development)
+PORT = int(os.environ.get("WIBBLET_PORT", "7777"))  # change for a second Ricky (demos, development)
 
 
 OUTLINE = (0.17, 0.13, 0.25)

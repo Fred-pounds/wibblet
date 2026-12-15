@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>★ Funbox</title>
+<title>★ Wibblet</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫧</text></svg>">
 <style>@font-face { font-family: "Fredoka"; src: url("/fonts/Fredoka.ttf") format("truetype"); font-weight: 300 700; font-display: swap; }</style>  <!-- bundled (SIL OFL): no calls to Google -->
 <style>
@@ -383,8 +383,8 @@ const DEFAULT_LINKS = [
   { name: "Music", url: "https://music.youtube.com", e: "🎧", c: "#a8e6ff" },
 ];
 const COLORS = ["#c9b6ff", "#ffb3b3", "#ffe08a", "#a8f0b8", "#ffcfa3", "#a8e6ff", "#ffc2e5"];
-let links = JSON.parse(localStorage.getItem("funbox-links") || "null") || DEFAULT_LINKS;
-function saveLinks() { localStorage.setItem("funbox-links", JSON.stringify(links)); drawLinks(); }
+let links = JSON.parse(localStorage.getItem("wibblet-links") || "null") || DEFAULT_LINKS;
+function saveLinks() { localStorage.setItem("wibblet-links", JSON.stringify(links)); drawLinks(); }
 function drawLinks() {
   $("links").innerHTML = links.map((l, i) =>
     `<a class="link" href="${l.url}" style="background:${l.c}"><span class="e">${l.e}</span>${l.name}<span class="x" data-del="${i}">✕</span></a>`).join("");
@@ -457,5 +457,6 @@ function star(x, y, r, rot) {
   requestAnimationFrame(frame);
 })();
 </script>
+<script src="/name.js"></script>
 </body>
 </html>

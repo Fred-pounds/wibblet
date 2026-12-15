@@ -1,12 +1,12 @@
 """Choose your pet: kinds, names, colours, and the name showing up where the pet talks."""
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import characters
 import core
 
 
-class TestCharacters(FunboxTest):
+class TestCharacters(WibbletTest):
     def test_default_is_ricky_with_old_skin_rules(self):
         ch = characters.current()
         self.assertEqual((ch["id"], ch["name"], ch["skin"]), ("ricky", "Ricky", "auto"))

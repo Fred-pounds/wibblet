@@ -5,7 +5,7 @@ LM Studio). See providers.py.
 What gets sent to the model you chose: the time, your level/quests/streak, the story chapter, deadline names
 and dates, upcoming calendar event titles, the weather, how many minutes you spent in each *kind*
 of app today (code, browser, chat...), and what you type in the chat. Never window titles,
-file contents, screenshots or the music you play. The key lives in ~/.funbox/secrets (only you
+file contents, screenshots or the music you play. The key lives in ~/.wibblet/secrets (only you
 can read it) and is sent in a request header, never in a URL.
 """
 import datetime
@@ -158,7 +158,7 @@ def categorize(wm_class):
     c = (wm_class or "").lower()
     if not c:
         return None
-    if c.startswith("crx_"):  # Chrome "app" windows (Funbox games, YouTube Music...)
+    if c.startswith("crx_"):  # Chrome "app" windows (Wibblet games, YouTube Music...)
         return "media"
     for cat, keys in CATEGORIES:
         if any(k in c for k in keys):
@@ -261,7 +261,7 @@ def context(activity=None):
                        for q in st["quests"])
     lines = [
         f"Now: {datetime.datetime.now().strftime('%A %d %B %Y, %H:%M')} (local time).",
-        f"Level {st['level']} {st['rank']}, {st['xp']} XP, quest streak {st['streak']} days, Funbox day {st['day_number']}.",
+        f"Level {st['level']} {st['rank']}, {st['xp']} XP, quest streak {st['streak']} days, Wibblet day {st['day_number']}.",
         f"Today's quests: {quests}.",
         f"Story: chapter {story['number']} '{story['title']}' in {story['place_name']}, "
         f"{int(story['frac'] * 100)}% of the way to {story['next_name']}.",

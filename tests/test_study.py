@@ -4,14 +4,14 @@ import json
 import os
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import study
 
 D = datetime.date
 
 
-class TestSchedule(FunboxTest):
+class TestSchedule(WibbletTest):
     def test_spaced_reviews_and_final_day(self):
         start, exam = D(2026, 12, 1), D(2026, 12, 11)  # 10 study days
         plan = study.schedule(["Sorting", "Graphs", "DP", "Greedy"], start, exam, daily=90)
@@ -40,7 +40,7 @@ class TestSchedule(FunboxTest):
         self.assertEqual(study.budget_for(D(2026, 12, 5), 90, {}), 120)  # Saturday
 
 
-class TestPlans(FunboxTest):
+class TestPlans(WibbletTest):
     def test_make_puts_sessions_on_the_list_and_quest_today(self):
         exam = (D.today() + datetime.timedelta(days=8)).isoformat()
         p = study.make("Algorithms exam", exam, ["Sorting", "Graphs"], 60)

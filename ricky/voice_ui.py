@@ -107,7 +107,7 @@ def ears_dialog(pet):
     cloud_ok = p in voice.CLOUD and providers.ready(p)
     lbl.set_markup(
         "<b>To talk to me I need speech-to-text.</b> I only listen after you ask, and stop when you stop.\n\n"
-        "• <b>Offline (recommended)</b>: installs the free faster-whisper engine into ~/.funbox/voice "
+        "• <b>Offline (recommended)</b>: installs the free faster-whisper engine into ~/.wibblet/voice "
         "(about 400 MB now, and a 150 MB speech model the first time you talk). Your voice never leaves "
         "this computer.\n"
         + (f"• <b>Use {GLib.markup_escape_text(providers.label(p))}</b>: works right away with the key you saved, "
@@ -165,7 +165,7 @@ class Wake:
             if len(self.fails) >= 3:
                 voice.save(wake=False)
                 self.pet.say("😿 My wake-word ears keep stopping, so I switched them off. "
-                             "Details: ~/.funbox/wake.log", 9)
+                             "Details: ~/.wibblet/wake.log", 9)
                 self.proc = None
                 return
         self.stop()

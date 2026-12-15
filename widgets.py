@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Funbox desktop widgets: a cartoon layer that sits on the wallpaper, under your windows.
+"""Wibblet desktop widgets: a cartoon layer that sits on the wallpaper, under your windows.
 Clock, quick launch, quests, laptop health, now playing, sticky note, and butterflies.
 Drag a widget by its title bar. Right-click any widget for options.
 

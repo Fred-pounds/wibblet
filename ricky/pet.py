@@ -147,7 +147,7 @@ class Bloop(BrainMixin, MenuMixin, LookMixin, Gtk.Window):
     def _get_focus(self):
         try:
             res = Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
-                "org.gnome.Shell", "/org/funbox/Tracker", "org.funbox.Tracker", "GetFocus",
+                "org.gnome.Shell", "/org/wibblet/Tracker", "org.wibblet.Tracker", "GetFocus",
                 None, GLib.VariantType.new("(s)"), Gio.DBusCallFlags.NONE, 300, None)
             self.tracker_ok = True
             return json.loads(res.unpack()[0])

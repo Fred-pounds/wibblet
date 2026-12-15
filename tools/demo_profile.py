@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Fill a throwaway Funbox home with made-up demo data, for screenshots and trying things out.
+"""Fill a throwaway Wibblet home with made-up demo data, for screenshots and trying things out.
 
-    FUNBOX_HOME=/tmp/funbox-demo python3 tools/demo_profile.py
+    WIBBLET_HOME=/tmp/wibblet-demo python3 tools/demo_profile.py
 
-Never point FUNBOX_HOME at your real ~/.funbox: this overwrites settings, to-dos and the diary.
+Never point WIBBLET_HOME at your real ~/.wibblet: this overwrites settings, to-dos and the diary.
 """
 import datetime
 import time
@@ -11,9 +11,9 @@ import json
 import os
 import sys
 
-HOME = os.environ.get("FUNBOX_HOME")
-if not HOME or os.path.realpath(HOME) == os.path.realpath(os.path.expanduser("~/.funbox")):
-    sys.exit("Set FUNBOX_HOME to a throwaway folder (not ~/.funbox).")
+HOME = os.environ.get("WIBBLET_HOME")
+if not HOME or os.path.realpath(HOME) == os.path.realpath(os.path.expanduser("~/.wibblet")):
+    sys.exit("Set WIBBLET_HOME to a throwaway folder (not ~/.wibblet).")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import core  # noqa: E402
 

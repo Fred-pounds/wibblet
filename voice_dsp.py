@@ -1,5 +1,5 @@
 """Sound helpers shared by voice.py and the wake-word listener: standard library only, so the
-listener can run on the speech engine's own Python without Funbox's GTK or settings."""
+listener can run on the speech engine's own Python without Wibblet's GTK or settings."""
 import array
 import difflib
 import math

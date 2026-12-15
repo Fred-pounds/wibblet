@@ -2,11 +2,11 @@
 
 The microphone is on only after you ask (right-click → 🎤 Talk to me, or `fun listen`), and it stops
 when you stop talking, after 20 seconds, or when you click the pet. Audio stays in memory; a local
-engine gets a short-lived temp file in ~/.funbox/voice/tmp that is removed right after.
+engine gets a short-lived temp file in ~/.wibblet/voice/tmp that is removed right after.
 
 Engines, in the order "auto" tries them:
-  local   faster-whisper in ~/.funbox/voice/venv (`fun voice setup` installs it), or a whisper.cpp
-          binary (whisper-cli) with a ggml model in ~/.funbox/voice/. Nothing leaves the computer.
+  local   faster-whisper in ~/.wibblet/voice/venv (`fun voice setup` installs it), or a whisper.cpp
+          binary (whisper-cli) with a ggml model in ~/.wibblet/voice/. Nothing leaves the computer.
   cloud   only if you turn it on (`fun voice cloud on`): the Whisper endpoint of your Groq or OpenAI
           brain, with the key you already saved. The recording goes to that provider.
 
@@ -290,7 +290,7 @@ def speak(text):
 
 # ---------------------------------------------------------------- local install (fun voice setup)
 def install_local(model="base", log=print):
-    """Make ~/.funbox/voice/venv with faster-whisper. Downloads Python packages (~400 MB) now and the
+    """Make ~/.wibblet/voice/venv with faster-whisper. Downloads Python packages (~400 MB) now and the
     speech model (~75-150 MB) on first use, from PyPI and Hugging Face."""
     os.makedirs(VOICE_DIR, exist_ok=True)
     uv = None
@@ -316,7 +316,7 @@ def install_local(model="base", log=print):
 
 # ---------------------------------------------------------------- hands-free: shortcut and wake word
 KEYS = "org.gnome.settings-daemon.plugins.media-keys"
-KB = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/funbox-talk/"
+KB = "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/wibblet-talk/"
 HOTKEY = "<Super><Alt>r"
 
 
@@ -349,7 +349,7 @@ def set_hotkey(on, binding=HOTKEY):
     if on:
         fun = os.path.expanduser("~/.local/bin/fun")
         _gs("set", KEYS, "custom-keybindings", str(items + [KB]))
-        _gs("set", f"{KEYS}.custom-keybinding:{KB}", "name", "Talk to your Funbox pet")
+        _gs("set", f"{KEYS}.custom-keybinding:{KB}", "name", "Talk to your Wibblet pet")
         _gs("set", f"{KEYS}.custom-keybinding:{KB}", "command", f"{fun} listen")
         _gs("set", f"{KEYS}.custom-keybinding:{KB}", "binding", binding)
     else:

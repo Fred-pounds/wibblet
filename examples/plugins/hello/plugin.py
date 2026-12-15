@@ -1,4 +1,4 @@
-"""Hello plugin: a tiny example of everything a Funbox plugin can do.
+"""Hello plugin: a tiny example of everything a Wibblet plugin can do.
 
 Try it:  fun plugins add examples/plugins/hello   (then restart Ricky: fun-pet)
 """

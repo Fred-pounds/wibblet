@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the Funbox cartoon cursor theme (needs xcursorgen).
+"""Draws the Wibblet cartoon cursor theme (needs xcursorgen).
 
 Usage: cursor.py THEME_DIR   -> THEME_DIR/index.theme + THEME_DIR/cursors/*
 Only the everyday cursors are replaced (arrow, hand, text, busy); resize and other
@@ -196,9 +196,9 @@ def main():
                     os.remove(link)
                 os.symlink(name, link)
     with open(os.path.join(out, "index.theme"), "w") as fh:
-        fh.write("[Icon Theme]\nName=Funbox Cursors\nComment=Cartoon cursors\nInherits=Yaru\n")
+        fh.write("[Icon Theme]\nName=Wibblet Cursors\nComment=Cartoon cursors\nInherits=Yaru\n")
     with open(os.path.join(out, "cursor.theme"), "w") as fh:
-        fh.write("[Icon Theme]\nInherits=Funbox-cursors\n")
+        fh.write("[Icon Theme]\nInherits=Wibblet-cursors\n")
     print("cursor theme ready:", out)
 
 

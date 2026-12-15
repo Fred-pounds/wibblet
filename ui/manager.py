@@ -78,8 +78,8 @@ class WidgetWindow(Gtk.Window):
         self.mgr = mgr
         self.card = cls(self)
         w = self.card
-        self.set_wmclass("funbox-widget", "Funbox-widget")  # the GNOME extension looks for this
-        self.set_title(f"Funbox {w.id}")
+        self.set_wmclass("wibblet-widget", "Wibblet-widget")  # the GNOME extension looks for this
+        self.set_title(f"Wibblet {w.id}")
         self.set_decorated(False)
         self.set_app_paintable(True)
         self.set_resizable(False)
@@ -389,8 +389,8 @@ class Manager:
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGHUP, self.focus_signal)
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGWINCH, lambda: self.show_story(force=True) or True)
         GLib.timeout_add_seconds(30, lambda: self.show_story() or True)
-        GLib.timeout_add_seconds(20 if os.environ.get("FUNBOX_LOGIN") else 6, self.show_story)
-        if os.environ.get("FUNBOX_LOGIN"):
+        GLib.timeout_add_seconds(20 if os.environ.get("WIBBLET_LOGIN") else 6, self.show_story)
+        if os.environ.get("WIBBLET_LOGIN"):
             GLib.timeout_add_seconds(4, self.show_splash)
 
     def weather_loop(self):
@@ -429,7 +429,7 @@ class Manager:
         for key in list(self.stickers):
             if key not in placed:
                 self.stickers.pop(key).destroy()
-                self.extras = [w for w in self.extras if w.get_title() != "Funbox sticker" or w in self.stickers.values()]
+                self.extras = [w for w in self.extras if w.get_title() != "Wibblet sticker" or w in self.stickers.values()]
         for key, item in placed.items():
             if key not in self.stickers:
                 win = StickerWindow(self, item)
@@ -492,12 +492,12 @@ class Manager:
 
     def tracker(self, method, sig=None):
         return Gio.bus_get_sync(Gio.BusType.SESSION, None).call_sync(
-            "org.gnome.Shell", "/org/funbox/Tracker", "org.funbox.Tracker", method,
+            "org.gnome.Shell", "/org/wibblet/Tracker", "org.wibblet.Tracker", method,
             None, sig, Gio.DBusCallFlags.NONE, 800, None)
 
     def join_normal_layer(self):
         """The desktop-icons window lives in the normal layer and lowers itself to the bottom, so
-        'keep below' windows end up UNDER it and can't be clicked. With the Funbox extension (v2)
+        'keep below' windows end up UNDER it and can't be clicked. With the Wibblet extension (v2)
         running, join the normal layer and let the extension pin us right above the icons and
         below every app. Without it, stay below everything (visible but not clickable)."""
         try:
@@ -505,7 +505,7 @@ class Manager:
         except GLib.Error:
             version = 0
         if version < 2:
-            print("Funbox extension v2 not running yet (log out and in once): widgets stay below", flush=True)
+            print("Wibblet extension v2 not running yet (log out and in once): widgets stay below", flush=True)
             return False
         self.layered = True
         for win in self.windows + self.extras:

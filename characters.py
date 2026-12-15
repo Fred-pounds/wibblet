@@ -3,6 +3,7 @@
 The pet is still "Ricky" in the code and the docs; what you see and hear uses the name you pick.
 Setting `pet`: {"kind": "cat", "name": "Mochi", "skin": "natural" | "bubblegum" | "rainbow" | "auto"}.
 """
+import os
 import re
 
 import core
@@ -41,8 +42,19 @@ def current():
     return ch
 
 
+_cache = {"mtime": None, "name": None}
+
+
 def name():
-    return current()["name"]
+    """The pet's name. Cheap enough to call while drawing: re-reads settings only when they change."""
+    try:
+        st = os.stat(core.SETTINGS_FILE)
+        m = (st.st_ino, st.st_mtime_ns, st.st_size)  # every save writes a new file (new inode)
+    except OSError:
+        m = 0
+    if m != _cache["mtime"]:
+        _cache["mtime"], _cache["name"] = m, current()["name"]
+    return _cache["name"]
 
 
 def check_name(text):

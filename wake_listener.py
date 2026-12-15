@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The "Hey Ricky" wake word. Runs only while you've turned it on, on the speech engine's own Python
-(~/.funbox/voice/venv), started and stopped by the pet.
+(~/.wibblet/voice/venv), started and stopped by the pet.
 
 It keeps the microphone open but only in memory: it waits for a short burst of speech, runs the tiny
 offline model on its first seconds, and throws the audio away unless it starts with your pet's name.

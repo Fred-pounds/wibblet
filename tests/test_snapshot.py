@@ -4,7 +4,7 @@ import os
 import stat
 import tempfile
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import snapshot
 
 FAKE = '''#!/usr/bin/env python3
@@ -25,7 +25,7 @@ else:
 '''
 
 
-class TestSnapshot(FunboxTest):
+class TestSnapshot(WibbletTest):
     def setUp(self):
         super().setUp()
         self.bin = tempfile.mkdtemp()
@@ -50,10 +50,10 @@ class TestSnapshot(FunboxTest):
         saved = snapshot.save()
         self.assertEqual(saved["org.gnome.desktop.interface gtk-theme"], "'original'")
         self.assertFalse(any("dash-to-dock" in k for k in saved))  # missing schema skipped
-        # Funbox changes things...
+        # Wibblet changes things...
         self.gs("set", "org.gnome.desktop.interface", "gtk-theme", "'Yaru-magenta-dark'")
-        self.gs("set", "org.gnome.desktop.background", "picture-uri", "'file:///funbox.xml'")
-        # ...and a later save must NOT overwrite the original with Funbox's values
+        self.gs("set", "org.gnome.desktop.background", "picture-uri", "'file:///wibblet.xml'")
+        # ...and a later save must NOT overwrite the original with Wibblet's values
         snapshot.save()
         self.assertEqual(snapshot.load()["org.gnome.desktop.interface gtk-theme"], "'original'")
         snapshot.restore()

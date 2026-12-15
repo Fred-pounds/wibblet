@@ -10,7 +10,7 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import voice
 
@@ -45,7 +45,7 @@ class FakeCloud(BaseHTTPRequestHandler):
         pass
 
 
-class TestVoice(FunboxTest):
+class TestVoice(WibbletTest):
     def setUp(self):
         super().setUp()
         self.tmp = os.path.join(core.HOME, "test-scratch")

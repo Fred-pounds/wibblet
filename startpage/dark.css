@@ -1,4 +1,4 @@
-/* Funbox dark mode (served only while dark mode is on; empty otherwise) */
+/* Wibblet dark mode (served only while dark mode is on; empty otherwise) */
 :root {
   --ink: #0c0818; --cream: #251b3d; --card: #251b3d;
   --text: #efe9ff; --muted: #b3a6d6; --soft: #33284f;

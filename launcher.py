@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""funbox: install Ricky for you, keep him up to date, or start him.
+"""wibblet: set up your wibblet, keep it up to date, or start it.
 
-    funbox                     first time: set Ricky up for you (asks how much fun you want)
-                               afterwards: update him if this package is newer, then start him
-    funbox setup [--pet|--widgets|--full]    install again or change how much
-    funbox uninstall [--purge] put your desktop back exactly as it was (--purge: also your Ricky data)
-    funbox version
+    wibblet                     first time: set your wibblet up (asks how much fun you want)
+                               afterwards: update it if this package is newer, then start it
+    wibblet setup [--pet|--widgets|--full]    install again or change how much
+    wibblet uninstall [--purge] put your desktop back exactly as it was (--purge: also your pet's data)
+    wibblet version
 
-This is what the .deb (/usr/bin/funbox) and the pipx package run. Everything Ricky needs goes in
-your own home folder (~/.funbox), so each person on the computer gets their own Ricky.
+This is what the .deb (/usr/bin/wibblet) and the pipx package run. Everything it needs goes in
+your own home folder (~/.wibblet), so each person on the computer gets their own wibblet.
 """
 import os
 import shutil
@@ -16,11 +16,11 @@ import subprocess
 import sys
 
 SRC = os.path.dirname(os.path.abspath(__file__))
-FUNBOX = os.path.expanduser("~/.funbox")
-APP = os.path.join(FUNBOX, "app")
-MODES = (("pet", "Just Ricky", "The pet, chat, to-dos, quests and the fun command. Your desktop stays as it is."),
-         ("widgets", "Ricky + widgets", "Adds desktop cards, the fun terminal prompt and games in the app grid."),
-         ("full", "Full fun desktop", "Adds the Ricky Land wallpaper, cartoon cursor and folders, bubbly dock, "
+WIBBLET = os.path.expanduser("~/.wibblet")
+APP = os.path.join(WIBBLET, "app")
+MODES = (("pet", "Just the pet", "The pet, chat, to-dos, quests and the fun command. Your desktop stays as it is."),
+         ("widgets", "Pet + widgets", "Adds desktop cards, the fun terminal prompt and games in the app grid."),
+         ("full", "Full fun desktop", "Adds the Wibblet Land wallpaper, cartoon cursor and folders, bubbly dock, "
                                       "VS Code buddy and Chrome new tab. All undone by the uninstaller."))
 
 
@@ -49,7 +49,7 @@ def installed():
 
 
 def saved_mode():
-    return _read(os.path.join(FUNBOX, "install-mode")) or None
+    return _read(os.path.join(WIBBLET, "install-mode")) or None
 
 
 def choose_mode_gui(default="widgets"):
@@ -60,15 +60,15 @@ def choose_mode_gui(default="widgets"):
         from gi.repository import Gtk
     except (ImportError, ValueError):
         return default
-    d = Gtk.Dialog(title="Welcome to Funbox 🫧")
-    d.add_buttons("Not now", Gtk.ResponseType.CANCEL, "Set up Ricky", Gtk.ResponseType.OK)
+    d = Gtk.Dialog(title="Welcome to Wibblet 🫧")
+    d.add_buttons("Not now", Gtk.ResponseType.CANCEL, "Let's go", Gtk.ResponseType.OK)
     d.get_widget_for_response(Gtk.ResponseType.OK).get_style_context().add_class("suggested-action")
     box = d.get_content_area()
     for side in ("start", "end", "top", "bottom"):
         getattr(box, f"set_margin_{side}")(18)
     box.set_spacing(10)
     title = Gtk.Label(xalign=0)
-    title.set_markup("<big><b>How much Funbox do you want?</b></big>")
+    title.set_markup("<big><b>How much Wibblet do you want?</b></big>")
     box.add(title)
     group, picks = None, {}
     for mode, name, desc in MODES:
@@ -82,8 +82,8 @@ def choose_mode_gui(default="widgets"):
         box.add(rb)
     note = Gtk.Label(xalign=0, wrap=True)
     note.set_max_width_chars(60)
-    note.set_markup("<small>Change your mind any time: right-click Ricky → ⚙️ Settings, or "
-                    "<tt>funbox setup</tt>. Everything stays on your computer.</small>")
+    note.set_markup("<small>Change your mind any time: right-click your pet → ⚙️ Settings, or "
+                    "<tt>wibblet setup</tt>. Everything stays on your computer.</small>")
     box.add(note)
     d.show_all()
     r = d.run()
@@ -96,7 +96,7 @@ def choose_mode_gui(default="widgets"):
 
 def run_install(mode=None):
     args = ["bash", os.path.join(SRC, "install.sh")] + ([f"--{mode}"] if mode else [])
-    return subprocess.call(args, env=dict(os.environ, FUNBOX_VIA_LAUNCHER="1"))
+    return subprocess.call(args, env=dict(os.environ, WIBBLET_VIA_LAUNCHER="1"))
 
 
 def start():
@@ -104,7 +104,7 @@ def start():
     if os.path.exists(pet):
         subprocess.Popen([pet], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return 0
-    print("Ricky isn't set up yet: funbox setup")
+    print("Your wibblet isn't set up yet: wibblet setup")
     return 1
 
 
@@ -115,12 +115,12 @@ def main(argv=None):
         print(__doc__)
         return 0
     if cmd in ("version", "--version"):
-        print(f"funbox {bundled()}" + (f" (installed for you: {installed()})" if installed() else ""))
+        print(f"wibblet {bundled()}" + (f" (installed for you: {installed()})" if installed() else ""))
         return 0
     if cmd == "uninstall":
         script = os.path.join(APP, "uninstall.sh")
         if not os.path.exists(script):
-            print("Ricky isn't installed for you, so there's nothing to undo.")
+            print("Wibblet isn't installed for you, so there's nothing to undo.")
             return 0
         return subprocess.call(["bash", script] + [a for a in argv[1:] if a == "--purge"])
     if cmd == "setup":
@@ -140,7 +140,7 @@ def main(argv=None):
             return 0
         return run_install(mode)
     if version_tuple(bundled()) > version_tuple(have):
-        print(f"🫧 Updating Ricky {have} → {bundled()}")
+        print(f"🫧 Updating Wibblet {have} → {bundled()}")
         return run_install(saved_mode() or "widgets")  # install.sh restarts him
     return start()
 

@@ -14,7 +14,7 @@ Privacy:
     end-to-end encrypted. Turn details off (`fun phone details off`) and the phone only gets
     "Ricky has a reminder for you"; host your own ntfy and nothing leaves your network.
   - By default, only while you're away from the laptop (idle 5+ minutes or locked).
-  - A self-hosted server's access token lives in ~/.funbox/secrets/ntfy.token and goes only in a header.
+  - A self-hosted server's access token lives in ~/.wibblet/secrets/ntfy.token and goes only in a header.
 """
 import ipaddress
 import json
@@ -33,7 +33,7 @@ SENT = os.path.join(core.HOME, "phone-sent.json")
 TOKEN = os.path.join(core.HOME, "secrets", "ntfy.token")
 AWAY_AFTER = 300   # seconds idle before you count as away
 DAILY_CAP = 40
-UA = "Funbox-Ricky/1.0"
+UA = "Wibblet/1.0"
 
 
 def config():
@@ -153,7 +153,8 @@ def should_send(title, body, now=None, force=False):
 
 def _post(c, title, body, tags, priority):
     if not c["details"]:
-        title, body = "💙 Ricky", "Ricky has a reminder for you. Open your laptop to see it."
+        import characters
+        title, body = f"💙 {characters.name()}", f"{characters.name()} has a reminder for you. Open your laptop to see it."
     data = {"topic": c["topic"], "title": title[:120], "message": body[:1000] or title[:120],
             "tags": tags or [], "priority": priority}
     headers = {"Content-Type": "application/json", "User-Agent": UA}

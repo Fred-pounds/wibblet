@@ -5,11 +5,11 @@ import subprocess
 import sys
 
 from tests import ROOT
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 
 
-class TestMcpServer(FunboxTest):
+class TestMcpServer(WibbletTest):
     def rpc(self, *msgs):
         inp = "".join(json.dumps(m) + "\n" for m in msgs)
         out = subprocess.run([sys.executable, os.path.join(ROOT, "ricky_mcp.py")], input=inp,
@@ -20,7 +20,7 @@ class TestMcpServer(FunboxTest):
         init, tools = self.rpc({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
                                {"jsonrpc": "2.0", "method": "notifications/initialized"},
                                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
-        self.assertEqual(init["result"]["serverInfo"]["name"], "ricky")
+        self.assertEqual(init["result"]["serverInfo"]["name"], "wibblet")
         names = {t["name"] for t in tools["result"]["tools"]}
         self.assertTrue({"get_my_day", "add_todos", "complete_todo", "notify_me"} <= names)
 

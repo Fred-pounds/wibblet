@@ -1,4 +1,4 @@
-// Funbox boot splash: a bouncy Ricky on a dark purple sky.
+// Wibblet boot splash: a bouncy Ricky on a dark purple sky.
 Window.SetBackgroundTopColor(0.08, 0.06, 0.17);
 Window.SetBackgroundBottomColor(0.22, 0.12, 0.33);
 

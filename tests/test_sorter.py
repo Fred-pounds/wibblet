@@ -1,12 +1,12 @@
 import os
 import time
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import sorter
 
 
 def make(name, age=600):
-    p = os.path.join(os.environ["FUNBOX_DOWNLOADS"], name)
+    p = os.path.join(os.environ["WIBBLET_DOWNLOADS"], name)
     with open(p, "w") as f:
         f.write("x")
     t = time.time() - age
@@ -14,7 +14,7 @@ def make(name, age=600):
     return p
 
 
-class TestSorter(FunboxTest):
+class TestSorter(WibbletTest):
     def setUp(self):
         super().setUp()
         self._settle = sorter.SETTLE
@@ -47,7 +47,7 @@ class TestSorter(FunboxTest):
         self.assertEqual(sorter.tidy(new_only=False), {})
 
     def test_name_clash_gets_a_number(self):
-        d = os.environ["FUNBOX_DOWNLOADS"]
+        d = os.environ["WIBBLET_DOWNLOADS"]
         os.makedirs(os.path.join(d, "Documents"))
         open(os.path.join(d, "Documents", "a.pdf"), "w").close()
         make("a.pdf")
@@ -58,5 +58,5 @@ class TestSorter(FunboxTest):
         for i in range(5):
             make(f"f{i}.zip")
         sorter.tidy(new_only=False)
-        found = sum(len(fs) for _, _, fs in os.walk(os.environ["FUNBOX_DOWNLOADS"]))
+        found = sum(len(fs) for _, _, fs in os.walk(os.environ["WIBBLET_DOWNLOADS"]))
         self.assertEqual(found, 5)

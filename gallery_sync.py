@@ -16,13 +16,13 @@ import time
 
 HOME = os.path.expanduser("~")
 GALLERY = os.path.join(HOME, "Pictures", "Gallery")
-STATE = os.path.join(HOME, ".funbox", "gallery.json")
+STATE = os.path.join(HOME, ".wibblet", "gallery.json")
 EXTS = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif")
 MIN_BYTES = 40_000
 PRUNE = {"node_modules", "snap", "Android", "Arduino", "build", "dist", "venv", "__pycache__",
          "site-packages", "vendor", "Pods", "target", "ios", "android", "Screenshots", "Gallery"}
 # Code folders are full of icons and test images, not your photos. Skip more by adding
-#   "gallery_skip": ["Documents/my_lab", "apps"]   to ~/.funbox/settings.json
+#   "gallery_skip": ["Documents/my_lab", "apps"]   to ~/.wibblet/settings.json
 PROJECT_ROOTS = ("Documents/Projects", "Documents/projects", "Documents/GitHub", "Documents/code", "Projects",
                  "projects", "code", "Code", "src", "dev", "repos", "git", "workspace", "go", "AndroidStudioProjects")
 

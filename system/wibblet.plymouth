@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Wibblet
+Description=A wibblet bounces while Ubuntu starts
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/wibblet
+ScriptFile=/usr/share/plymouth/themes/wibblet/wibblet.script

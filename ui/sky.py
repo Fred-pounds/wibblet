@@ -29,8 +29,8 @@ class SkyLayer(Gtk.Window):
         self.mgr = mgr
         wa = mgr.wa
         self.W, self.H = wa.width, wa.height
-        self.set_wmclass("funbox-widget", "Funbox-widget")
-        self.set_title("Funbox layer")
+        self.set_wmclass("wibblet-widget", "Wibblet-widget")
+        self.set_title("Wibblet layer")
         self.set_decorated(False)
         self.set_app_paintable(True)
         self.set_resizable(False)
@@ -201,7 +201,7 @@ class SkyLayer(Gtk.Window):
         if self.burst and now > getattr(self, "burst_until", 0):
             self.burst = []
         self.life.update(dt, now)
-        # meadow critters (Rickyland only; the journey places have their own life)
+        # meadow critters (Wibblet Land only; the journey places have their own life)
         if now > self.next_critters and not self.critters and self.life.place in (None, "meadow"):
             self.next_critters = now + random.uniform(180, 420)
             self.spawn_critters()

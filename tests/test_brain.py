@@ -2,12 +2,12 @@
 import datetime
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import brain
 import core
 
 
-class TestBrainOffline(FunboxTest):
+class TestBrainOffline(WibbletTest):
     def test_not_connected_without_key(self):
         self.assertFalse(brain.connected())
 

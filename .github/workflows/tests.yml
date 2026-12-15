@@ -29,10 +29,10 @@ jobs:
         run: |
           python3 packaging/build.py
           dpkg-deb --info dist/*.deb
-          dpkg-deb --contents dist/*.deb | grep -q usr/bin/funbox
+          dpkg-deb --contents dist/*.deb | grep -q usr/bin/wibblet
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4
         with:
-          name: funbox-packages
+          name: wibblet-packages
           path: dist/

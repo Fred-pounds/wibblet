@@ -203,7 +203,7 @@ class JournalWindow(Gtk.Window):
 
 def connect_brain_dialog(pet):
     """Pick a brain (Gemini, Claude, OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) and connect it.
-    Keys are typed into a hidden field and saved only in ~/.funbox/secrets."""
+    Keys are typed into a hidden field and saved only in ~/.wibblet/secrets."""
     import providers
     d = Gtk.Dialog(title="Connect Ricky's brain 🧠", modal=True)
     d.add_buttons("Cancel", Gtk.ResponseType.CANCEL, "Connect", Gtk.ResponseType.OK)
@@ -229,7 +229,7 @@ def connect_brain_dialog(pet):
     status.set_max_width_chars(64)
     privacy = Gtk.Label(xalign=0, wrap=True)
     privacy.set_max_width_chars(64)
-    privacy.set_markup("<small>Keys are saved only on this computer (~/.funbox/secrets, readable just by you) and "
+    privacy.set_markup("<small>Keys are saved only on this computer (~/.wibblet/secrets, readable just by you) and "
                        "sent only to the provider you pick. Ricky sends the model your quests, story, deadlines, "
                        "to-dos, calendar titles, weather, minutes per <i>kind</i> of app, and what you type in the "
                        "chat. Never window titles, files or screenshots, except the files you ask Ricky to work on in a job. Local models (Ollama, LM Studio) keep "

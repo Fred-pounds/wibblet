@@ -5,7 +5,7 @@ import socket
 import threading
 from http.server import ThreadingHTTPServer
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 
 
@@ -17,7 +17,7 @@ def free_port():
     return port
 
 
-class TestServerGuards(FunboxTest):
+class TestServerGuards(WibbletTest):
     @classmethod
     def setUpClass(cls):
         from ricky import server
@@ -52,19 +52,19 @@ class TestServerGuards(FunboxTest):
 
     def test_programs_need_the_token(self):
         self.assertEqual(self.add({}), 403)
-        self.assertEqual(self.add({"X-Funbox-Token": "guess"}), 403)
-        self.assertEqual(self.add({"X-Funbox-Token": core.api_token()}), 200)
+        self.assertEqual(self.add({"X-Wibblet-Token": "guess"}), 403)
+        self.assertEqual(self.add({"X-Wibblet-Token": core.api_token()}), 200)
 
     def test_other_websites_are_refused(self):
         self.assertEqual(self.add({"Origin": "https://evil.example"}), 403)
         self.assertEqual(self.add({"Origin": "null"}), 403)
         # a valid token doesn't help a web page from another origin
-        self.assertEqual(self.add({"Origin": "https://evil.example", "X-Funbox-Token": core.api_token()}), 403)
+        self.assertEqual(self.add({"Origin": "https://evil.example", "X-Wibblet-Token": core.api_token()}), 403)
 
     def test_dns_rebinding_cannot_read(self):
         status, _, _ = self.req("GET", "/api/todos", {"Host": f"evil.example:{self.port}"})
         self.assertEqual(status, 403)
-        self.assertEqual(self.add({"Host": f"evil.example:{self.port}", "X-Funbox-Token": core.api_token()}), 403)
+        self.assertEqual(self.add({"Host": f"evil.example:{self.port}", "X-Wibblet-Token": core.api_token()}), 403)
 
     def test_pages_cannot_be_framed(self):
         _, _, r = self.req("GET", "/api/state")

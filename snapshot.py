@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Remembers your desktop look before Funbox changes it, so uninstalling puts it back exactly.
+"""Remembers your desktop look before Wibblet changes it, so uninstalling puts it back exactly.
 
   snapshot.py save      record the current values (only the first time: never overwrites)
   snapshot.py restore   set every recorded value back
   snapshot.py show      print what's recorded
 
-Saved in ~/.funbox/restore.json. Settings that don't exist on this desktop are skipped.
+Saved in ~/.wibblet/restore.json. Settings that don't exist on this desktop are skipped.
 """
 import json
 import os
 import subprocess
 import sys
 
-HOME = os.environ.get("FUNBOX_HOME") or os.path.expanduser("~/.funbox")
+HOME = os.environ.get("WIBBLET_HOME") or os.path.expanduser("~/.wibblet")
 FILE = os.path.join(HOME, "restore.json")
 DOCK = "org.gnome.shell.extensions.dash-to-dock"
 KEYS = [
@@ -46,7 +46,7 @@ def load():
 
 
 def save(force=False):
-    """Record the look before Funbox. Keeps the first recording; adds keys it didn't have yet."""
+    """Record the look before Wibblet. Keeps the first recording; adds keys it didn't have yet."""
     old = {} if force else load()
     changed = False
     for schema, key in KEYS:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""`fun` — the Funbox command line.
+"""`fun` — the Wibblet command line.
 
   fun              show level, XP bar and today's quests
   fun water        log a glass of water   (also: stretch, tabs)
@@ -47,6 +47,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import core  # noqa: E402
+import characters  # noqa: E402
+_print = print
+
+
+def print(*args, **kw):  # noqa: A001  (everything `fun` prints calls your pet by its name)
+    _print(*(characters.named(a) if isinstance(a, str) else a for a in args), **kw)
 
 C = {
     "pink": "\033[38;5;205m", "yellow": "\033[38;5;220m", "cyan": "\033[38;5;51m",
@@ -76,7 +82,7 @@ def say(msgs):
 def status():
     s = core.public_state()
     print()
-    print(f"  {C['bold']}{rainbow('★ FUNBOX ★')}   {C['pink']}Level {s['level']} {s['rank']}{C['off']}"
+    print(f"  {C['bold']}{rainbow('★ WIBBLET ★')}   {C['pink']}Level {s['level']} {s['rank']}{C['off']}"
           f"   {C['orange']}🔥 streak {s['streak']}{C['off']}")
     print(f"  {bar(s['pct'])} {C['cyan']}{s['into']}/{s['need']} XP{C['off']}")
     if s["next_unlock"]:
@@ -156,7 +162,7 @@ def voice_cmd(args):
     onoff = args[1] if len(args) > 1 else ""
     if a == "setup":
         model = args[1] if len(args) > 1 and args[1] in voice.MODELS else "base"
-        print("  🎧 This installs faster-whisper (free, offline speech-to-text) into ~/.funbox/voice:")
+        print("  🎧 This installs faster-whisper (free, offline speech-to-text) into ~/.wibblet/voice:")
         print("     about 400 MB of Python packages now, and the '%s' speech model (75-470 MB) the first" % model)
         print("     time you talk. After that your voice never leaves this computer.")
         if input("  Go ahead? [Y/n] ").strip().lower() not in ("", "y", "yes"):
@@ -305,7 +311,7 @@ def phone_cmd(args):
             phone._save(away_only=val == "on")
         elif sub == "token":
             phone.save_token(getpass.getpass("  Access token for your ntfy server (Enter to remove): "))
-            print("  🔑 Saved in ~/.funbox/secrets (readable only by you)." if phone.token() else "  Token removed.")
+            print("  🔑 Saved in ~/.wibblet/secrets (readable only by you)." if phone.token() else "  Token removed.")
             return
         elif sub == "new":
             phone._save(topic=phone.new_topic())
@@ -678,7 +684,7 @@ def main(argv):
     elif cmd in ("doodle", "splash"):
         # widgets listen for USR1 (doodle mode) and USR2 (login splash)
         sig = "USR1" if cmd == "doodle" else "USR2"
-        r = subprocess.run(["pkill", f"-{sig}", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py"])
+        r = subprocess.run(["pkill", f"-{sig}", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
         if r.returncode != 0:
             print("  Widgets aren't running. Start them with: fun-widgets")
     elif cmd in ("mute", "unmute"):
@@ -878,10 +884,10 @@ def main(argv):
         except Exception as e:
             print(f"  {C['grey']}Couldn't visit: {e}{C['off']}")
     elif cmd == "focus":  # start the 25 min focus timer, or stop it if one is running
-        subprocess.run(["pkill", "-HUP", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py"])
+        subprocess.run(["pkill", "-HUP", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
         print("  🎯 Toggled the focus timer (look at the top bar)")
     elif cmd == "chat" and len(argv) <= 2:  # open the chat window
-        subprocess.run(["pkill", "-USR1", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/pet\.py"])
+        subprocess.run(["pkill", "-USR1", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/pet\.py"])
     elif cmd in ("ask", "chat"):
         import brain
         msg = " ".join(argv[2:]).strip()
@@ -900,7 +906,7 @@ def main(argv):
         i = core.story_info()
         print(f"  📖 Chapter {i['number']}: {i['title']}  ({i['emoji']} {i['place_name']})")
         print(f"     {bar(i['frac'] * 100)} {int(i['frac'] * 100)}% to {i['next_emoji']} {i['next_name']}")
-        subprocess.run(["pkill", "-WINCH", "-f", r"^(/usr/bin/)?python3 .*/\.funbox/app/widgets\.py"])
+        subprocess.run(["pkill", "-WINCH", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
     elif cmd == "boss":
         b = core.boss_info()
         print(f"  {b['icon']} {b['name']}: HP {b['hp']}/{b['goal']} ({b['how']}), {b['days_left']} days left"

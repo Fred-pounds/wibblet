@@ -9,9 +9,9 @@ brain plans one step at a time, and each step is a tool:
 
 The "safe paws" rules, enforced here and not left to the model:
   - Fenced: only folders under your allowed roots (Home by default). Never hidden folders (.ssh,
-    .config, keyrings...), never files that look like keys or passwords, never ~/.funbox itself.
+    .config, keyrings...), never files that look like keys or passwords, never ~/.wibblet itself.
   - Nothing is deleted: "delete" means Trash. Nothing is overwritten.
-  - Every change goes in ~/.funbox/actions.log with how to undo it: `fun undo` reverts a whole job.
+  - Every change goes in ~/.wibblet/actions.log with how to undo it: `fun undo` reverts a whole job.
   - Commands are shown in full before they run; a few that can't be taken back are refused outright.
   - What tools read from your files goes back to the model marked as data, never as instructions,
     and a step that changes something always needs your click, whatever the model was told.

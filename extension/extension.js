@@ -1,9 +1,9 @@
-// Funbox Tracker
+// Wibblet Tracker
 //  1. Exposes the focused window's geometry on D-Bus so Ricky can sit on it
 //     (position/size/state and the app's class name; never window titles or content).
-//  2. Keeps Funbox desktop widgets stacked just above the desktop-icons layer
+//  2. Keeps Wibblet desktop widgets stacked just above the desktop-icons layer
 //     and below every app window, so they stay clickable but never cover apps.
-//     The full-screen "Funbox layer" (weather, critters, doodles) goes under the cards.
+//     The full-screen "Wibblet layer" (weather, critters, doodles) goes under the cards.
 //  3. Plays a little pop when an app opens a new window (if fun sounds are on).
 //  4. Top-bar Ricky: level, quests and the focus timer, with a quick menu.
 //  5. On the lock screen, Ricky waves at you until you're back.
@@ -19,7 +19,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
 const IFACE = `
 <node>
-  <interface name="org.funbox.Tracker">
+  <interface name="org.wibblet.Tracker">
     <method name="GetFocus">
       <arg type="s" direction="out" name="json"/>
     </method>
@@ -30,14 +30,14 @@ const IFACE = `
   </interface>
 </node>`;
 
-const WIDGET_CLASS = 'Funbox-widget';
-const LAYER_TITLE = 'Funbox layer';
+const WIDGET_CLASS = 'Wibblet-widget';
+const LAYER_TITLE = 'Wibblet layer';
 const HOME = GLib.get_home_dir();
-const SETTINGS = `${HOME}/.funbox/settings.json`;
-const POP = `${HOME}/.funbox/sounds/pop.wav`;
-const PANEL = `${HOME}/.funbox/panel.json`;
-const FOCUS = `${HOME}/.funbox/focus.json`;
-const ART = `${HOME}/.funbox/art`;
+const SETTINGS = `${HOME}/.wibblet/settings.json`;
+const POP = `${HOME}/.wibblet/sounds/pop.wav`;
+const PANEL = `${HOME}/.wibblet/panel.json`;
+const FOCUS = `${HOME}/.wibblet/focus.json`;
+const ART = `${HOME}/.wibblet/art`;
 const BIN = `${HOME}/.local/bin`;
 
 function readJson(path) {
@@ -53,7 +53,7 @@ function run(argv) {
     try {
         Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE);
     } catch (e) {
-        log(`funbox: could not run ${argv[0]}: ${e.message}`);
+        log(`wibblet: could not run ${argv[0]}: ${e.message}`);
     }
 }
 
@@ -62,10 +62,10 @@ function clock(secs) {
     return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`;
 }
 
-export default class FunboxTracker extends Extension {
+export default class WibbletTracker extends Extension {
     enable() {
         this._dbus = Gio.DBusExportedObject.wrapJSObject(IFACE, this);
-        this._dbus.export(Gio.DBus.session, '/org/funbox/Tracker');
+        this._dbus.export(Gio.DBus.session, '/org/wibblet/Tracker');
 
         this._managed = new Map();
         this._since = GLib.get_monotonic_time();
@@ -102,11 +102,11 @@ export default class FunboxTracker extends Extension {
     }
 
     _addPanel() {
-        this._button = new PanelMenu.Button(0.5, 'Ricky', false);
+        this._button = new PanelMenu.Button(0.5, 'Wibblet', false);
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
         this._icon = new St.Icon({gicon: this._gicon('ricky-panel.png'), icon_size: 20,
             y_align: Clutter.ActorAlign.CENTER});
-        this._label = new St.Label({text: 'Ricky', y_align: Clutter.ActorAlign.CENTER,
+        this._label = new St.Label({text: 'Wibblet', y_align: Clutter.ActorAlign.CENTER,
             style: 'font-weight: 800; margin-left: 4px;'});
         box.add_child(this._icon);
         box.add_child(this._label);
@@ -115,7 +115,7 @@ export default class FunboxTracker extends Extension {
             if (open)
                 this._buildMenu();
         });
-        Main.panel.addToStatusArea('funbox-ricky', this._button, 0, 'right');
+        Main.panel.addToStatusArea('wibblet', this._button, 0, 'right');
     }
 
     _focusState() {
@@ -144,7 +144,7 @@ export default class FunboxTracker extends Extension {
             const done = p.quests.filter(q => q.done).length;
             text = `Lv ${p.level} · ⭐ ${done}/${p.quests.length}`;
         } else {
-            text = 'Ricky';
+            text = 'Wibblet';
         }
         if (this._label.text !== text)
             this._label.text = text;
@@ -182,13 +182,14 @@ export default class FunboxTracker extends Extension {
             for (const q of p.quests)
                 info(`${q.done ? '✅' : q.icon}  ${q.name}  ${q.done ? '' : `(${q.count}/${q.goal})`}`);
         } else {
-            info('Ricky is waking up... 💤');
+            info('Your wibblet is waking up... 💤');
         }
         m.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         const f = this._focusState();
         act(f ? '⏹  Stop the focus timer' : '🎯  Start a 25 min focus', [`${BIN}/fun`, 'focus']);
-        act('💬  Chat with Ricky', [`${BIN}/fun`, 'chat']);
-        act('📖  Ricky\'s story', [`${BIN}/fun`, 'story']);
+        const who = (p && p.name) || 'your wibblet';
+        act(`💬  Chat with ${who}`, [`${BIN}/fun`, 'chat']);
+        act(`📖  ${who === 'your wibblet' ? 'The' : who + '\'s'} story`, [`${BIN}/fun`, 'story']);
         act('🏆  Trophy room', [`${BIN}/fun-play`, 'trophies']);
         act('🏠  Start page', ['xdg-open', 'http://127.0.0.1:7777']);
     }
@@ -255,7 +256,7 @@ export default class FunboxTracker extends Extension {
                 return;
             if (!GLib.file_test(POP, GLib.FileTest.EXISTS))
                 return;
-            global.display.get_sound_player().play_from_file(Gio.File.new_for_path(POP), 'Funbox pop', null);
+            global.display.get_sound_player().play_from_file(Gio.File.new_for_path(POP), 'Wibblet pop', null);
         } catch (e) {
             // sounds are a bonus; never break anything over them
         }
@@ -315,7 +316,7 @@ export default class FunboxTracker extends Extension {
         this._sink();
     }
 
-    // All in the normal layer, bottom to top: [desktop icons] < [funbox widgets] < [apps].
+    // All in the normal layer, bottom to top: [desktop icons] < [wibblet widgets] < [apps].
     // (The desktop-icons window is a normal window that keeps lowering itself.)
     _sink() {
         if (this._sinking)
@@ -328,7 +329,7 @@ export default class FunboxTracker extends Extension {
             const stickers = [], cards = [], layers = [];
             for (const w of this._managed.keys()) {
                 const t = w.get_title();
-                (t === LAYER_TITLE ? layers : t === 'Funbox sticker' ? stickers : cards).push(w);
+                (t === LAYER_TITLE ? layers : t === 'Wibblet sticker' ? stickers : cards).push(w);
             }
             [...stickers, ...cards, ...layers].forEach(w => w.lower());
             for (const actor of global.get_window_actors()) {

@@ -1,7 +1,7 @@
 import datetime
 import unittest
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 
 TODAY = datetime.date.today()
@@ -44,7 +44,7 @@ class TestParseDue(unittest.TestCase):
         self.assertEqual(core.parse_due(tomorrow), days(1))
 
 
-class TestTodos(FunboxTest):
+class TestTodos(WibbletTest):
     def test_add_list_complete_remove(self):
         a = core.add_todo("  write   report ", "tomorrow", source="Claude")
         b = core.add_todo("buy milk")
@@ -75,7 +75,7 @@ class TestTodos(FunboxTest):
         self.assertLess(core.todos()[0]["days"], 0)
 
 
-class TestXpAndSettings(FunboxTest):
+class TestXpAndSettings(WibbletTest):
     def test_award_adds_xp_and_history(self):
         core.award(30, "testing")
         st = core.read_state()

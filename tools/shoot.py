@@ -7,7 +7,7 @@
 
 Every window is drawn by GTK itself (Gtk.Widget.draw), so see-through corners stay see-through
 even without a compositor. Run it against a demo profile (tools/demo_profile.py), in a nested X
-server, never against your real ~/.funbox.
+server, never against your real ~/.wibblet.
 """
 import json
 import os

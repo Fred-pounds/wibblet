@@ -28,8 +28,8 @@ LOG = os.path.join(core.HOME, "sorter-log.json")
 
 
 def downloads():
-    if os.environ.get("FUNBOX_DOWNLOADS"):  # tests (and unusual setups) can point elsewhere
-        return os.environ["FUNBOX_DOWNLOADS"]
+    if os.environ.get("WIBBLET_DOWNLOADS"):  # tests (and unusual setups) can point elsewhere
+        return os.environ["WIBBLET_DOWNLOADS"]
     try:
         d = subprocess.run(["xdg-user-dir", "DOWNLOAD"], capture_output=True, text=True, timeout=3).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):

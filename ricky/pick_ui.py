@@ -42,6 +42,46 @@ class Preview(LookMixin):
         cr.restore()
 
 
+def creature_row(win, kind, level=1, size=(118, 128)):
+    """The row of live creatures to pick from. Returns (widget, picked {"kind"}, previews)."""
+    previews = {k: Preview(k, level) for k in characters.ORDER}
+    picked = {"kind": kind}
+    row = Gtk.Box(spacing=8, homogeneous=True)
+    buttons, group = {}, None
+    for k in characters.ORDER:
+        ch = characters.CHARACTERS[k]
+        rb = Gtk.RadioButton.new_from_widget(group)
+        rb.set_mode(False)  # a toggle-button card, not a dot
+        group = group or rb
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        area = Gtk.DrawingArea()
+        area.set_size_request(*size)
+        area.connect("draw", lambda a, cr, p=previews[k]: p.draw(cr, a.get_allocated_width(),
+                                                                  a.get_allocated_height()) or False)
+        box.add(area)
+        lbl = Gtk.Label()
+        lbl.set_markup(f"<b>{ch['emoji']} {ch['label']}</b>")
+        box.add(lbl)
+        rb.add(box)
+        rb.set_active(k == kind)
+        buttons[k] = (rb, area)
+        row.pack_start(rb, True, True, 0)
+        rb.connect("toggled", lambda btn, kk=k: btn.get_active() and picked.update(kind=kk))
+
+    def tick():
+        if not win.get_visible():
+            return False
+        for k, p in previews.items():
+            p.t += 1 / 30
+            p.trick = "dance" if buttons[k][0].get_active() and int(p.t) % 6 == 0 else None
+            if p.trick:
+                p.trick_start = p.t - (p.t % 1)
+            buttons[k][1].queue_draw()
+        return True
+    GLib.timeout_add(33, tick)
+    return row, picked, previews
+
+
 def open_picker(pet=None, on_change=None):
     cur = characters.current()
     level = getattr(pet, "level", None) or core.level_info(core.read_state()["xp"])["level"]
@@ -59,43 +99,9 @@ def open_picker(pet=None, on_change=None):
                     "<small>Same buddy inside: quests, chats, to-dos and your XP stay exactly as they are.</small>")
     outer.add(head)
 
-    previews = {k: Preview(k, level) for k in characters.ORDER}
-    picked = {"kind": cur["id"]}
-    row = Gtk.Box(spacing=8, homogeneous=True)
-    outer.add(row)
-    buttons = {}
-    group = None
     name = Gtk.Entry(max_length=20, hexpand=True)
-
-    for k in characters.ORDER:
-        ch = characters.CHARACTERS[k]
-        rb = Gtk.RadioButton.new_from_widget(group)
-        rb.set_mode(False)  # a toggle-button card, not a dot
-        group = group or rb
-        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        area = Gtk.DrawingArea()
-        area.set_size_request(118, 128)
-        area.connect("draw", lambda a, cr, p=previews[k]: p.draw(cr, a.get_allocated_width(),
-                                                                  a.get_allocated_height()) or False)
-        box.add(area)
-        lbl = Gtk.Label()
-        lbl.set_markup(f"<b>{ch['label']}</b>\n<small>{GLib.markup_escape_text(ch['name'])}</small>")
-        lbl.set_justify(Gtk.Justification.CENTER)
-        box.add(lbl)
-        rb.add(box)
-        rb.set_active(k == cur["id"])
-        buttons[k] = (rb, area)
-        row.pack_start(rb, True, True, 0)
-
-        def toggled(btn, kind=k):
-            if not btn.get_active():
-                return
-            old_default = characters.CHARACTERS[picked["kind"]]["name"]
-            picked["kind"] = kind
-            if name.get_text().strip() in ("", old_default):  # a name you typed yourself stays
-                name.set_text(characters.CHARACTERS[kind]["name"])
-        rb.connect("toggled", toggled)
-
+    row, picked, previews = creature_row(win, cur["id"], level)
+    outer.add(row)
     grid = Gtk.Grid(column_spacing=12, row_spacing=8)
     outer.add(grid)
     name.set_text(cur["name"])
@@ -139,23 +145,10 @@ def open_picker(pet=None, on_change=None):
     bar.add(save)
     outer.add(bar)
 
-    def tick():
-        if not win.get_visible():
-            return False
-        for k, p in previews.items():
-            p.t += 1 / 30
-            selected = buttons[k][0].get_active()
-            p.mode = "idle"
-            p.trick = "dance" if selected and int(p.t) % 6 == 0 else None
-            if p.trick:
-                p.trick_start = p.t - (p.t % 1)
-            buttons[k][1].queue_draw()
-        return True
-    GLib.timeout_add(33, tick)
-
     def on_save(*_):
         try:
-            ch = characters.choose(kind=picked["kind"], name=name.get_text(), skin=skin.get_active_id() or "natural")
+            ch = characters.choose(kind=picked["kind"], skin=skin.get_active_id() or "natural",
+                                   name=name.get_text().strip() or characters.CHARACTERS[picked["kind"]]["name"])
         except ValueError as e:
             status.set_markup(f"<span foreground='#e0405a'>{GLib.markup_escape_text(str(e))}</span>")
             return

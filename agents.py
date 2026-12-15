@@ -1,6 +1,6 @@
 """What your AI agents are doing right now: Claude Code, Codex, Gemini CLI...
 
-Each agent's hooks call agent_hook.py, which records sessions here (~/.funbox/agents.json):
+Each agent's hooks call agent_hook.py, which records sessions here (~/.wibblet/agents.json):
     working    you sent a prompt and the agent is on it
     needs_you  it's waiting for your permission or answer
     done       it finished (Ricky dances if it took a while)
@@ -14,7 +14,7 @@ import os
 import time
 from contextlib import contextmanager
 
-HOME = os.environ.get("FUNBOX_HOME") or os.path.expanduser("~/.funbox")
+HOME = os.environ.get("WIBBLET_HOME") or os.path.expanduser("~/.wibblet")
 FILE = os.path.join(HOME, "agents.json")
 AGENTS = {"claude": ("Claude", "🟠"), "codex": ("Codex", "⚪"), "gemini": ("Gemini", "🔷"),
           "cursor": ("Cursor", "⬛"), "opencode": ("OpenCode", "🟩")}

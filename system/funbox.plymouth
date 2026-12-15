@@ -1,8 +1,0 @@
-[Plymouth Theme]
-Name=Funbox
-Description=Ricky bounces while Ubuntu starts
-ModuleName=script
-
-[script]
-ImageDir=/usr/share/plymouth/themes/funbox
-ScriptFile=/usr/share/plymouth/themes/funbox/funbox.script

@@ -1,4 +1,4 @@
-"""Funbox's desktop layer (the cards, sky and pop-ups), split out of the old widgets.py.
+"""Wibblet's desktop layer (the cards, sky and pop-ups), split out of the old widgets.py.
 
 Importing this package sets up GTK first, so every module can just `from gi.repository import ...`."""
 import os

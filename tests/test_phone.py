@@ -5,7 +5,7 @@ import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import phone
 
@@ -25,7 +25,7 @@ class Fake(BaseHTTPRequestHandler):
         pass
 
 
-class TestPhone(FunboxTest):
+class TestPhone(WibbletTest):
     @classmethod
     def setUpClass(cls):
         cls.srv = HTTPServer(("127.0.0.1", 0), Fake)
@@ -59,7 +59,7 @@ class TestPhone(FunboxTest):
         self.assertEqual((b["topic"], b["title"], b["message"], b["tags"]),
                          (c["topic"], "📚 Study time", "Sorting (45 min)", ["books"]))
         self.assertIsNone(Fake.got[0]["auth"])
-        self.assertTrue(Fake.got[0]["ua"].startswith("Funbox"))
+        self.assertTrue(Fake.got[0]["ua"].startswith("Wibblet"))
         phone.save_token("tk_secret")
         phone.push("again", "y", wait=True)
         self.assertEqual(Fake.got[1]["auth"], "Bearer tk_secret")

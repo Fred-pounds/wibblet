@@ -9,6 +9,7 @@ import time
 from gi.repository import GLib, Gtk
 
 import brain
+import characters
 import core
 import friends
 import sorter
@@ -161,7 +162,7 @@ class BrainMixin:
         try:
             ps = core.public_state()
             data = {"level": ps["level"], "rank": ps["rank"], "into": ps["into"], "need": ps["need"],
-                    "xp": ps["xp"], "streak": ps["streak"], "name": core.PET_NAME,
+                    "xp": ps["xp"], "streak": ps["streak"], "name": characters.name(),
                     "quests": [{"icon": q["icon"], "name": q["name"], "count": q.get("progress", 0), "goal": q["goal"],
                                 "done": q["done"]} for q in ps["quests"]],
                     "story": f'{ps["story"]["emoji"]} Ch.{ps["story"]["number"]} {ps["story"]["place_name"]}',

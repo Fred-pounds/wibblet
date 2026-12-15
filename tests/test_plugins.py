@@ -2,14 +2,14 @@
 import os
 import shutil
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import plugins
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-class TestPlugins(FunboxTest):
+class TestPlugins(WibbletTest):
     def setUp(self):
         super().setUp()
         shutil.rmtree(plugins.DIR, ignore_errors=True)

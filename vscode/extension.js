@@ -1,4 +1,5 @@
-// Ricky Buddy: a tiny Ricky in the VS Code status bar.
+// Wibblet Buddy: a tiny wibblet in the VS Code status bar, called by the name you gave it.
+function who() { return (panel && panel.name) || 'your wibblet'; }
 // Reacts to errors (diagnostics), test commands that finish in the terminal or as tasks, and git commits.
 // Only talks to Ricky's own local server (127.0.0.1:7777); never sends code anywhere.
 const vscode = require('vscode');
@@ -9,7 +10,7 @@ const http = require('http');
 const { execFile } = require('child_process');
 
 const HOME = os.homedir();
-const PANEL = path.join(HOME, '.funbox', 'panel.json');
+const PANEL = path.join(HOME, '.wibblet', 'panel.json');
 const FUN = path.join(HOME, '.local', 'bin', 'fun');
 const TEST_RE = /\b(test|tests|pytest|jest|vitest|mocha|unittest|spec|flutter test|go test|cargo test|npm t)\b/i;
 const FACES = {
@@ -34,16 +35,16 @@ function render() {
   item.backgroundColor = undefined;
   let face = errors > 0 ? 'wow' : 'happy';
   if (panel && panel.mood === 'focus') face = 'focus';
-  let tail = 'Ricky';
+  let tail = 'Wibblet';
   if (panel) {
     const done = panel.quests.filter(q => q.done).length;
-    tail = `Ricky Lv ${panel.level} ⭐${done}/${panel.quests.length}`;
+    tail = `${panel.name || 'Wibblet'} Lv ${panel.level} ⭐${done}/${panel.quests.length}`;
   }
   item.text = `${FACES[face]} ${tail}${errors ? ` · ${errors} 🐛` : ''}`;
   item.tooltip = new vscode.MarkdownString(panel
     ? `**💙 ${panel.name}** · Level ${panel.level} ${panel.rank}\n\n${panel.into}/${panel.need} XP · 🔥 ${panel.streak} day streak\n\n` +
-      panel.quests.map(q => `${q.done ? '✅' : q.icon} ${q.name}`).join('\n\n') + '\n\n_Click for Ricky\'s menu_'
-    : 'Ricky (Funbox) · click for menu');
+      panel.quests.map(q => `${q.done ? '✅' : q.icon} ${q.name}`).join('\n\n') + '\n\n_Click for the menu_'
+    : 'Wibblet · click for menu');
 }
 
 function react(face, text, secs = 5, bad = false, desktop = null) {
@@ -53,9 +54,9 @@ function react(face, text, secs = 5, bad = false, desktop = null) {
   setTimeout(render, secs * 1000 + 50);
   if (desktop && vscode.workspace.getConfiguration('ricky').get('desktopReactions')) {
     let token = '';
-    try { token = fs.readFileSync(path.join(os.homedir(), '.funbox', 'secrets', 'api.token'), 'utf8').trim(); } catch (e) {}
+    try { token = fs.readFileSync(path.join(os.homedir(), '.wibblet', 'secrets', 'api.token'), 'utf8').trim(); } catch (e) {}
     const req = http.request({ host: '127.0.0.1', port: 7777, method: 'POST', path: `/api/react/${desktop}`,
-                               timeout: 1500, headers: { 'X-Funbox-Token': token } });
+                               timeout: 1500, headers: { 'X-Wibblet-Token': token } });
     req.on('error', () => {});
     req.end();
   }
@@ -71,7 +72,7 @@ function countErrors() {
 function onDiagnostics() {
   const n = countErrors();
   if (n > errors && n - errors >= 1 && Date.now() > reactUntil)
-    react('wow', n === 1 ? 'Ricky gasps: an error!' : `Ricky gasps: ${n} errors!`, 3, true);
+    react('wow', n === 1 ? `${who()} gasps: an error!` : `${who()} gasps: ${n} errors!`, 3, true);
   else if (n === 0 && errors > 0)
     react('party', 'All clean! No errors ✨', 4);
   errors = n;
@@ -93,7 +94,7 @@ function watchGit(context) {
         const now = repo.state.HEAD && repo.state.HEAD.commit;
         if (now && head && now !== head && now !== lastCommit) {
           lastCommit = now;
-          react('dance', 'Commit! Ricky is dancing 🕺', 6, false, 'commit');
+          react('dance', `Commit! ${who()} is dancing 🕺`, 6, false, 'commit');
         }
         head = now;
       }));
@@ -107,7 +108,7 @@ function watchGit(context) {
 
 function activate(context) {
   item = vscode.window.createStatusBarItem('ricky.buddy', vscode.StatusBarAlignment.Left, -100);
-  item.name = 'Ricky Buddy';
+  item.name = 'Wibblet Buddy';
   item.command = 'ricky.menu';
   item.show();
   context.subscriptions.push(item);
@@ -139,21 +140,21 @@ function activate(context) {
     vscode.commands.registerCommand('ricky.focus', () => { fun('focus'); react('focus', 'Focus mode! 🎯', 4); }),
     vscode.commands.registerCommand('ricky.menu', async () => {
       const pick = await vscode.window.showQuickPick([
-        { label: '💬 Chat with Ricky', id: 'chat' },
+        { label: `💬 Chat with ${who()}`, id: 'chat' },
         { label: '🎯 Start / stop a 25 min focus', id: 'focus' },
-        { label: '📖 Ricky\'s story', id: 'story' },
-        { label: '🎨 Use the Rickyland Dark theme', id: 'theme' },
-        { label: '🏠 Open the Funbox start page', id: 'page' },
-      ], { placeHolder: 'What should Ricky do? 💙' });
+        { label: '📖 The story so far', id: 'story' },
+        { label: '🎨 Use the Wibblet Land Dark theme', id: 'theme' },
+        { label: '🏠 Open the Wibblet start page', id: 'page' },
+      ], { placeHolder: `What should ${who()} do? 💙` });
       if (!pick) return;
       if (pick.id === 'theme')
-        return vscode.workspace.getConfiguration('workbench').update('colorTheme', 'Rickyland Dark', vscode.ConfigurationTarget.Global);
+        return vscode.workspace.getConfiguration('workbench').update('colorTheme', 'Wibblet Land Dark', vscode.ConfigurationTarget.Global);
       if (pick.id === 'page') return vscode.env.openExternal(vscode.Uri.parse('http://127.0.0.1:7777'));
       if (pick.id === 'focus') return vscode.commands.executeCommand('ricky.focus');
       fun(pick.id);
     }),
   );
-  setTimeout(() => react('party', 'Hi! Ricky is here 💙', 4), 1500);
+  setTimeout(() => react('party', `Hi! ${who()} is here 💙`, 4), 1500);
 }
 
 function deactivate() {}

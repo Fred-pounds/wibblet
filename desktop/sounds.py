@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthesizes Funbox's little sound effects as WAV files. Usage: sounds.py OUTDIR"""
+"""Synthesizes Wibblet's little sound effects as WAV files. Usage: sounds.py OUTDIR"""
 import math
 import os
 import random

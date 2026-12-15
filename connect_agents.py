@@ -26,10 +26,13 @@ import shutil
 import subprocess
 import sys
 
-APP = os.environ.get("FUNBOX_APP") or os.path.expanduser("~/.funbox/app")
+APP = os.environ.get("WIBBLET_APP") or os.path.expanduser("~/.wibblet/app")
 HOOK = f"python3 {APP}/agent_hook.py"
 OLD_HOOK = f"python3 {APP}/claude_hook.py"
 MCP = ["python3", f"{APP}/ricky_mcp.py"]
+NAME = "wibblet"           # what agents call the tools (mcp__wibblet__add_todos ...)
+OLD_NAMES = ("ricky",)     # from when the project was called Funbox: removed on sight
+OURS = re.compile(r"python3 \S*/\.(?:wibblet|funbox)/app/(?:agent|claude)_hook\.py")
 H = os.path.expanduser
 
 
@@ -43,9 +46,9 @@ def load(path):
 
 def save(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    if os.path.exists(path) and not os.path.exists(path + ".before-ricky"):
-        shutil.copy2(path, path + ".before-ricky")
-    tmp = path + ".ricky-tmp"
+    if os.path.exists(path) and not any(os.path.exists(path + b) for b in (".before-wibblet", ".before-ricky")):
+        shutil.copy2(path, path + ".before-wibblet")
+    tmp = path + ".wibblet-tmp"
     with open(tmp, "w") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
         f.write("\n")
@@ -53,7 +56,8 @@ def save(path, data):
 
 
 def ours(group):
-    return any(str(h.get("command", "")).startswith((HOOK, OLD_HOOK)) for h in group.get("hooks", []))
+    return any(str(h.get("command", "")).startswith((HOOK, OLD_HOOK)) or OURS.match(str(h.get("command", "")))
+               for h in group.get("hooks", []))
 
 
 def set_hooks(path, agent, events, undo, entry):
@@ -84,9 +88,10 @@ def set_mcp_json(path, undo):
         return
     d = load(path)
     servers = d.setdefault("mcpServers", {})
-    servers.pop("ricky", None)
+    for n in (NAME, *OLD_NAMES):
+        servers.pop(n, None)
     if not undo:
-        servers["ricky"] = {"command": MCP[0], "args": MCP[1:]}
+        servers[NAME] = {"command": MCP[0], "args": MCP[1:]}
     if not servers:
         d.pop("mcpServers")
     save(path, d)
@@ -105,8 +110,9 @@ def claude(undo):
                       undo, {"timeout": 5})]
     cli = shutil.which("claude") or H("~/.local/bin/claude")
     if os.path.exists(cli):
-        run_cli([cli, "mcp", "remove", "--scope", "user", "ricky"])
-        if undo or run_cli([cli, "mcp", "add", "--scope", "user", "ricky", "--", *MCP]).returncode == 0:
+        for n in (NAME, *OLD_NAMES):
+            run_cli([cli, "mcp", "remove", "--scope", "user", n])
+        if undo or run_cli([cli, "mcp", "add", "--scope", "user", NAME, "--", *MCP]).returncode == 0:
             done.append("MCP (Claude Code)")
     desktop = H("~/.config/Claude/claude_desktop_config.json")
     if os.path.exists(desktop):
@@ -119,8 +125,9 @@ def codex(undo):
     done = [set_hooks(H("~/.codex/hooks.json"), "codex", ("UserPromptSubmit", "Stop"), undo, {"timeout": 5})]
     cli = shutil.which("codex")
     if cli:
-        run_cli([cli, "mcp", "remove", "ricky"])
-        if undo or run_cli([cli, "mcp", "add", "ricky", "--", *MCP]).returncode == 0:
+        for n in (NAME, *OLD_NAMES):
+            run_cli([cli, "mcp", "remove", n])
+        if undo or run_cli([cli, "mcp", "add", NAME, "--", *MCP]).returncode == 0:
             done.append("MCP")
     if not undo:
         done.append("Codex asks you to trust new hooks the first time: say yes")
@@ -131,7 +138,7 @@ def gemini(undo):
     path = H("~/.gemini/settings.json")
     # Gemini wants JSON on stdout (agent_hook prints {}) and timeouts in milliseconds
     done = [set_hooks(path, "gemini", ("BeforeAgent", "AfterAgent", "Notification"), undo,
-                      {"name": "ricky", "timeout": 5000})]
+                      {"name": NAME, "timeout": 5000})]
     set_mcp_json(path, undo)
     return done + ["MCP"]
 
@@ -157,15 +164,15 @@ def status():
             codex_cfg = f.read()
     except OSError:
         pass
-    claude_mcp = "ricky" in load(H("~/.claude.json")).get("mcpServers", {}) or \
-        "ricky" in load(H("~/.config/Claude/claude_desktop_config.json")).get("mcpServers", {})
+    claude_mcp = NAME in load(H("~/.claude.json")).get("mcpServers", {}) or \
+        NAME in load(H("~/.config/Claude/claude_desktop_config.json")).get("mcpServers", {})
     return {
         "claude": {"hooks": has_hooks(H("~/.claude/settings.json")), "mcp": claude_mcp},
         "codex": {"hooks": has_hooks(H("~/.codex/hooks.json")),
                   "mcp": bool(re.search(r"^\[mcp_servers\.\"?ricky\"?\]", codex_cfg, re.M))},
         "gemini": {"hooks": has_hooks(H("~/.gemini/settings.json")),
-                   "mcp": "ricky" in load(H("~/.gemini/settings.json")).get("mcpServers", {})},
-        "cursor": {"hooks": False, "mcp": "ricky" in load(H("~/.cursor/mcp.json")).get("mcpServers", {})},
+                   "mcp": NAME in load(H("~/.gemini/settings.json")).get("mcpServers", {})},
+        "cursor": {"hooks": False, "mcp": NAME in load(H("~/.cursor/mcp.json")).get("mcpServers", {})},
     }
 
 

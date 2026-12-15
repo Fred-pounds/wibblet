@@ -334,7 +334,7 @@ class TodayWidget(Widget):
         lbl = Gtk.Label(xalign=0)
         lbl.set_markup("In Google Calendar: <b>Settings → your calendar → Integrate calendar</b>,\n"
                        "copy the <b>Secret address in iCal format</b> and paste it here.\n"
-                       "<small>It stays on this laptop (in ~/.funbox/settings.json).</small>")
+                       "<small>It stays on this laptop (in ~/.wibblet/settings.json).</small>")
         entry = Gtk.Entry(placeholder_text="https://calendar.google.com/calendar/ical/.../basic.ics")
         entry.set_width_chars(60)
         box.add(lbl)

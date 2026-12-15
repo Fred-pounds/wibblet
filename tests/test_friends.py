@@ -5,7 +5,7 @@ import time
 import urllib.error
 import urllib.request
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import friends
 
 
@@ -17,7 +17,7 @@ def free_port():
     return port
 
 
-class TestFriends(FunboxTest):
+class TestFriends(WibbletTest):
     def setUp(self):
         super().setUp()
         friends._Handler.last.clear()

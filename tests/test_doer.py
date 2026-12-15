@@ -5,15 +5,15 @@ import shutil
 import tempfile
 from unittest import mock
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 import core
 import doer
 
 
-class DoerTest(FunboxTest):
+class DoerTest(WibbletTest):
     def setUp(self):
         super().setUp()
-        self.home = os.path.realpath(tempfile.mkdtemp(prefix="funbox-doer-"))
+        self.home = os.path.realpath(tempfile.mkdtemp(prefix="wibblet-doer-"))
         self.addCleanup(shutil.rmtree, self.home, True)
         p = mock.patch.dict(os.environ, {"HOME": self.home, "XDG_DATA_HOME": os.path.join(self.home, ".local/share")})
         p.start()
@@ -38,7 +38,7 @@ class TestFence(DoerTest):
     def test_inside_home_only_and_no_secrets(self):
         self.assertEqual(doer.fenced("~/Documents/notes.txt"), self.at("Documents/notes.txt"))
         self.assertEqual(doer.fenced("Documents"), self.at("Documents"))
-        for bad in ("/etc/passwd", "~/.ssh/id_rsa", "~/.ssh", "~/Documents/api_token.txt", "~/../", "~/.funbox"):
+        for bad in ("/etc/passwd", "~/.ssh/id_rsa", "~/.ssh", "~/Documents/api_token.txt", "~/../", "~/.wibblet"):
             with self.assertRaises(doer.Refused, msg=bad):
                 doer.fenced(bad, must_exist=False)
 

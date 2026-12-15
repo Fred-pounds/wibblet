@@ -4,7 +4,7 @@ import sys
 import unittest
 import zipfile
 
-from tests.base import FunboxTest
+from tests.base import WibbletTest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "packaging"))
@@ -12,7 +12,7 @@ import build  # noqa: E402
 import launcher  # noqa: E402
 
 
-class TestLauncher(FunboxTest):
+class TestLauncher(WibbletTest):
     def test_versions(self):
         v = launcher.version_tuple
         self.assertGreater(v("1.0.10"), v("1.0.9"))
@@ -54,8 +54,8 @@ class TestBuild(unittest.TestCase):
             build.DIST = old
         z = zipfile.ZipFile(path)
         names = z.namelist()
-        self.assertIn("funbox_ricky/tree/launcher.py", names)
-        self.assertIn("funbox = funbox_ricky:main", z.read("funbox_ricky-9.9.9.dist-info/entry_points.txt").decode())
-        mode = z.getinfo("funbox_ricky/tree/install.sh").external_attr >> 16
+        self.assertIn("wibblet/tree/launcher.py", names)
+        self.assertIn("wibblet = wibblet:main", z.read("wibblet-9.9.9.dist-info/entry_points.txt").decode())
+        mode = z.getinfo("wibblet/tree/install.sh").external_attr >> 16
         self.assertTrue(mode & 0o111)
-        self.assertEqual(len(z.read("funbox_ricky-9.9.9.dist-info/RECORD").decode().strip().split("\n")), len(names))
+        self.assertEqual(len(z.read("wibblet-9.9.9.dist-info/RECORD").decode().strip().split("\n")), len(names))
