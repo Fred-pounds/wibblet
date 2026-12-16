@@ -5,8 +5,8 @@ import os
 from unittest import mock
 
 from tests.base import WibbletTest
-import core
-import review
+from wibblet import core
+from wibblet import review
 
 
 class TestReview(WibbletTest):
@@ -47,7 +47,7 @@ class TestReview(WibbletTest):
         self.assertIn("2h 00m coding", text)
 
     def test_brain_write_up_and_fallback(self):
-        import brain
+        from wibblet.ai import brain
         good = {"title": "A solid week", "story": "You smashed it.", "went_well": ["db done"] * 9,
                 "slipped": [], "suggestion": "Call the bank Monday", "todo": "Call the bank"}
         with mock.patch.object(brain, "connected", return_value=True), \

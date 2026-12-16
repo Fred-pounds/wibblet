@@ -3,8 +3,8 @@ import datetime
 from unittest import mock
 
 from tests.base import WibbletTest
-import core
-import study
+from wibblet import core
+from wibblet import study
 
 D = datetime.date
 
@@ -79,7 +79,7 @@ class TestPlans(WibbletTest):
             study.make("Chem", "someday maybe", ["Acids"])
 
     def test_suggest_topics_uses_the_brain(self):
-        import brain
+        from wibblet.ai import brain
         with mock.patch.object(brain, "generate", return_value={"topics": ["Limits", " Derivatives ", ""]}):
             self.assertEqual(study.suggest_topics("Calculus"), ["Limits", "Derivatives"])
         with mock.patch.object(brain, "generate", return_value={}), self.assertRaises(brain.BrainError):

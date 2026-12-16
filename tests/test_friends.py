@@ -6,7 +6,7 @@ import urllib.error
 import urllib.request
 
 from tests.base import WibbletTest
-import friends
+from wibblet import friends
 
 
 def free_port():

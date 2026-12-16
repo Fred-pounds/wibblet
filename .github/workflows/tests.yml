@@ -19,7 +19,7 @@ jobs:
       - name: Check shell scripts parse
         run: for f in install.sh uninstall.sh desktop/*.sh system/*.sh; do bash -n "$f"; done
 
-      - name: Look for undefined names
+      - name: Look for undefined names and unused imports
         run: python3 tools/check_names.py $(git ls-files '*.py')
 
       - name: Run the tests (under a virtual screen)

@@ -94,13 +94,13 @@ if __name__ == "__main__":
     frames = int(os.environ.get("FRAMES", "1"))
     from gi.repository import GLib
     if what == "widgets":
-        import ui  # noqa: F401
-        from ui import manager
+        import wibblet.widgets  # noqa: F401
+        from wibblet.widgets import manager
         GLib.timeout_add(int(wait * 1000), lambda: GLib.timeout_add(120, dump("w", out, frames)) and False)
         manager.main()
     else:
-        import ricky  # noqa: F401
-        from ricky import pet
+        import wibblet.pet  # noqa: F401
+        from wibblet.pet import pet
         GLib.timeout_add(int(wait * 1000), lambda: GLib.timeout_add(int(os.environ.get("GAP", "120")),
                                                                     dump("p", out, frames)) and False)
         pet.main()

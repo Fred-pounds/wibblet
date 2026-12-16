@@ -14,7 +14,7 @@ import sys
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import agents  # noqa: E402
+from wibblet import agents  # noqa: E402
 
 START = {"userpromptsubmit", "beforeagent", "beforesubmitprompt"}
 DONE = {"stop", "afteragent"}

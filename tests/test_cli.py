@@ -5,7 +5,7 @@ from unittest import mock
 
 from tests.base import WibbletTest
 
-import core
+from wibblet import core
 import fun
 
 

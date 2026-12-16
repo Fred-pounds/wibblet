@@ -9,9 +9,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest import mock
 
 from tests.base import WibbletTest
-import brain
-import core
-import providers
+from wibblet.ai import brain
+from wibblet import core
+from wibblet.ai import providers
 
 
 class Fake(BaseHTTPRequestHandler):

@@ -7,7 +7,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-import core  # noqa: E402
+from wibblet import core  # noqa: E402
 
 ROUND = 60
 BASKET = "\\___/"

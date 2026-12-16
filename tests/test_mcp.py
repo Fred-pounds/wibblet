@@ -6,7 +6,7 @@ import sys
 
 from tests import ROOT
 from tests.base import WibbletTest
-import core
+from wibblet import core
 
 
 class TestMcpServer(WibbletTest):

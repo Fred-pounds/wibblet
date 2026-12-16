@@ -3,7 +3,7 @@ import os
 from unittest import mock
 
 from tests.base import WibbletTest
-from ricky import sensors
+from wibblet.pet import sensors
 
 
 class TestSensors(WibbletTest):

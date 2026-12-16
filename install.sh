@@ -76,8 +76,20 @@ rank() { case "$1" in pet) echo 1 ;; widgets) echo 2 ;; full) echo 3 ;; *) echo 
 
 # ---------------------------------------------------------------- Ricky (every choice)
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
-# every top-level module is part of the app, so new ones are never forgotten here
-cp -r "$SRC"/*.py "$SRC"/wibblet.bash "$SRC"/startpage "$SRC"/ui "$SRC"/ricky \
+# Since 1.1 the code lives in the wibblet/ package. Older installs have it loose in $APP: put those copies
+# in the Trash (or a dated folder without one) so a stale file can never be imported by mistake.
+OLD_LAYOUT=""
+for old in core characters plugins friends phone review study sorter world writing agents gallery_sync \
+           voice voice_dsp brain providers doer; do
+  [ -f "$APP/$old.py" ] && OLD_LAYOUT="$OLD_LAYOUT $APP/$old.py"
+done
+for old in ricky ui; do [ -d "$APP/$old" ] && OLD_LAYOUT="$OLD_LAYOUT $APP/$old"; done
+if [ -n "$OLD_LAYOUT" ]; then
+  # shellcheck disable=SC2086  # a list of paths without spaces, split on purpose
+  gio trash $OLD_LAYOUT 2>/dev/null || { KEEP="$HOME/.wibblet/old-app-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$KEEP" && mv $OLD_LAYOUT "$KEEP/"; }
+fi
+# the programs you run sit at the top; everything they import is in wibblet/
+cp -r "$SRC"/*.py "$SRC"/wibblet "$SRC"/wibblet.bash "$SRC"/startpage \
   "$SRC"/uninstall.sh "$SRC"/VERSION "$APP/"
 chmod +x "$APP"/*.sh "$APP"/*.py 2>/dev/null || true  # a wheel or zip may not keep the executable bits
 chmod +x "$APP/uninstall.sh"
@@ -85,7 +97,7 @@ chmod +x "$APP/uninstall.sh"
 mkdir -p "$HOME/.wibblet/desktop" && cp "$SRC"/desktop/*.py "$SRC"/desktop/*.sh "$HOME/.wibblet/desktop/"
 chmod +x "$HOME"/.wibblet/desktop/*.sh 2>/dev/null || true
 echo "$MODE" > "$MODE_FILE"
-python3 -c "import sys; sys.path.insert(0, '$APP'); import core; core.set_setting('install_mode', '$MODE'); core.api_token()"
+python3 -c "import sys; sys.path.insert(0, '$APP'); from wibblet import core; core.set_setting('install_mode', '$MODE'); core.api_token()"
 
 cat > "$HOME/.local/bin/fun" <<EOF
 #!/usr/bin/env bash
@@ -196,7 +208,7 @@ fi
 if [ -n "$REHOOK" ]; then
   python3 "$APP/connect_agents.py" $REHOOK >/dev/null 2>&1 && echo "🤖 Reconnected your agents:$REHOOK"
 fi
-[ -n "$REKEY" ] && (cd "$APP" && python3 -c "import voice; voice.set_hotkey(True)") >/dev/null 2>&1
+[ -n "$REKEY" ] && (cd "$APP" && python3 -c "from wibblet import voice; voice.set_hotkey(True)") >/dev/null 2>&1
 
 case "$MODE" in
   pet) echo "✨ Your wibblet is on your desktop (your desktop is otherwise unchanged)." ;;

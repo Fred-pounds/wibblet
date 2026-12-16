@@ -14,13 +14,13 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import core  # noqa: E402
+from wibblet import core  # noqa: E402
 
 VERSION = core.VERSION
 PET_URL = os.environ.get("WIBBLET_PET_URL", "http://127.0.0.1:7777")  # Ricky's local server
 def _named(text):
     """Agents should call the pet by the name its owner gave it."""
-    import characters
+    from wibblet import characters
     return characters.named(text)
 
 
@@ -81,7 +81,7 @@ def t_get_my_day(_args):
     except (OSError, ValueError):
         pass
     try:
-        import study
+        from wibblet import study
         for p in study.plans():
             s = study.status(p)
             lines.append(f"\nStudy plan: {p['name']} on {p['date']}: {s['done']}/{s['total']} sessions done"
@@ -165,7 +165,7 @@ def t_notify_me(args):
 
 
 def t_make_study_plan(args):
-    import study
+    from wibblet import study
     name = str(args.get("name", "")).strip()
     topics = [str(t) for t in args.get("topics") or []]
     date = args.get("date") or study.deadline_date(name)
@@ -185,7 +185,7 @@ def t_make_study_plan(args):
 
 
 def t_get_week_review(args):
-    import review
+    from wibblet import review
     r = review.make() if args.get("fresh") else review.latest()
     if not r:
         r = review.make()

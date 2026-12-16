@@ -10,7 +10,7 @@ from unittest import mock
 
 from tests.base import WibbletTest
 import agent_hook
-import agents
+from wibblet import agents
 import connect_agents
 
 

@@ -10,8 +10,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
 from tests.base import WibbletTest
-import core
-import voice
+from wibblet import core
+from wibblet import voice
 
 
 def tone(secs, amp=6000):
@@ -135,7 +135,7 @@ class TestVoice(WibbletTest):
         threading.Thread(target=srv.serve_forever, daemon=True).start()
         self.addCleanup(srv.server_close)
         self.addCleanup(srv.shutdown)
-        import providers
+        from wibblet.ai import providers
         providers.save_key("groq", "gsk_abcdefghijklmnopqrstuvwxyz")
         core.set_setting("brain_provider", "groq")
         url = f"http://127.0.0.1:{srv.server_port}/v1"

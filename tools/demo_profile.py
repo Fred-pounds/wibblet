@@ -15,7 +15,7 @@ HOME = os.environ.get("WIBBLET_HOME")
 if not HOME or os.path.realpath(HOME) == os.path.realpath(os.path.expanduser("~/.wibblet")):
     sys.exit("Set WIBBLET_HOME to a throwaway folder (not ~/.wibblet).")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import core  # noqa: E402
+from wibblet import core  # noqa: E402
 
 today = datetime.date.today()
 os.makedirs(HOME, exist_ok=True)
@@ -56,7 +56,7 @@ with open(os.path.join(HOME, "chat.json"), "w") as f:
                          "starts Saturday. Want me to put study blocks on your to-do list?"],
                ["user", "yes please"],
                ["model", "Done! Three study blocks are on your list. I'll cheer for every one ✅"]], f)
-import agents  # noqa: E402  (some AI agents at work, for the agent board)
+from wibblet import agents  # noqa: E402  (some AI agents at work, for the agent board)
 now = time.time()
 for agent, sid, what, cwd, start, end in [
         ("claude", "d1", "Add password reset to the login page", "/demo/campus-app", 540, None),

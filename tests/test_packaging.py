@@ -20,15 +20,15 @@ class TestLauncher(WibbletTest):
         self.assertEqual(v("1.0.0rc1"), (1, 0, 1))
 
     def test_bundled_version_matches(self):
-        import core
+        from wibblet import core
         self.assertEqual(launcher.bundled(), core.VERSION)
 
 
 class TestBuild(unittest.TestCase):
     def test_file_list(self):
         fs = build.files()
-        for must in ("launcher.py", "install.sh", "uninstall.sh", "VERSION", "pet.py", "phone.py",
-                     "ricky/__init__.py", "desktop/ricky_art.py"):
+        for must in ("launcher.py", "install.sh", "uninstall.sh", "VERSION", "pet.py", "wibblet/phone.py",
+                     "wibblet/pet/__init__.py", "desktop/ricky_art.py"):
             self.assertIn(must, fs)
         for f in fs:
             self.assertFalse(f.startswith(("tests/", "tools/", "dist/", ".github/", "secrets/")), f)

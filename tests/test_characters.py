@@ -2,8 +2,8 @@
 from unittest import mock
 
 from tests.base import WibbletTest
-import characters
-import core
+from wibblet import characters
+from wibblet import core
 
 
 class TestCharacters(WibbletTest):
@@ -44,7 +44,7 @@ class TestCharacters(WibbletTest):
         self.assertEqual(core.public_state()["pet_name"], "Pip")
 
     def test_brain_hears_the_name(self):
-        import brain
+        from wibblet.ai import brain
         characters.choose(kind="frog", name="Kermie")
         self.assertIn("You are Kermie, a tiny round green cartoon frog", characters.named(brain.persona()))
 
@@ -54,8 +54,8 @@ class TestCharacters(WibbletTest):
 
     def test_every_kind_draws(self):
         import cairo
-        import ricky  # noqa: F401
-        from ricky.pick_ui import Preview
+        import wibblet.pet  # noqa: F401
+        from wibblet.pet.pick_ui import Preview
         im = cairo.ImageSurface(cairo.FORMAT_ARGB32, 130, 150)
         for k in characters.ORDER:
             for unl in ((), ("shades", "crown", "sparkles")):

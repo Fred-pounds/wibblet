@@ -611,7 +611,7 @@ def apply_scene(place=None):
     dark = st.get("dark", True)  # dark mode: the cosy night scene all day (easy on the eyes)
     if place is None:
         sys.path.insert(0, os.path.join(home, "app"))
-        import core
+        from wibblet import core
         place = core.current_place()
     d = os.path.join(home, "desktop")
     if theme == "classic" and place == "meadow":

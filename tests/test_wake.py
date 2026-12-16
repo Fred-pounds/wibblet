@@ -8,9 +8,9 @@ from unittest import mock
 
 from tests.base import WibbletTest
 from tests.test_voice import quiet, tone
-import core
-import voice
-import voice_dsp
+from wibblet import core
+from wibblet import voice
+from wibblet import voice_dsp
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import wake_listener  # noqa: E402
@@ -67,8 +67,8 @@ class TestWakeWord(WibbletTest):
         self.assertAlmostEqual(out[0], 1.2 + 0.3 + wake_listener.END_QUIET, delta=0.25)
 
     def test_pet_acts_on_a_wake(self):
-        import ricky  # noqa: F401
-        from ricky import voice_ui
+        import wibblet.pet  # noqa: F401
+        from wibblet.pet import voice_ui
         pet = mock.Mock(recording=None, mode="idle")
         w = voice_ui.Wake(pet)
         w.on_message({"wake": True, "text": "remind me to water the plants tomorrow"})
@@ -86,8 +86,8 @@ class TestWakeWord(WibbletTest):
             self.assertEqual(listen.call_count, 1)
 
     def test_supervisor_runs_only_when_on(self):
-        import ricky  # noqa: F401
-        from ricky import voice_ui
+        import wibblet.pet  # noqa: F401
+        from wibblet.pet import voice_ui
         pet = mock.Mock(recording=None, mode="idle")
         w = voice_ui.Wake(pet)
         fake = [sys.executable, "-c", "import time, json; print(json.dumps({'ready': True}), flush=True); time.sleep(30)"]

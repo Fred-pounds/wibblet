@@ -2,7 +2,7 @@ import os
 import time
 
 from tests.base import WibbletTest
-import sorter
+from wibblet import sorter
 
 
 def make(name, age=600):

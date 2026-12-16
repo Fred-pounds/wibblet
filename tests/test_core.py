@@ -2,7 +2,7 @@ import datetime
 import unittest
 
 from tests.base import WibbletTest
-import core
+from wibblet import core
 
 TODAY = datetime.date.today()
 

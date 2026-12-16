@@ -48,8 +48,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-import core  # noqa: E402
-import characters  # noqa: E402
+from wibblet import core  # noqa: E402
+from wibblet import characters  # noqa: E402
 _print = print
 
 
@@ -159,7 +159,7 @@ def greet():
 def voice_cmd(args):
     """fun voice [status | setup [tiny|base|small] | wake on|off | hotkey on|off | cloud on|off | speak on|off |
            engine auto|local|cloud | test]"""
-    import voice
+    from wibblet import voice
     a = args[0] if args else "status"
     onoff = args[1] if len(args) > 1 else ""
     if a == "setup":
@@ -186,7 +186,7 @@ def voice_cmd(args):
             print("  The wake word runs offline only. Get the offline engine first:  fun voice setup")
             return
         voice.save(wake=onoff == "on")
-        import characters
+        from wibblet import characters
         print(f"  👂 Wake word {onoff}." + (f" Say “Hey {characters.name()}” any time (your pet must be running)."
                                           if onoff == "on" else ""))
         if onoff == "on":
@@ -245,7 +245,7 @@ def voice_cmd(args):
                                      or "not set up yet:  fun voice setup   (or: fun voice cloud on)"))
     print(f"     engine: {c['engine']}   cloud allowed: {'yes' if c['cloud'] else 'no'}   "
           f"read replies aloud: {'yes' if c['speak'] else 'no'}   model: {c['model']}")
-    import characters
+    from wibblet import characters
     print(f"     Wake word “Hey {characters.name()}”: {'on' if c['wake'] else 'off'}  (fun voice wake on|off)   "
           f"Shortcut Super+Alt+R: {'on' if voice.hotkey_on() else 'off'}  (fun voice hotkey on|off)")
     print("     Or right-click your pet → 🎤 Talk to me, or  fun listen")
@@ -253,7 +253,7 @@ def voice_cmd(args):
 
 def pet_cmd(args):
     """fun pet [<kind>] [name <name...>] [colour natural|bubblegum|rainbow]"""
-    import characters
+    from wibblet import characters
     try:
         if args and args[0] in characters.CHARACTERS:
             characters.choose(kind=args.pop(0))
@@ -280,7 +280,7 @@ def pet_cmd(args):
 def phone_cmd(args):
     """fun phone [setup [--server URL] | test | on | off | details on|off | away on|off | token | new]"""
     import getpass
-    import phone
+    from wibblet import phone
     sub = args[0] if args else "status"
     val = args[1] if len(args) > 1 else ""
     try:
@@ -337,7 +337,7 @@ def phone_cmd(args):
 
 def review_cmd(args):
     """fun review: the latest week in review · fun review now: write one for the last 7 days"""
-    import review
+    from wibblet import review
     if args[:1] == ["now"]:
         print("  📜 Looking back at your week…")
         r = review.make()
@@ -354,7 +354,7 @@ def review_cmd(args):
 def study_cmd(args):
     """fun study · plan NAME [--date D] [--topics "a, b"] [--daily MIN] · show NAME · replan NAME · drop NAME"""
     import datetime as dt
-    import study
+    from wibblet import study
     sub = args[0] if args else "list"
 
     def opt(flag, default=None):
@@ -426,8 +426,8 @@ def study_cmd(args):
 
 def do_cmd(goal):
     """fun do "find my database assignment and move it to School" """
-    import brain
-    import doer
+    from wibblet.ai import brain
+    from wibblet.ai import doer
     if not goal.strip():
         print('  🐾 Tell me what to do:  fun do "find my CV and open it"')
         return
@@ -458,7 +458,7 @@ def do_cmd(goal):
 def undo_cmd(args):
     """fun undo  (the last job Ricky did)  ·  fun undo list"""
     import datetime as dt
-    import doer
+    from wibblet.ai import doer
     if args and args[0] == "list":
         js = doer.jobs()[:10]
         if not js:
@@ -479,7 +479,7 @@ def undo_cmd(args):
 
 def agents_cmd(args):
     """fun agents [connect|disconnect [NAMES] | status | clear]"""
-    import agents
+    from wibblet import agents
     import connect_agents
     sub = args[0] if args else "board"
     if sub == "connect":
@@ -514,7 +514,7 @@ def agents_cmd(args):
 def plugins_cmd(args):
     """fun plugins [add FOLDER | on NAME | off NAME | remove NAME]"""
     import shutil
-    import plugins
+    from wibblet import plugins
     sub = args[0] if args else "list"
     if sub == "list":
         names, on = plugins.available(), plugins.enabled()
@@ -571,8 +571,8 @@ def plugins_cmd(args):
 def brain_cmd(args):
     """fun brain [use P [--model M] [--url U] [--new-key] | model M | test | on | off | forget]"""
     import getpass
-    import brain
-    import providers
+    from wibblet.ai import brain
+    from wibblet.ai import providers
     sub = args[0] if args else "status"
     p = providers.current()
     if sub == "status":
@@ -780,7 +780,7 @@ def dark_cmd(args):
 
 
 def tidy_cmd(args):
-    import sorter
+    from wibblet import sorter
     sub = arg(args, 0, "status")
     if sub == "undo":
         n = sorter.undo()
@@ -811,7 +811,7 @@ def tidy_cmd(args):
 
 
 def journal_cmd(args):
-    import brain
+    from wibblet.ai import brain
     if arg(args, 0) in ("on", "off"):
         core.set_setting("journal", args[0] == "on")
         print(f"  📝 Evening question is {args[0].upper()}.")
@@ -875,7 +875,7 @@ def todo_cmd(args):
 
 
 def friends_cmd(args):
-    import friends
+    from wibblet import friends
     sub = arg(args, 0, "status")
     if sub == "on":
         c = friends.code() or friends.set_code()
@@ -905,7 +905,7 @@ def friends_cmd(args):
 
 
 def visit_cmd(args):
-    import friends
+    from wibblet import friends
     if not args:
         print('  Usage: fun visit 192.168.1.23 "Hi from my desktop!"')
         return
@@ -930,7 +930,7 @@ def chat_cmd(args):
 
 
 def ask_cmd(args):
-    import brain
+    from wibblet.ai import brain
     msg = " ".join(args).strip()
     if not msg:
         print('  Usage: fun ask "what should I focus on today?"')
@@ -946,7 +946,7 @@ def ask_cmd(args):
 
 
 def write_cmd(args):
-    import writing
+    from wibblet import writing
     if arg(args, 0) == "nudge" and arg(args, 1) in ("on", "off"):
         writing.set_prefs(nudge=args[1] == "on")
         print(f"  ✍️  Evening writing nudge {'on 🌙' if args[1] == 'on' else 'off'}")

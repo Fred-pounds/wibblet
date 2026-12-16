@@ -4,7 +4,7 @@ import unittest
 
 from tests import _TMP  # noqa: F401  (sets up the throwaway folders first)
 
-import core
+from wibblet import core
 
 
 class WibbletTest(unittest.TestCase):

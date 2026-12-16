@@ -3,13 +3,13 @@
 Clock, quick launch, quests, laptop health, now playing, sticky note, and butterflies.
 Drag a widget by its title bar. Right-click any widget for options.
 
-The code lives in the ui/ package; this file just starts it."""
+The code lives in wibblet/widgets/; this file just starts it."""
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-from ui.manager import main  # noqa: E402
+from wibblet.widgets.manager import main  # noqa: E402
 
 if __name__ == "__main__":
     main()

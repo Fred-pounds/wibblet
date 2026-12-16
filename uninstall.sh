@@ -56,7 +56,7 @@ if has pet; then
   [ -f "$APP/connect_agents.py" ] || { [ -f "$APP/connect_claude.py" ] && python3 "$APP/connect_claude.py" --undo >/dev/null 2>&1; }
   pkill -f "^(/usr/bin/)?python3 $APP/pet.py$" 2>/dev/null
   pkill -f "$APP/wake_listener.py" 2>/dev/null                                    # the wake-word listener
-  [ -f "$APP/voice.py" ] && (cd "$APP" && python3 -c "import voice; voice.set_hotkey(False)") >/dev/null 2>&1
+  [ -f "$APP/wibblet/voice.py" ] && (cd "$APP" && python3 -c "from wibblet import voice; voice.set_hotkey(False)") >/dev/null 2>&1
   rm -f "$HOME/.local/bin/fun" "$HOME/.local/bin/fun-pet" "$HOME/.config/autostart/wibblet-pet.desktop"
   gnome-extensions disable wibblet-tracker@wibblet.local 2>/dev/null
   rm -rf "$HOME/.local/share/gnome-shell/extensions/wibblet-tracker@wibblet.local"

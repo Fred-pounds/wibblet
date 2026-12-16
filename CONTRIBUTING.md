@@ -33,9 +33,14 @@ For README pictures, use `tools/demo_profile.py` and `tools/shoot.py` in a neste
 
 ## Where things live
 
-See the table in the [README](README.md#where-things-live). In short: `ricky/` is the pet,
-`ui/` the desktop cards, `core.py` the XP/quests/to-dos, `brain.py` + `providers.py` the AI,
-`plugins.py` the add-on system, `startpage/` the web pages and games.
+See the table in the [README](README.md#where-things-live). In short: the programs you run (`pet.py`,
+`widgets.py`, `fun.py`, the hooks) sit at the top, and everything they import is in `wibblet/`:
+`wibblet/pet/` is the pet, `wibblet/widgets/` the desktop cards, `wibblet/core.py` the XP/quests/to-dos,
+`wibblet/ai/` the AI, `wibblet/plugins.py` the add-on system. `startpage/` has the web pages and games.
+
+Inside `wibblet/`, always import with the full name (`from wibblet import core`,
+`from wibblet.pet.chat import ChatWindow`). The tests check that every import points at a real module
+and that none is unused.
 
 ## The "safe paws" rules
 
@@ -59,8 +64,8 @@ version in [VISION.md](VISION.md#design-principles-the-safe-paws-rules).
   opening an issue first; installing Wibblet should stay one command.
 - Friendly, plain English in everything your wibblet says. Short sentences, an emoji or two at most.
 - Keep functions small and comment the *why*, not the *what*.
-- Add or update a test for anything you change in `core.py`, `brain.py`, `providers.py`,
-  `plugins.py`, `sorter.py` or the local server.
+- Add or update a test for anything you change in `wibblet/core.py`, `wibblet/ai/`,
+  `wibblet/plugins.py`, `wibblet/sorter.py` or the local server.
 
 ## Pull request checklist
 
@@ -73,21 +78,21 @@ version in [VISION.md](VISION.md#design-principles-the-safe-paws-rules).
 
 Many ideas don't need to change Wibblet at all. A plugin can add quests, things your wibblet says,
 desktop cards and reactions to events. Start from [examples/plugins/hello](examples/plugins/hello/plugin.py)
-and read the top of [plugins.py](plugins.py). Share yours in an issue and we may list it.
+and read the top of [wibblet/plugins.py](wibblet/plugins.py). Share yours in an issue and we may list it.
 
 ## Good first tasks
 
 | Task | Where | Size |
 |---|---|---|
 | Try Wibblet on KDE, XFCE, Cinnamon or MATE and report what works | issues | tiny |
-| A flavour pack for your country (local slang + public holidays) | `brain.py` `FLAVOURS`, `ricky/config.py` `holiday()` | small |
+| A flavour pack for your country (local slang + public holidays) | `wibblet/ai/brain.py` `FLAVOURS`, `wibblet/pet/config.py` `holiday()` | small |
 | A plugin: football scores card, prayer times, water tracker, study timer stats... | `examples/plugins/` | small |
 | A new mini-game | `startpage/play/` (copy `bubble.html`) | medium |
 | A new place on the Journey | `desktop/places.py` | medium |
-| Your wibblet without a compositor: shape the window so there's no black box on plain X11 | `ricky/pet.py` | medium |
-| Move your wibblet's lines into one file, ready for translations | `ricky/config.py` `LINES` | medium |
-| Native Wayland on KDE / wlroots with gtk-layer-shell | `ricky/`, `ui/` | large |
-| A new creature to choose (owl? hedgehog? snail?) | `characters.py`, `ricky/look.py` `_creature_back` | small |
+| Your wibblet without a compositor: shape the window so there's no black box on plain X11 | `wibblet/pet/pet.py` | medium |
+| Move your wibblet's lines into one file, ready for translations | `wibblet/pet/config.py` `LINES` | medium |
+| Native Wayland on KDE / wlroots with gtk-layer-shell | `wibblet/pet/`, `wibblet/widgets/` | large |
+| A new creature to choose (owl? hedgehog? snail?) | `wibblet/characters.py`, `wibblet/pet/look.py` `_creature_back` | small |
 | Flatpak or Snap (Your wibblet floats over the desktop, so the sandbox needs care) | `packaging/` | large |
 
 Not sure where to start? Open an issue and say hi. Your wibblet will be thrilled. 🫧

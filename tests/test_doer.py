@@ -5,8 +5,8 @@ import tempfile
 from unittest import mock
 
 from tests.base import WibbletTest
-import core
-import doer
+from wibblet import core
+from wibblet.ai import doer
 
 
 class DoerTest(WibbletTest):

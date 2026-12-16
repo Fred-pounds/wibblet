@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Wibblet launch commercial: real pet art (ricky/look.py), real screenshots, original music.
+"""Render the Wibblet launch commercial: real pet art (wibblet/pet/look.py), real screenshots, original music.
 
     python3 docs/promo/make_promo.py              # both cuts: vertical 1080x1920 and landscape 1920x1080
     python3 docs/promo/make_promo.py --vertical   # just one
@@ -27,14 +27,14 @@ with open(_conf, "w") as f:
             f'<dir>{ROOT}/startpage/fonts</dir></fontconfig>')
 os.environ["FONTCONFIG_FILE"] = _conf
 
-import ricky  # noqa: E402,F401  (sets up gi versions)
+import wibblet.pet  # noqa: E402,F401  (sets up gi versions)
 import cairo  # noqa: E402
 import gi  # noqa: E402
 gi.require_version("Pango", "1.0")
 gi.require_version("PangoCairo", "1.0")
 from gi.repository import Pango, PangoCairo  # noqa: E402
-from ricky.look import BODY_R  # noqa: E402
-from ricky.pick_ui import Preview  # noqa: E402
+from wibblet.pet.look import BODY_R  # noqa: E402
+from wibblet.pet.pick_ui import Preview  # noqa: E402
 
 FPS = 30
 DUR = 32.0

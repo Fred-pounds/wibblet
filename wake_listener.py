@@ -17,7 +17,7 @@ import sys
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from voice_dsp import CHUNK, RATE, WARMUP, level, recorder_cmd, tidy_audio, wake_match  # noqa: E402
+from wibblet.voice_dsp import CHUNK, RATE, WARMUP, level, recorder_cmd, tidy_audio, wake_match  # noqa: E402
 
 PRE_ROLL = 3          # chunks (0.3 s) kept from before the speech started
 END_QUIET = 0.7       # seconds of quiet that end a burst

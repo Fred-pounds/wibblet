@@ -6,7 +6,7 @@ import threading
 from http.server import ThreadingHTTPServer
 
 from tests.base import WibbletTest
-import core
+from wibblet import core
 
 
 def free_port():
@@ -20,7 +20,7 @@ def free_port():
 class TestServerGuards(WibbletTest):
     @classmethod
     def setUpClass(cls):
-        from ricky import server
+        from wibblet.pet import server
         cls.server_mod = server
         cls.port = free_port()
         server.PORT = cls.port

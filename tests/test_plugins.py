@@ -3,8 +3,8 @@ import os
 import shutil
 
 from tests.base import WibbletTest
-import core
-import plugins
+from wibblet import core
+from wibblet import plugins
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -75,3 +75,23 @@ class TestPlugins(WibbletTest):
         plugins.set_enabled("hello", True)
         cards = plugins.cards()
         self.assertEqual([c.id for c in cards], ["hello.kind"])
+
+    def test_plugins_from_before_the_move_still_work(self):
+        """Old plugins use the pre-package names (`import core`, `from ui.card import Widget`)."""
+        self.install("oldie", '''import core
+
+LINES = ["Hi from " + core.PET_NAME]
+
+
+def cards():
+    from ui.card import Widget
+    from ui.draw import text  # noqa: F401
+
+    class Old(Widget):
+        id, title = "old", "Old"
+    return [Old]
+''')
+        plugins.set_enabled("oldie", True)
+        self.assertIn("Hi from Ricky", plugins.lines())
+        from wibblet.widgets.card import Widget
+        self.assertTrue(issubclass(plugins.cards()[0], Widget))  # the very same class, not a copy

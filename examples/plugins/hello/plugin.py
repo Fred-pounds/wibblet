@@ -27,8 +27,8 @@ def on_event(event, data):
 def cards():
     """A small desktop card. Import UI code inside this function so the `fun` command stays fast."""
     import random as rnd
-    from ui.card import Widget
-    from ui.draw import BLUE, text
+    from wibblet.widgets.card import Widget
+    from wibblet.widgets.draw import BLUE, text
 
     class KindWords(Widget):
         id, title, color = "kind", "💌  Kind words", BLUE

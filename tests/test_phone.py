@@ -6,8 +6,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
 from tests.base import WibbletTest
-import core
-import phone
+from wibblet import core
+from wibblet import phone
 
 
 class Fake(BaseHTTPRequestHandler):

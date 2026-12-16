@@ -185,7 +185,7 @@ fun pet colour bubblegum    # natural, or the skins you've unlocked (bubblegum a
 
 It's the same buddy inside: XP, quests, chats and to-dos stay. Its speech, notifications and
 brain use the new name. Hats, shades and holiday outfits fit every creature. A new creature is a
-row in `characters.py` and a few lines of drawing in `ricky/look.py`: a nice first contribution.
+row in `wibblet/characters.py` and a few lines of drawing in `wibblet/pet/look.py`: a nice first contribution.
 
 ### Reminders on your phone (optional)
 
@@ -367,25 +367,25 @@ each one stays off until you turn it on, and a broken one is skipped and logged 
 
 ### Where things live
 
+The programs you run sit at the top of the repo. Everything they import is in the `wibblet/` package.
+
 | Path | What it is |
 |---|---|
-| `ricky/` | Your wibblet the pet: `pet.py` (window, moods, timers), `look.py` (drawing), `smarts.py` (brain, diary), `menu.py`, `server.py` (local API + start page), `chat.py`, `music.py` |
-| `ui/` | The desktop layer: one file per card in `ui/cards/`, plus `sky.py`, `popups.py`, `focus.py`, `manager.py` |
-| `core.py` | XP, quests, to-dos, story, settings: the shared state |
-| `brain.py` | persona, diary, journal, budget; calls the chosen model |
-| `providers.py` | brain providers: Gemini, Claude (Anthropic SDK), OpenAI-compatible (OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom) |
-| `plugins.py` | the plugin loader (quests, lines, cards, events); examples in `examples/plugins/` |
-| `sorter.py`, `friends.py`, `ricky_mcp.py` | Downloads tidy, friends mode, MCP server |
-| `phone.py`, `ricky/phone_ui.py` | opt-in phone reminders through ntfy |
-| `writing.py`, `startpage/write.html` | My Writing: your private diary, its lock, and the page |
-| `voice.py`, `voice_dsp.py`, `wake_listener.py`, `ricky/voice_ui.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
-| `characters.py`, `ricky/pick_ui.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
-| `review.py`, `ricky/review_ui.py` | the weekly review: gathers the week, writes it up |
-| `study.py`, `ricky/study_ui.py` | study mode: spaced revision plans, sessions as to-dos |
-| `doer.py`, `ricky/doer_ui.py` | Your wibblet's agent loop: fenced tools, confirm cards, journal and `fun undo` |
-| `agents.py`, `agent_hook.py`, `connect_agents.py` | the agent board: hooks for Claude Code, Codex, Gemini CLI; connecting and undoing them |
-| `fun.py` | the `fun` command |
+| `pet.py`, `widgets.py`, `fun.py`, `arcade.py` | start the pet, the desktop cards, the `fun` command and the terminal game |
+| `ricky_mcp.py`, `agent_hook.py`, `claude_hook.py`, `connect_agents.py` | the MCP server and the agent hooks (Claude Code, Codex, Gemini CLI), and connecting/undoing them |
+| `launcher.py`, `install.sh`, `uninstall.sh`, `snapshot.py`, `wake_listener.py` | install and remove, remember your desktop look, the "Hey Ricky" listener |
+| `wibblet/core.py` | XP, quests, to-dos, story, settings: the shared state |
+| `wibblet/pet/` | your wibblet the pet: `pet.py` (window, moods, timers), `look.py` (drawing), `smarts.py` (brain, diary), `menu.py`, `server.py` (local API + start page), `chat.py`, `music.py`, and a `*_ui.py` window per feature |
+| `wibblet/widgets/` | the desktop layer: one file per card in `cards/`, plus `sky.py`, `popups.py`, `focus.py`, `manager.py` |
+| `wibblet/ai/` | `providers.py` (Gemini, Claude, OpenAI-compatible: OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom), `brain.py` (persona, diary, journal, budget), `doer.py` (the agent loop: fenced tools, confirm cards, `fun undo`) |
+| `wibblet/writing.py` | My Writing: your private diary and its lock (the page is `startpage/write.html`) |
+| `wibblet/voice.py`, `wibblet/voice_dsp.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
+| `wibblet/characters.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
+| `wibblet/plugins.py`, `wibblet/legacy.py` | the plugin loader (quests, lines, cards, events), and the old module names older plugins still use; examples in `examples/plugins/` |
+| `wibblet/review.py`, `study.py`, `phone.py`, `sorter.py`, `friends.py`, `agents.py`, `world.py`, `gallery_sync.py` | weekly review, study plans, phone reminders, Downloads tidy, friends mode, the agent board, the Journey, the gallery |
+| `startpage/` | the start page, My Writing and the browser games |
 | `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |
+| `tests/`, `tools/`, `packaging/`, `docs/` | tests, developer tools, the .deb and pipx builds, pictures and the promo kit |
 
 ### Tests
 
@@ -394,7 +394,7 @@ python3 -m unittest -v
 ```
 
 Tests use throwaway folders (`WIBBLET_HOME`, `WIBBLET_DOWNLOADS`) and never touch your real
-Wibblet data. `tools/check_names.py` catches names used without being imported.
+Wibblet data. `tools/check_names.py` catches names used without being imported, and unused imports.
 
 ## License
 

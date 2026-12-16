@@ -3,8 +3,8 @@ import datetime
 from unittest import mock
 
 from tests.base import WibbletTest
-import brain
-import core
+from wibblet.ai import brain
+from wibblet import core
 
 
 class TestBrainOffline(WibbletTest):
