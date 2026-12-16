@@ -4,7 +4,6 @@ import json
 import math
 import os
 import stat
-import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer

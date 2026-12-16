@@ -67,7 +67,8 @@ def compose(out, wallpaper, dest, scale=1.0, frame=0, only=None):
         if only and prefix not in only:
             continue
         try:
-            meta = json.load(open(os.path.join(out, f"{prefix}.json")))
+            with open(os.path.join(out, f"{prefix}.json")) as f:
+                meta = json.load(f)
         except OSError:
             continue
         pick = frame if prefix == "p" else 0

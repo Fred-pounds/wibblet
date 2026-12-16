@@ -3,7 +3,7 @@ __pycache__/
 *.vsix
 # old local screenshots (may show personal photos); new ones go in docs/
 *-preview.png
-wibblet-new-features.png
+funbox-new-features.png
 # never commit keys or personal data
 .env
 secrets/

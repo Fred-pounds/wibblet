@@ -1,5 +1,7 @@
 """🎤 Talk to me: push-to-talk on the pet, and the 'give me ears' window."""
 import ricky  # noqa: F401  (GTK setup)
+import json
+import subprocess
 import threading
 import time
 
@@ -172,11 +174,9 @@ class Wake:
         self.start(names)
 
     def start(self, names):
-        import subprocess
-        log = open(core.HOME + "/wake.log", "a")
-        self.proc = subprocess.Popen(voice.wake_command(names), stdout=subprocess.PIPE, stderr=log,
-                                     text=True, start_new_session=True)
-        log.close()
+        with open(core.HOME + "/wake.log", "a") as log:  # the child keeps its own copy of the handle
+            self.proc = subprocess.Popen(voice.wake_command(names), stdout=subprocess.PIPE, stderr=log,
+                                         text=True, start_new_session=True)
         self.names = names
         threading.Thread(target=self._read, args=(self.proc,), daemon=True).start()
 
@@ -185,18 +185,18 @@ class Wake:
             self.proc.terminate()
             try:
                 self.proc.wait(timeout=3)
-            except Exception:
+            except subprocess.TimeoutExpired:
                 self.proc.kill()
         self.proc = None
 
     def _read(self, proc):
-        import json
-        for line in proc.stdout:
-            try:
-                msg = json.loads(line)
-            except ValueError:
-                continue
-            GLib.idle_add(lambda m=msg: self.on_message(m) and False)
+        with proc.stdout:  # closed once the listener exits, so restarts don't leak pipes
+            for line in proc.stdout:
+                try:
+                    msg = json.loads(line)
+                except ValueError:
+                    continue
+                GLib.idle_add(lambda m=msg: self.on_message(m) and False)
 
     def on_message(self, msg):
         pet = self.pet

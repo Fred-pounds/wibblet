@@ -2,7 +2,6 @@
 """Synthesizes Wibblet's little sound effects as WAV files. Usage: sounds.py OUTDIR"""
 import math
 import os
-import random
 import struct
 import sys
 import wave

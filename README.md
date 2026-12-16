@@ -348,7 +348,7 @@ for good: your data stays, or goes to the Trash with `--purge`.
 ## Contributing
 
 Ideas, bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for
-how to run Wibblet from source without touching your own your wibblet, the "safe paws" rules, and a
+how to run Wibblet from source without touching your own Wibblet, the "safe paws" rules, and a
 list of good first tasks. The roadmap is in [VISION.md](VISION.md).
 
 ### Plugins

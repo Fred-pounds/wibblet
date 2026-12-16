@@ -38,7 +38,8 @@ def post(payload):
         req = urllib.request.Request(pet_url() + "/api/agent", data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json", "X-Wibblet-Token": token()},
                                      method="POST")
-        urllib.request.urlopen(req, timeout=1).read()
+        with urllib.request.urlopen(req, timeout=1) as r:
+            r.read()
     except Exception:
         pass
 

@@ -3,7 +3,7 @@ import ui  # noqa: F401  (GTK setup)
 import json
 import os
 import time
-from gi.repository import GLib, Gio
+from gi.repository import GLib
 
 import core
 

@@ -1,5 +1,4 @@
 """Ricky's agent loop: the fence, the confirm step, the journal and undo. Uses a fake home and a fake brain."""
-import json
 import os
 import shutil
 import tempfile

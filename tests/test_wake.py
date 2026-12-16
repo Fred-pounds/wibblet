@@ -15,10 +15,18 @@ import voice_dsp
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import wake_listener  # noqa: E402
 
+
+def read_json(path):
+    with open(path) as f:
+        return json.load(f)
+
 FAKE_GSETTINGS = r'''#!/usr/bin/env python3
 import json, os, sys
 db = os.environ["FAKE_GS"]
-d = json.load(open(db)) if os.path.exists(db) else {}
+d = {}
+if os.path.exists(db):
+    with open(db) as f:
+        d = json.load(f)
 cmd, schema, key = sys.argv[1], sys.argv[2], sys.argv[3]
 k = schema + " " + key
 if cmd == "get":
@@ -27,7 +35,8 @@ elif cmd == "set":
     d[k] = sys.argv[4]
 elif cmd == "reset":
     d.pop(k, None)
-json.dump(d, open(db, "w"))
+with open(db, "w") as f:
+    json.dump(d, f)
 '''
 
 
@@ -121,13 +130,13 @@ class TestWakeWord(WibbletTest):
             self.assertFalse(voice.hotkey_on())
             voice.set_hotkey(True)
             self.assertTrue(voice.hotkey_on())
-            d = json.load(open(db))
+            d = read_json(db)
             self.assertEqual(eval(d[f"{voice.KEYS} custom-keybindings"]), [doodle, voice.KB])
             self.assertEqual(d[f"{voice.KEYS}.custom-keybinding:{voice.KB} binding"], "<Super><Alt>r")
             self.assertTrue(d[f"{voice.KEYS}.custom-keybinding:{voice.KB} command"].endswith("fun listen"))
             voice.set_hotkey(True)  # twice: still one entry
-            self.assertEqual(eval(json.load(open(db))[f"{voice.KEYS} custom-keybindings"]), [doodle, voice.KB])
+            self.assertEqual(eval(read_json(db)[f"{voice.KEYS} custom-keybindings"]), [doodle, voice.KB])
             voice.set_hotkey(False)
-            d = json.load(open(db))
+            d = read_json(db)
             self.assertEqual(eval(d[f"{voice.KEYS} custom-keybindings"]), [doodle])  # the doodle key stays
             self.assertNotIn(f"{voice.KEYS}.custom-keybinding:{voice.KB} binding", d)

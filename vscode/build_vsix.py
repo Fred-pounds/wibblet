@@ -2,7 +2,8 @@
 """Pack this folder into a .vsix (a zip with a manifest), no npm needed. Usage: build_vsix.py OUT.vsix"""
 import json, os, sys, zipfile
 here = os.path.dirname(os.path.abspath(__file__))
-pkg = json.load(open(os.path.join(here, "package.json")))
+with open(os.path.join(here, "package.json")) as f:
+    pkg = json.load(f)
 files = ["package.json", "extension.js", "README.md", "ricky-128.png", "themes/rickyland-dark.json"]
 manifest = f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">

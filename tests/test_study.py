@@ -1,7 +1,5 @@
 """Study mode: the spaced schedule, sessions as to-dos, the study quest and re-planning."""
 import datetime
-import json
-import os
 from unittest import mock
 
 from tests.base import WibbletTest

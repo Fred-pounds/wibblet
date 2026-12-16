@@ -152,7 +152,8 @@ def _http(url, body=None, headers=None, timeout=40, who="the brain", retry=True)
         with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
-        raw = e.read()[:400]
+        with e:  # an error response still holds its connection open
+            raw = e.read()[:400]
         try:
             err = json.loads(raw).get("error", {})
             msg = err.get("message", "") if isinstance(err, dict) else str(err)

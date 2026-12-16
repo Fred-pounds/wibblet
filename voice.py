@@ -218,6 +218,7 @@ def _cloud(wav, provider, base, model, key):
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.load(r).get("text", "")
     except urllib.error.HTTPError as e:
+        e.close()  # an error response still holds its connection open
         raise VoiceError(providers.scrub(f"{providers.label(provider)} couldn't hear it (error {e.code}).", key))
     except (urllib.error.URLError, TimeoutError, OSError):
         raise VoiceError(f"I can't reach {providers.label(provider)} right now (offline?) 📡")

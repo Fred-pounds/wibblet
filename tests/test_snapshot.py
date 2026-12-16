@@ -1,5 +1,4 @@
 """Uninstall puts the desktop back exactly: snapshot.py against a fake gsettings that remembers values."""
-import json
 import os
 import stat
 import tempfile
@@ -11,7 +10,8 @@ FAKE = '''#!/usr/bin/env python3
 import json, sys
 db = sys.argv[0] + ".json"
 try:
-    d = json.load(open(db))
+    with open(db) as f:
+        d = json.load(f)
 except Exception:
     d = {}
 cmd, schema, key = sys.argv[1:4]
@@ -21,7 +21,8 @@ if cmd == "get":
     print(d.get(schema + " " + key, "'original'"))
 else:
     d[schema + " " + key] = sys.argv[4]
-    json.dump(d, open(db, "w"))
+    with open(db, "w") as f:
+        json.dump(d, f)
 '''
 
 

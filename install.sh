@@ -76,10 +76,9 @@ rank() { case "$1" in pet) echo 1 ;; widgets) echo 2 ;; full) echo 3 ;; *) echo 
 
 # ---------------------------------------------------------------- Ricky (every choice)
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
-cp -r "$SRC"/core.py "$SRC"/fun.py "$SRC"/pet.py "$SRC"/arcade.py "$SRC"/widgets.py "$SRC"/world.py "$SRC"/brain.py \
-  "$SRC"/providers.py "$SRC"/characters.py "$SRC"/voice.py "$SRC"/voice_dsp.py "$SRC"/wake_listener.py "$SRC"/plugins.py "$SRC"/friends.py "$SRC"/sorter.py "$SRC"/ricky_mcp.py "$SRC"/claude_hook.py "$SRC"/agent_hook.py "$SRC"/agents.py "$SRC"/connect_agents.py "$SRC"/doer.py "$SRC"/study.py "$SRC"/review.py "$SRC"/phone.py "$SRC"/writing.py \
-  "$SRC"/connect_claude.py "$SRC"/gallery_sync.py "$SRC"/snapshot.py "$SRC"/wibblet.bash "$SRC"/startpage \
-  "$SRC"/ui "$SRC"/ricky "$SRC"/uninstall.sh "$SRC"/VERSION "$SRC"/launcher.py "$APP/"
+# every top-level module is part of the app, so new ones are never forgotten here
+cp -r "$SRC"/*.py "$SRC"/wibblet.bash "$SRC"/startpage "$SRC"/ui "$SRC"/ricky \
+  "$SRC"/uninstall.sh "$SRC"/VERSION "$APP/"
 chmod +x "$APP"/*.sh "$APP"/*.py 2>/dev/null || true  # a wheel or zip may not keep the executable bits
 chmod +x "$APP/uninstall.sh"
 # desktop helpers (wallpaper sky, sounds, launchers): copied always, applied only by the choices that use them
@@ -115,6 +114,10 @@ EOF
 if [ -n "$GNOME" ] && command -v gnome-extensions >/dev/null && gsettings get org.gnome.shell enabled-extensions >/dev/null 2>&1; then
   EXT="$HOME/.local/share/gnome-shell/extensions/wibblet-tracker@wibblet.local"
   mkdir -p "$EXT" && cp "$SRC"/extension/* "$EXT/"
+  if ! gdbus call --session --dest org.gnome.Shell --object-path /org/wibblet/Tracker \
+       --method org.wibblet.Tracker.Version >/dev/null 2>&1; then
+    NEED_RELOGIN=1
+  fi
   if ! gsettings get org.gnome.shell enabled-extensions | grep -q wibblet-tracker; then
     gnome-extensions enable wibblet-tracker@wibblet.local 2>/dev/null || \
     gsettings set org.gnome.shell enabled-extensions \
@@ -202,6 +205,7 @@ case "$MODE" in
 esac
 echo "   Try:  fun   •   fun brain   •   start page http://127.0.0.1:7777"
 [ "$MODE" != "pet" ] && echo "   Open a new terminal to see the fun prompt."
+[ -n "${NEED_RELOGIN:-}" ] && echo "🔑 Log out and back in once: GNOME switches on the Wibblet helper at login (until then the widgets can't be clicked)."
 if [ -n "${WIBBLET_VIA_LAUNCHER:-}" ]; then
   echo "   Change your mind any time: wibblet setup --pet | --widgets | --full    Remove: wibblet uninstall"
 else

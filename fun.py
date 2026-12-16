@@ -650,298 +650,392 @@ def brain_cmd(args):
         print("  fun brain [use NAME | model NAME | test | on | off | forget]")
 
 
-def main(argv):
-    cmd = argv[1] if len(argv) > 1 else "status"
-    if cmd in ("status", "s"):
-        status()
-    elif cmd == "greet":
-        greet()
-    elif cmd in ("water", "stretch", "tabs"):
-        msgs = core.manual_quest(cmd)
-        if msgs:
-            say(msgs)
-        else:
-            q = next((q for q in core.public_state()["quests"] if q["id"] == cmd), None)
-            if q is None:
-                print(f"  {C['grey']}'{cmd}' isn't one of today's quests, but good on you anyway!{C['off']}")
-            elif q["done"]:
-                print(f"  {C['green']}Already done today! 🎉{C['off']}")
-            else:
-                print(f"  {C['cyan']}{q['icon']} {q['progress']}/{q['goal']} — keep going!{C['off']}")
-    elif cmd == "_commit":
-        say(core.on_commit())
-    elif cmd == "arcade":
-        here = os.path.dirname(os.path.realpath(__file__))
-        os.execvp(sys.executable, [sys.executable, os.path.join(here, "arcade.py")])
-    elif cmd == "page":
-        subprocess.Popen(["xdg-open", "http://127.0.0.1:7777"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    elif cmd == "log":
-        for h in core.read_state()["history"][-15:][::-1]:
-            print(f"  {C['green']}+{h['xp']:>3}{C['off']} {h['reason']}")
-    elif cmd == "unlocks":
-        lvl = core.public_state()["level"]
-        for lv, _, label in core.UNLOCKS:
-            mark = f"{C['green']}✔" if lvl >= lv else f"{C['grey']}🔒"
-            print(f"  {mark} Lv {lv:>2}  {label}{C['off']}")
-    elif cmd in ("doodle", "splash"):
-        # widgets listen for USR1 (doodle mode) and USR2 (login splash)
-        sig = "USR1" if cmd == "doodle" else "USR2"
-        r = subprocess.run(["pkill", f"-{sig}", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
-        if r.returncode != 0:
-            print("  Widgets aren't running. Start them with: fun-widgets")
-    elif cmd in ("mute", "unmute"):
-        core.set_setting("sounds", cmd == "unmute")
-        print("  🔇 Fun sounds off" if cmd == "mute" else "  🔊 Fun sounds on")
-        core.sound("pop")
-    elif cmd == "album":
-        subprocess.Popen([os.path.expanduser("~/.local/bin/fun-play"), "album"], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
-    elif cmd == "weather":
-        # fun weather [rain|storm|cloudy|clear|real]: try the sky effects without waiting for real rain
-        kind = argv[2] if len(argv) > 2 else "real"
-        core.set_setting("weather_test", None if kind == "real" else kind)
-        path = os.path.join(core.HOME, "weather.json")
-        try:
-            w = json.load(open(path))
-        except (OSError, ValueError):
-            w = {"temp": 25, "place": (core.settings().get("place") or {}).get("name", "home"), "is_day": True, "code": 0}
-        if kind != "real":
-            w.update({"kind": kind, "t": time.time()})
-            json.dump(w, open(path, "w"))
-        print(f"  Weather set to {kind}. The sky updates within ~20 s.")
-    elif cmd == "brain":
-        brain_cmd(argv[2:])
-    elif cmd == "phone":
-        phone_cmd(argv[2:])
-    elif cmd == "pet":
-        pet_cmd(argv[2:])
-    elif cmd == "voice":
-        voice_cmd(argv[2:])
-    elif cmd == "listen":
-        if core.pet_post("/api/listen") is None:
-            print("  Your pet isn't running. Start it with: fun-pet")
-    elif cmd == "review":
-        review_cmd(argv[2:])
-    elif cmd == "study":
-        study_cmd(argv[2:])
-    elif cmd == "do":
-        do_cmd(" ".join(argv[2:]))
-    elif cmd == "undo":
-        undo_cmd(argv[2:])
-    elif cmd in ("agents", "agent"):
-        agents_cmd(argv[2:])
-    elif cmd in ("plugins", "plugin"):
-        plugins_cmd(argv[2:])
-    elif cmd == "place":
-        if len(argv) < 3:
-            p = core.settings().get("place")
-            print(f"  📍 Your place: {p['name']}" if p else '  📍 No place set yet. Try: fun place "Nairobi"')
-            return
-        q = " ".join(argv[2:])
-        try:
-            hit = core.geocode(q)
-        except Exception as e:
-            print(f"  Couldn't look that up ({e}). Are you online?")
-            return
-        if not hit:
-            print(f"  Hmm, I couldn't find “{q}”. Try a bigger nearby city.")
-            return
-        core.set_setting("place", {"name": hit["name"], "lat": hit["lat"], "lon": hit["lon"]})
-        print(f"  📍 Set to {hit['name']}, {hit['country']}. The sky updates within ~20 min "
-              "(or restart widgets: fun-widgets).")
-    elif cmd == "about":
-        core.set_setting("about_me", " ".join(argv[2:])[:200] or None)
-        print("  💙 Got it. Ricky will keep that in mind." if len(argv) > 2 else "  Cleared.")
-    elif cmd == "flavour":
-        f = argv[2] if len(argv) > 2 else ""
-        if f not in ("ghana", "none"):
-            print(f"  Flavour is {core.settings().get('flavour') or 'none'}.  fun flavour ghana|none")
-            return
-        core.set_setting("flavour", None if f == "none" else f)
-        print(f"  Flavour set to {f}.")
-    elif cmd == "dark":
-        if len(argv) < 3 or argv[2] not in ("on", "off"):
-            print(f"  🌙 Dark mode is {'ON' if core.settings().get('dark', True) else 'OFF'}.  fun dark on|off")
-            return
-        core.apply_dark(argv[2] == "on")
-        print("  🌙 Dark mode ON: night sky, dark cards and pages." if argv[2] == "on"
-              else "  ☀️ Dark mode OFF: the sky follows the clock again.")
-    elif cmd == "tidy":
-        import sorter
-        sub = argv[2] if len(argv) > 2 else "status"
-        if sub == "undo":
-            n = sorter.undo()
-            print(f"  ↩️  Put {n} files back where they were." if n else "  Nothing to undo.")
-        elif sub == "all":
-            plan = sorter.plan(new_only=False)
-            counts = {}
-            for _, f in plan:
-                counts[f] = counts.get(f, 0) + 1
-            if not plan:
-                print("  ✨ Downloads is already tidy!")
-                return
-            print(f"  🧹 This moves {len(plan)} files into folders inside {sorter.downloads()}:")
-            print(f"     {sorter.describe(counts)}")
-            if input("  Go? Nothing is deleted, and `fun tidy undo` puts them back [y/N] ").strip().lower() == "y":
-                c = sorter.tidy(new_only=False)
-                print(f"  ✅ Moved {sum(c.values())} files.")
-        elif sub in ("on", "off"):
-            core.set_setting("tidy", sub == "on")
-            if sub == "on":
-                sorter.since()
-            print(f"  🧹 Auto-tidy for new downloads is {sub.upper()}.")
-        else:
-            new, allp = sorter.plan(True), sorter.plan(False)
-            print(f"  🧹 Auto-tidy: {'ON' if sorter.enabled() else 'OFF'} (new downloads get sorted every 2 min)")
-            print(f"     {len(new)} new files waiting · {len(allp)} files in total could be sorted")
-            print("     fun tidy all  ·  fun tidy undo  ·  fun tidy on|off")
-    elif cmd == "journal":
-        import brain
-        if len(argv) > 2 and argv[2] in ("on", "off"):
-            core.set_setting("journal", argv[2] == "on")
-            print(f"  📝 Evening question is {argv[2].upper()}.")
-            return
-        j = brain.journal()
-        q = j["question"] if j else brain.journal_question()
-        if j and j.get("answer"):
-            print(f"  📝 {q}\n  {C['grey']}You said: {j['answer']}{C['off']}")
-            if input("  Answer again? [y/N] ").strip().lower() != "y":
-                return
-        print(f"  📝 {C['pink']}{q}{C['off']}")
-        try:
-            ans = input("  ➜ ").strip()
-        except (EOFError, KeyboardInterrupt):
-            print()
-            return
-        if ans:
-            brain.save_journal(q, ans)
-            say(core.award(10, "evening journal 📝"))
-            if brain.connected():
-                try:
-                    print(f"  {C['cyan']}💙 Ricky:{C['off']} {brain.journal_reply(q, ans)}")
-                except brain.BrainError:
-                    pass
-    elif cmd in ("todo", "todos"):
-        sub = argv[2] if len(argv) > 2 else "list"
-        if sub == "add" and len(argv) > 3:
-            words, due = argv[3:], None
-            if "--due" in words:
-                k = words.index("--due")
-                due, words = " ".join(words[k + 1:]), words[:k]
-            it = core.add_todo(" ".join(words), due)
-            print(f"  📝 Added #{it['id']}: {it['text']}" + (f"  (due {it['due']})" if it["due"] else ""))
-            core.pet_post("/api/say", {"text": f"📝 New to-do: {it['text'][:50]}", "trick": "jump"}, timeout=1)
-        elif sub in ("done", "rm", "remove") and len(argv) > 3 and argv[3].isdigit():
-            if sub == "done":
-                hit, msgs = core.complete_todo(int(argv[3]))
-                print(f"  ✅ {hit['text']}" if hit else "  No open to-do with that number.")
-                say(msgs)
-            else:
-                print("  🗑️ Removed." if core.remove_todo(int(argv[3])) else "  No to-do with that number.")
-        else:
-            items = core.todos()
-            if not items:
-                print("  🎉 Nothing on your list! Add one:  fun todo add \"read chapter 4\" --due fri")
-            for t in items:
-                d = t["days"]
-                when = "" if d is None else ("  OVERDUE" if d < 0 else "  today" if d == 0 else "  tomorrow" if d == 1 else f"  in {d}d")
-                src = " 🤖" if t["source"] != "you" else ""
-                col = C["pink"] if d is not None and d <= 0 else C["yellow"] if d is not None and d <= 2 else C["cyan"]
-                print(f"  {col}#{t['id']:<3}{C['off']} {t['text']}{C['grey']}{when}{src}{C['off']}")
-            if items:
-                print(f"  {C['grey']}fun todo done N  ·  fun todo add \"...\" --due tomorrow{C['off']}")
-    elif cmd == "friends":
-        import friends
-        sub = argv[2] if len(argv) > 2 else "status"
-        if sub == "on":
-            c = friends.code() or friends.set_code()
-            core.set_setting("friends", True)
-            print(f"  👋 Friends mode ON. Friends on the same Wi-Fi can send their Ricky to you.")
-            print(f"     Your address: {C['cyan']}{friends.my_ip()}{C['off']}   Friend code: {C['yellow']}{c}{C['off']}")
-            print("     Share the code only with friends (in person or a private chat).")
-        elif sub == "off":
-            core.set_setting("friends", False)
-            print("  Friends mode OFF. Ricky stops listening for visits.")
-        elif sub == "join" and len(argv) > 3:
-            core.set_setting("friends", True)
-            print(f"  🤝 Joined friend code {friends.set_code(argv[3])}. Friends mode ON.")
-        elif sub == "name" and len(argv) > 3:
-            core.set_setting("friend_name", " ".join(argv[3:])[:20])
-            print(f"  Your Ricky will visit as: {' '.join(argv[3:])[:20]}")
-        elif sub == "colour" and len(argv) > 3 and argv[3] in friends.COLOUR_NAMES:
-            core.set_setting("friend_colour", friends.COLOUR_NAMES.index(argv[3]))
-            print(f"  Your visiting Ricky is now {argv[3]}! 🎨")
-        else:
-            on = friends.enabled()
-            print(f"  👋 Friends mode: {'ON' if on else 'OFF'}" + (f"   address {friends.my_ip()}   code {friends.code()}" if on else ""))
-            print("     fun friends on | off | join CODE | name NAME | colour " + "/".join(friends.COLOUR_NAMES))
-            print('     fun visit ADDRESS "message"   send your Ricky to a friend')
-    elif cmd == "visit":
-        import friends
-        if len(argv) < 3:
-            print('  Usage: fun visit 192.168.1.23 "Hi from my desktop!"')
-            return
-        try:
-            print(f"  🚶 Ricky is on his way... {friends.send_visit(argv[2], ' '.join(argv[3:]))}")
-        except Exception as e:
-            print(f"  {C['grey']}Couldn't visit: {e}{C['off']}")
-    elif cmd == "focus":  # start the 25 min focus timer, or stop it if one is running
-        subprocess.run(["pkill", "-HUP", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
-        print("  🎯 Toggled the focus timer (look at the top bar)")
-    elif cmd == "chat" and len(argv) <= 2:  # open the chat window
-        subprocess.run(["pkill", "-USR1", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/pet\.py"])
-    elif cmd in ("ask", "chat"):
-        import brain
-        msg = " ".join(argv[2:]).strip()
-        if not msg:
-            print('  Usage: fun ask "what should I focus on today?"')
-            return
-        hist = brain.load_chat()
-        try:
-            reply = brain.chat(hist, msg)
-        except brain.BrainError as e:
-            print(f"  {C['grey']}{e}{C['off']}")
-            return
-        brain.save_chat(hist + [("user", msg), ("model", reply)])
-        print(f"  {C['cyan']}💙 Ricky:{C['off']} {reply}")
-    elif cmd == "write":
-        import writing
-        sub = argv[2:]
-        if sub[:1] == ["nudge"] and sub[1:2] in (["on"], ["off"]):
-            writing.set_prefs(nudge=sub[1] == "on")
-            print(f"  ✍️  Evening writing nudge {'on 🌙' if sub[1] == 'on' else 'off'}")
-            return
-        if sub[:1] == ["backup"]:
-            if writing.lock_on():
-                print("  🔒 Your writing is locked: make a backup from the page (⚙️ → Backup), after unlocking.")
-                return
-            out = os.path.expanduser(time.strftime("~/wibblet-writing-%Y-%m-%d.zip"))
-            fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-            with os.fdopen(fd, "wb") as f:
-                f.write(writing.export_zip())
-            print(f"  💾 Saved every piece as Markdown in {out}")
-            return
-        if writing.lock_on():
-            print("  ✍️  🔒 Your writing is locked with a passcode: opening it so you can unlock it.")
-        else:
-            s = writing.stats()
-            print(f"  ✍️  {s['pieces']} pieces · {s['words']:,} words · 🔥 {s['streak']} day streak")
-        print(f"  {C['grey']}Private: kept in {writing.root()} and never sent anywhere.{C['off']}")
-        play = os.path.expanduser("~/.local/bin/fun-play")
-        url = f"http://127.0.0.1:{os.environ.get('WIBBLET_PORT', '7777')}/write.html"
-        subprocess.Popen([play, "write"] if os.path.exists(play) else ["xdg-open", url], start_new_session=True,
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    elif cmd == "story":
-        i = core.story_info()
-        print(f"  📖 Chapter {i['number']}: {i['title']}  ({i['emoji']} {i['place_name']})")
-        print(f"     {bar(i['frac'] * 100)} {int(i['frac'] * 100)}% to {i['next_emoji']} {i['next_name']}")
-        subprocess.run(["pkill", "-WINCH", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"])
-    elif cmd == "boss":
-        b = core.boss_info()
-        print(f"  {b['icon']} {b['name']}: HP {b['hp']}/{b['goal']} ({b['how']}), {b['days_left']} days left"
-              + ("  DEFEATED 🏆" if b["beaten"] else ""))
+# ---------------------------------------------------------------- small commands
+WIDGETS = r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"
+PET = r"^(/usr/bin/)?python3 .*/\.wibblet/app/pet\.py"
+
+
+def arg(args, i, default=""):
+    return args[i] if len(args) > i else default
+
+
+def signal_app(pattern, sig):
+    """Poke the running pet or widgets with a signal. Returns False if it isn't running."""
+    return subprocess.run(["pkill", f"-{sig}", "-f", pattern]).returncode == 0
+
+
+def open_quietly(cmd):
+    subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def quest_cmd(name):
+    msgs = core.manual_quest(name)
+    if msgs:
+        say(msgs)
+        return
+    q = next((q for q in core.public_state()["quests"] if q["id"] == name), None)
+    if q is None:
+        print(f"  {C['grey']}'{name}' isn't one of today's quests, but good on you anyway!{C['off']}")
+    elif q["done"]:
+        print(f"  {C['green']}Already done today! 🎉{C['off']}")
     else:
+        print(f"  {C['cyan']}{q['icon']} {q['progress']}/{q['goal']} — keep going!{C['off']}")
+
+
+def arcade_cmd(_args):
+    here = os.path.dirname(os.path.realpath(__file__))
+    os.execvp(sys.executable, [sys.executable, os.path.join(here, "arcade.py")])
+
+
+def log_cmd(_args):
+    for h in core.read_state()["history"][-15:][::-1]:
+        print(f"  {C['green']}+{h['xp']:>3}{C['off']} {h['reason']}")
+
+
+def unlocks_cmd(_args):
+    lvl = core.public_state()["level"]
+    for lv, _, label in core.UNLOCKS:
+        mark = f"{C['green']}✔" if lvl >= lv else f"{C['grey']}🔒"
+        print(f"  {mark} Lv {lv:>2}  {label}{C['off']}")
+
+
+def widgets_signal_cmd(sig):
+    """The widgets listen for USR1 (doodle mode) and USR2 (the login splash)."""
+    def run(_args):
+        if not signal_app(WIDGETS, sig):
+            print("  Widgets aren't running. Start them with: fun-widgets")
+    return run
+
+
+def sounds_cmd(on):
+    def run(_args):
+        core.set_setting("sounds", on)
+        print("  🔊 Fun sounds on" if on else "  🔇 Fun sounds off")
+        core.sound("pop")
+    return run
+
+
+def weather_cmd(args):
+    """fun weather [rain|storm|cloudy|clear|real]: try the sky effects without waiting for real rain."""
+    kind = arg(args, 0, "real")
+    core.set_setting("weather_test", None if kind == "real" else kind)
+    path = os.path.join(core.HOME, "weather.json")
+    try:
+        with open(path) as f:
+            w = json.load(f)
+    except (OSError, ValueError):
+        w = {"temp": 25, "place": (core.settings().get("place") or {}).get("name", "home"), "is_day": True, "code": 0}
+    if kind != "real":
+        w.update({"kind": kind, "t": time.time()})
+        with open(path, "w") as f:
+            json.dump(w, f)
+    print(f"  Weather set to {kind}. The sky updates within ~20 s.")
+
+
+def listen_cmd(_args):
+    if core.pet_post("/api/listen") is None:
+        print("  Your pet isn't running. Start it with: fun-pet")
+
+
+def place_cmd(args):
+    if not args:
+        p = core.settings().get("place")
+        print(f"  📍 Your place: {p['name']}" if p else '  📍 No place set yet. Try: fun place "Nairobi"')
+        return
+    q = " ".join(args)
+    try:
+        hit = core.geocode(q)
+    except Exception as e:  # network trouble of any kind
+        print(f"  Couldn't look that up ({e}). Are you online?")
+        return
+    if not hit:
+        print(f"  Hmm, I couldn't find “{q}”. Try a bigger nearby city.")
+        return
+    core.set_setting("place", {"name": hit["name"], "lat": hit["lat"], "lon": hit["lon"]})
+    print(f"  📍 Set to {hit['name']}, {hit['country']}. The sky updates within ~20 min "
+          "(or restart widgets: fun-widgets).")
+
+
+def about_cmd(args):
+    core.set_setting("about_me", " ".join(args)[:200] or None)
+    print("  💙 Got it. Ricky will keep that in mind." if args else "  Cleared.")
+
+
+def flavour_cmd(args):
+    f = arg(args, 0)
+    if f not in ("ghana", "none"):
+        print(f"  Flavour is {core.settings().get('flavour') or 'none'}.  fun flavour ghana|none")
+        return
+    core.set_setting("flavour", None if f == "none" else f)
+    print(f"  Flavour set to {f}.")
+
+
+def dark_cmd(args):
+    if arg(args, 0) not in ("on", "off"):
+        print(f"  🌙 Dark mode is {'ON' if core.settings().get('dark', True) else 'OFF'}.  fun dark on|off")
+        return
+    core.apply_dark(args[0] == "on")
+    print("  🌙 Dark mode ON: night sky, dark cards and pages." if args[0] == "on"
+          else "  ☀️ Dark mode OFF: the sky follows the clock again.")
+
+
+def tidy_cmd(args):
+    import sorter
+    sub = arg(args, 0, "status")
+    if sub == "undo":
+        n = sorter.undo()
+        print(f"  ↩️  Put {n} files back where they were." if n else "  Nothing to undo.")
+    elif sub == "all":
+        plan = sorter.plan(new_only=False)
+        if not plan:
+            print("  ✨ Downloads is already tidy!")
+            return
+        counts = {}
+        for _, f in plan:
+            counts[f] = counts.get(f, 0) + 1
+        print(f"  🧹 This moves {len(plan)} files into folders inside {sorter.downloads()}:")
+        print(f"     {sorter.describe(counts)}")
+        if input("  Go? Nothing is deleted, and `fun tidy undo` puts them back [y/N] ").strip().lower() == "y":
+            c = sorter.tidy(new_only=False)
+            print(f"  ✅ Moved {sum(c.values())} files.")
+    elif sub in ("on", "off"):
+        core.set_setting("tidy", sub == "on")
+        if sub == "on":
+            sorter.since()
+        print(f"  🧹 Auto-tidy for new downloads is {sub.upper()}.")
+    else:
+        new, allp = sorter.plan(True), sorter.plan(False)
+        print(f"  🧹 Auto-tidy: {'ON' if sorter.enabled() else 'OFF'} (new downloads get sorted every 2 min)")
+        print(f"     {len(new)} new files waiting · {len(allp)} files in total could be sorted")
+        print("     fun tidy all  ·  fun tidy undo  ·  fun tidy on|off")
+
+
+def journal_cmd(args):
+    import brain
+    if arg(args, 0) in ("on", "off"):
+        core.set_setting("journal", args[0] == "on")
+        print(f"  📝 Evening question is {args[0].upper()}.")
+        return
+    j = brain.journal()
+    q = j["question"] if j else brain.journal_question()
+    if j and j.get("answer"):
+        print(f"  📝 {q}\n  {C['grey']}You said: {j['answer']}{C['off']}")
+        if input("  Answer again? [y/N] ").strip().lower() != "y":
+            return
+    print(f"  📝 {C['pink']}{q}{C['off']}")
+    try:
+        ans = input("  ➜ ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print()
+        return
+    if not ans:
+        return
+    brain.save_journal(q, ans)
+    say(core.award(10, "evening journal 📝"))
+    if brain.connected():
+        try:
+            print(f"  {C['cyan']}💙 Ricky:{C['off']} {brain.journal_reply(q, ans)}")
+        except brain.BrainError:
+            pass
+
+
+def todo_line(t):
+    d = t["days"]
+    when = ("" if d is None else "  OVERDUE" if d < 0 else "  today" if d == 0
+            else "  tomorrow" if d == 1 else f"  in {d}d")
+    src = " 🤖" if t["source"] != "you" else ""
+    col = C["pink"] if d is not None and d <= 0 else C["yellow"] if d is not None and d <= 2 else C["cyan"]
+    return f"  {col}#{t['id']:<3}{C['off']} {t['text']}{C['grey']}{when}{src}{C['off']}"
+
+
+def todo_cmd(args):
+    sub = arg(args, 0, "list")
+    if sub == "add" and len(args) > 1:
+        words, due = args[1:], None
+        if "--due" in words:
+            k = words.index("--due")
+            due, words = " ".join(words[k + 1:]), words[:k]
+        it = core.add_todo(" ".join(words), due)
+        print(f"  📝 Added #{it['id']}: {it['text']}" + (f"  (due {it['due']})" if it["due"] else ""))
+        core.pet_post("/api/say", {"text": f"📝 New to-do: {it['text'][:50]}", "trick": "jump"}, timeout=1)
+    elif sub == "done" and arg(args, 1).isdigit():
+        hit, msgs = core.complete_todo(int(args[1]))
+        print(f"  ✅ {hit['text']}" if hit else "  No open to-do with that number.")
+        say(msgs)
+    elif sub in ("rm", "remove") and arg(args, 1).isdigit():
+        print("  🗑️ Removed." if core.remove_todo(int(args[1])) else "  No to-do with that number.")
+    else:
+        items = core.todos()
+        if not items:
+            print("  🎉 Nothing on your list! Add one:  fun todo add \"read chapter 4\" --due fri")
+            return
+        for t in items:
+            print(todo_line(t))
+        print(f"  {C['grey']}fun todo done N  ·  fun todo add \"...\" --due tomorrow{C['off']}")
+
+
+def friends_cmd(args):
+    import friends
+    sub = arg(args, 0, "status")
+    if sub == "on":
+        c = friends.code() or friends.set_code()
+        core.set_setting("friends", True)
+        print("  👋 Friends mode ON. Friends on the same Wi-Fi can send their Ricky to you.")
+        print(f"     Your address: {C['cyan']}{friends.my_ip()}{C['off']}   Friend code: {C['yellow']}{c}{C['off']}")
+        print("     Share the code only with friends (in person or a private chat).")
+    elif sub == "off":
+        core.set_setting("friends", False)
+        print("  Friends mode OFF. Ricky stops listening for visits.")
+    elif sub == "join" and len(args) > 1:
+        core.set_setting("friends", True)
+        print(f"  🤝 Joined friend code {friends.set_code(args[1])}. Friends mode ON.")
+    elif sub == "name" and len(args) > 1:
+        name = " ".join(args[1:])[:20]
+        core.set_setting("friend_name", name)
+        print(f"  Your Ricky will visit as: {name}")
+    elif sub == "colour" and arg(args, 1) in friends.COLOUR_NAMES:
+        core.set_setting("friend_colour", friends.COLOUR_NAMES.index(args[1]))
+        print(f"  Your visiting Ricky is now {args[1]}! 🎨")
+    else:
+        on = friends.enabled()
+        print(f"  👋 Friends mode: {'ON' if on else 'OFF'}"
+              + (f"   address {friends.my_ip()}   code {friends.code()}" if on else ""))
+        print("     fun friends on | off | join CODE | name NAME | colour " + "/".join(friends.COLOUR_NAMES))
+        print('     fun visit ADDRESS "message"   send your Ricky to a friend')
+
+
+def visit_cmd(args):
+    import friends
+    if not args:
+        print('  Usage: fun visit 192.168.1.23 "Hi from my desktop!"')
+        return
+    try:
+        print(f"  🚶 Ricky is on his way... {friends.send_visit(args[0], ' '.join(args[1:]))}")
+    except Exception as e:  # network trouble of any kind
+        print(f"  {C['grey']}Couldn't visit: {e}{C['off']}")
+
+
+def focus_cmd(_args):
+    """Start the 25 min focus timer, or stop it if one is running."""
+    signal_app(WIDGETS, "HUP")
+    print("  🎯 Toggled the focus timer (look at the top bar)")
+
+
+def chat_cmd(args):
+    """`fun chat` opens the chat window; `fun chat ...` / `fun ask ...` asks right here."""
+    if not args:
+        signal_app(PET, "USR1")
+        return
+    ask_cmd(args)
+
+
+def ask_cmd(args):
+    import brain
+    msg = " ".join(args).strip()
+    if not msg:
+        print('  Usage: fun ask "what should I focus on today?"')
+        return
+    hist = brain.load_chat()
+    try:
+        reply = brain.chat(hist, msg)
+    except brain.BrainError as e:
+        print(f"  {C['grey']}{e}{C['off']}")
+        return
+    brain.save_chat(hist + [("user", msg), ("model", reply)])
+    print(f"  {C['cyan']}💙 Ricky:{C['off']} {reply}")
+
+
+def write_cmd(args):
+    import writing
+    if arg(args, 0) == "nudge" and arg(args, 1) in ("on", "off"):
+        writing.set_prefs(nudge=args[1] == "on")
+        print(f"  ✍️  Evening writing nudge {'on 🌙' if args[1] == 'on' else 'off'}")
+        return
+    if arg(args, 0) == "backup":
+        if writing.lock_on():
+            print("  🔒 Your writing is locked: make a backup from the page (⚙️ → Backup), after unlocking.")
+            return
+        out = os.path.expanduser(time.strftime("~/wibblet-writing-%Y-%m-%d.zip"))
+        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)  # never overwrite an old backup
+        with os.fdopen(fd, "wb") as f:
+            f.write(writing.export_zip())
+        print(f"  💾 Saved every piece as Markdown in {out}")
+        return
+    if writing.lock_on():
+        print("  ✍️  🔒 Your writing is locked with a passcode: opening it so you can unlock it.")
+    else:
+        s = writing.stats()
+        print(f"  ✍️  {s['pieces']} pieces · {s['words']:,} words · 🔥 {s['streak']} day streak")
+    print(f"  {C['grey']}Private: kept in {writing.root()} and never sent anywhere.{C['off']}")
+    play = os.path.expanduser("~/.local/bin/fun-play")
+    url = f"http://127.0.0.1:{os.environ.get('WIBBLET_PORT', '7777')}/write.html"
+    open_quietly([play, "write"] if os.path.exists(play) else ["xdg-open", url])
+
+
+def story_cmd(_args):
+    i = core.story_info()
+    print(f"  📖 Chapter {i['number']}: {i['title']}  ({i['emoji']} {i['place_name']})")
+    print(f"     {bar(i['frac'] * 100)} {int(i['frac'] * 100)}% to {i['next_emoji']} {i['next_name']}")
+    signal_app(WIDGETS, "WINCH")  # the widgets open the storybook
+
+
+def boss_cmd(_args):
+    b = core.boss_info()
+    print(f"  {b['icon']} {b['name']}: HP {b['hp']}/{b['goal']} ({b['how']}), {b['days_left']} days left"
+          + ("  DEFEATED 🏆" if b["beaten"] else ""))
+
+
+# ---------------------------------------------------------------- dispatch
+COMMANDS = {
+    "status": lambda _a: status(), "s": lambda _a: status(),
+    "greet": lambda _a: greet(),
+    "water": lambda _a: quest_cmd("water"), "stretch": lambda _a: quest_cmd("stretch"),
+    "tabs": lambda _a: quest_cmd("tabs"),
+    "_commit": lambda _a: say(core.on_commit()),  # called by the git hook
+    "arcade": arcade_cmd,
+    "page": lambda _a: open_quietly(["xdg-open", "http://127.0.0.1:7777"]),
+    "log": log_cmd,
+    "unlocks": unlocks_cmd,
+    "doodle": widgets_signal_cmd("USR1"), "splash": widgets_signal_cmd("USR2"),
+    "mute": sounds_cmd(False), "unmute": sounds_cmd(True),
+    "album": lambda _a: open_quietly([os.path.expanduser("~/.local/bin/fun-play"), "album"]),
+    "weather": weather_cmd,
+    "brain": brain_cmd,
+    "phone": phone_cmd,
+    "pet": pet_cmd,
+    "voice": voice_cmd,
+    "listen": listen_cmd,
+    "review": review_cmd,
+    "study": study_cmd,
+    "do": lambda a: do_cmd(" ".join(a)),
+    "undo": undo_cmd,
+    "agents": agents_cmd, "agent": agents_cmd,
+    "plugins": plugins_cmd, "plugin": plugins_cmd,
+    "place": place_cmd,
+    "about": about_cmd,
+    "flavour": flavour_cmd,
+    "dark": dark_cmd,
+    "tidy": tidy_cmd,
+    "journal": journal_cmd,
+    "todo": todo_cmd, "todos": todo_cmd,
+    "friends": friends_cmd,
+    "visit": visit_cmd,
+    "focus": focus_cmd,
+    "chat": chat_cmd,
+    "ask": ask_cmd,
+    "write": write_cmd,
+    "story": story_cmd,
+    "boss": boss_cmd,
+}
+
+
+def main(argv):
+    cmd = arg(argv, 1, "status")
+    run = COMMANDS.get(cmd)
+    if run is None:
         print(__doc__)
+        return
+    run(argv[2:])
 
 
 if __name__ == "__main__":

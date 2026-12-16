@@ -505,7 +505,15 @@ class Manager:
         except GLib.Error:
             version = 0
         if version < 2:
-            print("Wibblet extension v2 not running yet (log out and in once): widgets stay below", flush=True)
+            # Without the helper the widgets sit under the desktop icons: visible, not clickable.
+            # GNOME on Wayland only loads a newly installed helper at the next login, so say so
+            # once, then keep checking in case it shows up (an X11 session can reload it live).
+            if not getattr(self, "told_no_helper", False):
+                self.told_no_helper = True
+                print("Wibblet extension v2 not running yet (log out and in once): widgets stay below", flush=True)
+                GLib.timeout_add_seconds(4, lambda: self.toast(
+                    "Can't click me yet? Log out and back in once to switch on the Wibblet helper 🔑") or False)
+            GLib.timeout_add_seconds(30, self.join_normal_layer)
             return False
         self.layered = True
         for win in self.windows + self.extras:

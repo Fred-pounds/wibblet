@@ -1,29 +1,21 @@
 """Ricky himself: the window, movement, moods and timers. Looks, brain and menu come from mixins."""
 import ricky  # noqa: F401  (GTK setup)
-import datetime
 import fcntl
 import json
 import math
 import os
 import random
-import shutil
 import signal
-import subprocess
-import sys
-import threading
 import time
 
 import cairo
-from gi.repository import GLib, Gdk, Gio, Gtk, Pango, PangoCairo
+from gi.repository import GLib, Gdk, Gio, Gtk
 
 import brain
 import characters
 import core
-import friends
-import sorter
 
-from ricky.chat import ChatWindow, JournalWindow, connect_brain_dialog
-from ricky.config import BODY_R, BREAK_AFTER, FOOT_Y, H, HUNGRY_AFTER, LINES, OUTLINE, PORT, SKINS, SLEEP_AFTER, W, holiday, hsv, read_live
+from ricky.config import BREAK_AFTER, FOOT_Y, H, HUNGRY_AFTER, LINES, SKINS, SLEEP_AFTER, W, holiday, hsv, read_live
 from ricky.look import LookMixin, Particle
 from ricky.menu import MenuMixin
 from ricky.music import BeatListener, music_status

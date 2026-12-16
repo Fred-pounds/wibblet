@@ -2,7 +2,6 @@
 import ricky  # noqa: F401  (GTK setup)
 import os
 import random
-import shutil
 import subprocess
 import sys
 import time

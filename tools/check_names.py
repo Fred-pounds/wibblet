@@ -1,4 +1,6 @@
-"""Tiny linter: report names a module uses as globals but never defines or imports.
+"""Tiny linter, standard library only. For each module it reports:
+  - names used as globals but never defined or imported (a typo, or a missing import), and
+  - top-level imports that are never used (mark a deliberate one, e.g. for side effects, with `# noqa`).
 Usage: python3 tools/check_names.py FILE..."""
 import ast
 import builtins
@@ -28,9 +30,32 @@ def walk(tab):
         yield from walk(c)
 
 
+def unused_imports(tree, src):
+    """Top-level imports whose name never appears again in the module."""
+    used = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name)}
+    used |= {n.value.id for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)}
+    exported = set()
+    for n in tree.body:  # names listed in __all__ count as used
+        if isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "__all__" for t in n.targets):
+            exported |= {e.value for e in getattr(n.value, "elts", []) if isinstance(e, ast.Constant)}
+    lines = src.splitlines()
+    out = []
+    for n in tree.body:
+        if not isinstance(n, (ast.Import, ast.ImportFrom)) or "noqa" in lines[n.lineno - 1]:
+            continue
+        if isinstance(n, ast.ImportFrom) and n.module == "__future__":
+            continue
+        for a in n.names:
+            name = (a.asname or a.name).split(".")[0]
+            if name not in used and name not in exported:
+                out.append(f"{name} (line {n.lineno})")
+    return out
+
+
 bad = 0
 for path in sys.argv[1:]:
-    src = open(path).read()
+    with open(path) as f:
+        src = f.read()
     known = module_names(ast.parse(src)) | set(dir(builtins)) | {"__file__", "__name__"}
     top = symtable.symtable(src, path, "exec")
     missing = set()
@@ -42,5 +67,9 @@ for path in sys.argv[1:]:
                 missing.add(s.get_name())
     if missing:
         bad += 1
-        print(f"{path}: {sorted(missing)}")
+        print(f"{path}: undefined {sorted(missing)}")
+    unused = unused_imports(ast.parse(src), src)
+    if unused:
+        bad += 1
+        print(f"{path}: unused imports {unused}")
 sys.exit(1 if bad else 0)

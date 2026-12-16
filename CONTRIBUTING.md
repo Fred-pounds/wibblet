@@ -3,10 +3,10 @@
 Thanks for wanting to make your wibblet better! 💙 Bug reports, ideas, art, translations and code are all
 welcome. You don't need to be an expert: plenty of the tasks below are small.
 
-## Run it from source without touching your own your wibblet
+## Run it from source without touching your own Wibblet
 
 Wibblet keeps everything in `~/.wibblet`. Point it somewhere else while you work, and give your copy
-its own port so it doesn't fight an installed your wibblet:
+its own port so it doesn't fight an installed Wibblet:
 
 ```bash
 git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet
@@ -21,7 +21,7 @@ python3 fun.py                     # the CLI
 
 ```bash
 python3 -m unittest                         # the whole suite, a few seconds, no network
-python3 tools/check_names.py $(git ls-files '*.py')   # catches undefined names
+python3 tools/check_names.py $(git ls-files '*.py')   # catches undefined names and unused imports
 ```
 
 Tests use the standard library only and never touch your real `~/.wibblet`, your desktop
