@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Wibblet desktop makeover: Wibblet Land wallpaper that follows the time of day,
 # a bright magenta theme and a bubbly floating dock.
-# Undo with: ~/.wibblet/app/uninstall.sh --parts desktop
+# Undo with: ~/.wibblet/app/scripts/uninstall.sh --parts desktop
 set -e
 SRC="$(cd "$(dirname "$0")" && pwd)"
 D="$HOME/.wibblet/desktop"
 mkdir -p "$D"
 # remember the look before Wibblet (only the first time) so uninstall can put it back
-python3 "$HOME/.wibblet/app/snapshot.py" save >/dev/null 2>&1 || true
+python3 "$HOME/.wibblet/app/bin/snapshot.py" save >/dev/null 2>&1 || true
 
 read -r W H < <(python3 -c "
 import gi; gi.require_version('Gdk','3.0'); from gi.repository import Gdk
@@ -57,4 +57,4 @@ gsettings set $DOCK background-opacity 0.82
 gsettings set $DOCK running-indicator-style 'DOTS'
 gsettings set $DOCK show-apps-at-top false
 
-echo "🌈 Desktop makeover applied! Undo any time: ~/.wibblet/app/uninstall.sh --parts desktop"
+echo "🌈 Desktop makeover applied! Undo any time: ~/.wibblet/app/scripts/uninstall.sh --parts desktop"

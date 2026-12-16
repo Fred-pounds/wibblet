@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Wibblet installer. Pick how much fun you want:
 #
-#   ./install.sh            asks you (or reuses your last choice)
-#   ./install.sh --pet      Just the pet: chat, to-dos, quests, `fun` command
-#   ./install.sh --widgets  the pet + desktop widgets, the fun terminal prompt and app-grid games
-#   ./install.sh --full     Everything: + Wibblet Land wallpaper, cartoon cursor and folder icons,
-#                           bubbly dock, VS Code buddy, Chrome new tab
+#   scripts/install.sh            asks you (or reuses your last choice)
+#   scripts/install.sh --pet      Just the pet: chat, to-dos, quests, `fun` command
+#   scripts/install.sh --widgets  the pet + desktop widgets, the fun terminal prompt and app-grid games
+#   scripts/install.sh --full     Everything: + Wibblet Land wallpaper, cartoon cursor and folder icons,
+#                                 bubbly dock, VS Code buddy, Chrome new tab
 #
-# Uninstall any time: ~/.wibblet/app/uninstall.sh  (puts your desktop back exactly as it was)
+# Uninstall any time: wibblet uninstall, or ~/.wibblet/app/scripts/uninstall.sh (puts your desktop back)
 set -e
-SRC="$(cd "$(dirname "$0")" && pwd)"
+SRC="$(cd "$(dirname "$0")/.." && pwd)"  # the project folder (this script lives in scripts/)
 APP="$HOME/.wibblet/app"
 MODE_FILE="$HOME/.wibblet/install-mode"
 
@@ -76,23 +76,22 @@ rank() { case "$1" in pet) echo 1 ;; widgets) echo 2 ;; full) echo 3 ;; *) echo 
 
 # ---------------------------------------------------------------- Ricky (every choice)
 mkdir -p "$APP" "$HOME/.local/bin" "$HOME/.config/autostart"
-# Since 1.1 the code lives in the wibblet/ package. Older installs have it loose in $APP: put those copies
-# in the Trash (or a dated folder without one) so a stale file can never be imported by mistake.
-OLD_LAYOUT=""
-for old in core characters plugins friends phone review study sorter world writing agents gallery_sync \
-           voice voice_dsp brain providers doer; do
-  [ -f "$APP/$old.py" ] && OLD_LAYOUT="$OLD_LAYOUT $APP/$old.py"
-done
-for old in ricky ui; do [ -d "$APP/$old" ] && OLD_LAYOUT="$OLD_LAYOUT $APP/$old"; done
-if [ -n "$OLD_LAYOUT" ]; then
+# Since 1.1 the app is in folders: bin/ (the programs you run), wibblet/ (the code), scripts/.
+# An older install has its programs loose in $APP: stop them, then put the old copy in the Trash
+# (or a dated folder without one) so a stale file can never be run or imported by mistake.
+MOVED=""
+if [ -f "$APP/pet.py" ]; then
+  MOVED=1
+  pkill -f "^(/usr/bin/)?python3 $APP/(pet|widgets)\.py$" 2>/dev/null || true
+  pkill -f "$APP/wake_listener.py" 2>/dev/null || true
+  OLD_LAYOUT="$(find "$APP" -mindepth 1 -maxdepth 1 -printf '%p ')"  # $APP holds only code, never your data
   # shellcheck disable=SC2086  # a list of paths without spaces, split on purpose
   gio trash $OLD_LAYOUT 2>/dev/null || { KEEP="$HOME/.wibblet/old-app-$(date +%Y%m%d-%H%M%S)"; mkdir -p "$KEEP" && mv $OLD_LAYOUT "$KEEP/"; }
 fi
-# the programs you run sit at the top; everything they import is in wibblet/
-cp -r "$SRC"/*.py "$SRC"/wibblet "$SRC"/wibblet.bash "$SRC"/startpage \
-  "$SRC"/uninstall.sh "$SRC"/VERSION "$APP/"
-chmod +x "$APP"/*.sh "$APP"/*.py 2>/dev/null || true  # a wheel or zip may not keep the executable bits
-chmod +x "$APP/uninstall.sh"
+mkdir -p "$APP/scripts"
+cp -r "$SRC"/bin "$SRC"/wibblet "$APP/"
+cp "$SRC"/scripts/uninstall.sh "$SRC"/scripts/wibblet.bash "$APP/scripts/"
+chmod +x "$APP"/bin/*.py "$APP"/scripts/*.sh  # a wheel or zip may not keep the executable bits
 # desktop helpers (wallpaper sky, sounds, launchers): copied always, applied only by the choices that use them
 mkdir -p "$HOME/.wibblet/desktop" && cp "$SRC"/desktop/*.py "$SRC"/desktop/*.sh "$HOME/.wibblet/desktop/"
 chmod +x "$HOME"/.wibblet/desktop/*.sh 2>/dev/null || true
@@ -101,15 +100,15 @@ python3 -c "import sys; sys.path.insert(0, '$APP'); from wibblet import core; co
 
 cat > "$HOME/.local/bin/fun" <<EOF
 #!/usr/bin/env bash
-exec python3 "$APP/fun.py" "\$@"
+exec python3 "$APP/bin/fun.py" "\$@"
 EOF
 cat > "$HOME/.local/bin/fun-pet" <<EOF
 #!/usr/bin/env bash
-nohup python3 "$APP/pet.py" >/dev/null 2>&1 &
+nohup python3 "$APP/bin/pet.py" >/dev/null 2>&1 &
 if [ "\$(cat "$MODE_FILE" 2>/dev/null)" != "pet" ]; then
-  pkill -f "^(/usr/bin/)?python3 $APP/widgets.py" 2>/dev/null || true
+  pkill -f "^(/usr/bin/)?python3 $APP/bin/widgets.py" 2>/dev/null || true
   sleep 0.3
-  nohup python3 "$APP/widgets.py" >"$HOME/.wibblet/widgets.log" 2>&1 &
+  nohup python3 "$APP/bin/widgets.py" >"$HOME/.wibblet/widgets.log" 2>&1 &
 fi
 EOF
 chmod +x "$HOME/.local/bin/fun" "$HOME/.local/bin/fun-pet"
@@ -117,7 +116,7 @@ cat > "$HOME/.config/autostart/wibblet-pet.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Wibblet
-Exec=python3 $APP/pet.py
+Exec=python3 $APP/bin/pet.py
 X-GNOME-Autostart-enabled=true
 X-GNOME-Autostart-Delay=5
 EOF
@@ -125,7 +124,7 @@ EOF
 # GNOME Shell helper: tells Ricky which *kind* of app is in front (for quests). GNOME only.
 if [ -n "$GNOME" ] && command -v gnome-extensions >/dev/null && gsettings get org.gnome.shell enabled-extensions >/dev/null 2>&1; then
   EXT="$HOME/.local/share/gnome-shell/extensions/wibblet-tracker@wibblet.local"
-  mkdir -p "$EXT" && cp "$SRC"/extension/* "$EXT/"
+  mkdir -p "$EXT" && cp "$SRC"/addons/gnome-extension/* "$EXT/"
   if ! gdbus call --session --dest org.gnome.Shell --object-path /org/wibblet/Tracker \
        --method org.wibblet.Tracker.Version >/dev/null 2>&1; then
     NEED_RELOGIN=1
@@ -142,28 +141,33 @@ fi
 if [ "$(rank "$OLD_MODE")" -gt "$(rank "$MODE")" ]; then
   parts="desktop"; [ "$MODE" = "pet" ] && parts="desktop,widgets"
   echo "Removing the extras you no longer want ($parts)..."
-  "$APP/uninstall.sh" --parts "$parts" --quiet
+  "$APP/scripts/uninstall.sh" --parts "$parts" --quiet
 fi
 
 # ---------------------------------------------------------------- widgets, terminal, app grid
 if [ "$(rank "$MODE")" -ge 2 ]; then
   cat > "$HOME/.local/bin/fun-widgets" <<EOF
 #!/usr/bin/env bash
-nohup python3 "$APP/widgets.py" >"\$HOME/.wibblet/widgets.log" 2>&1 &
+nohup python3 "$APP/bin/widgets.py" >"\$HOME/.wibblet/widgets.log" 2>&1 &
 EOF
   chmod +x "$HOME/.local/bin/fun-widgets"
   cat > "$HOME/.config/autostart/wibblet-widgets.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Wibblet desktop widgets
-Exec=env WIBBLET_LOGIN=1 python3 $APP/widgets.py
+Exec=env WIBBLET_LOGIN=1 python3 $APP/bin/widgets.py
 X-GNOME-Autostart-enabled=true
 X-GNOME-Autostart-Delay=6
 EOF
-  LINE='[ -f "$HOME/.wibblet/app/wibblet.bash" ] && source "$HOME/.wibblet/app/wibblet.bash"  # wibblet'
-  if ! grep -q "# wibblet$" "$HOME/.bashrc" 2>/dev/null; then
-    [ -f "$HOME/.bashrc" ] && cp "$HOME/.bashrc" "$HOME/.bashrc.before-wibblet"
-    printf '\n%s\n' "$LINE" >> "$HOME/.bashrc"
+  LINE='[ -f "$HOME/.wibblet/app/scripts/wibblet.bash" ] && source "$HOME/.wibblet/app/scripts/wibblet.bash"  # wibblet'
+  if ! grep -qxF "$LINE" "$HOME/.bashrc" 2>/dev/null; then
+    if grep -q "# wibblet$" "$HOME/.bashrc" 2>/dev/null; then
+      sed -i '/# wibblet$/d' "$HOME/.bashrc"   # our own line from an older version: swap it for the new one
+      printf '%s\n' "$LINE" >> "$HOME/.bashrc"
+    else
+      [ -f "$HOME/.bashrc" ] && cp "$HOME/.bashrc" "$HOME/.bashrc.before-wibblet"
+      printf '\n%s\n' "$LINE" >> "$HOME/.bashrc"
+    fi
   fi
   # Ricky pictures (app-grid icons, VS Code, Chrome, top bar)
   python3 "$HOME/.wibblet/desktop/ricky_art.py" "$HOME/.wibblet/art" \
@@ -174,7 +178,7 @@ fi
 # ---------------------------------------------------------------- the full fun desktop
 if [ "$MODE" = "full" ]; then
   if [ -n "$GNOME" ]; then
-    python3 "$APP/snapshot.py" save >/dev/null   # remember your look first, so uninstall restores it
+    python3 "$APP/bin/snapshot.py" save >/dev/null   # remember your look first, so uninstall restores it
     [ -f "$HOME/.wibblet/desktop/bloopland.xml" ] || "$HOME/.wibblet/desktop/apply-desktop.sh"
     "$HOME/.wibblet/desktop/apply-extras.sh"
   else
@@ -182,31 +186,33 @@ if [ "$MODE" = "full" ]; then
     echo "   ${XDG_CURRENT_DESKTOP:-this desktop}. You still get your wibblet, the widgets, VS Code buddy and Chrome new tab."
   fi
   # login screen + boot animation (they need sudo, so you run them yourself)
-  mkdir -p "$HOME/.wibblet/system" && cp "$SRC"/system/* "$HOME/.wibblet/system/" && chmod +x "$HOME"/.wibblet/system/*.sh
+  mkdir -p "$HOME/.wibblet/system" && cp "$SRC"/desktop/system/* "$HOME/.wibblet/system/" && chmod +x "$HOME"/.wibblet/system/*.sh
   # Chrome: new tab page + Wibblet Land theme (load them from chrome://extensions → "Load unpacked")
-  mkdir -p "$HOME/.wibblet/chrome" && cp -r "$SRC"/chrome/* "$HOME/.wibblet/chrome/"
+  mkdir -p "$HOME/.wibblet/chrome" && cp -r "$SRC"/addons/chrome/* "$HOME/.wibblet/chrome/"
   cp "$HOME"/.wibblet/art/ricky-{16,48,128}.png "$HOME/.wibblet/chrome/newtab/" 2>/dev/null || true
   cp "$(ls "$HOME"/.wibblet/desktop/scenes/village-*/night.png 2>/dev/null | head -1)" \
      "$HOME/.wibblet/chrome/theme/ntp.png" 2>/dev/null || true
   if command -v code >/dev/null; then
-    python3 "$SRC/vscode/build_vsix.py" "$HOME/.wibblet/wibblet-buddy.vsix" >/dev/null &&
+    python3 "$SRC/addons/vscode/build_vsix.py" "$HOME/.wibblet/wibblet-buddy.vsix" >/dev/null &&
       code --install-extension "$HOME/.wibblet/wibblet-buddy.vsix" --force >/dev/null 2>&1 || true
   fi
 fi
 
 # ---------------------------------------------------------------- (re)start
-pkill -f "^(/usr/bin/)?python3 $APP/pet.py$" 2>/dev/null || true
-pkill -f "^(/usr/bin/)?python3 $APP/widgets.py$" 2>/dev/null || true
+pkill -f "^(/usr/bin/)?python3 $APP/bin/pet.py$" 2>/dev/null || true
+pkill -f "^(/usr/bin/)?python3 $APP/bin/widgets.py$" 2>/dev/null || true
 sleep 0.5
-nohup python3 "$APP/pet.py" >/dev/null 2>&1 &
+nohup python3 "$APP/bin/pet.py" >/dev/null 2>&1 &
 if [ "$MODE" != "pet" ]; then
   sleep 0.3
-  nohup python3 "$APP/widgets.py" >"$HOME/.wibblet/widgets.log" 2>&1 &
+  nohup python3 "$APP/bin/widgets.py" >"$HOME/.wibblet/widgets.log" 2>&1 &
 fi
 
 # coming from Funbox: reconnect the agents and the talk shortcut you had
 if [ -n "$REHOOK" ]; then
-  python3 "$APP/connect_agents.py" $REHOOK >/dev/null 2>&1 && echo "🤖 Reconnected your agents:$REHOOK"
+  python3 "$APP/bin/connect_agents.py" $REHOOK >/dev/null 2>&1 && echo "🤖 Reconnected your agents:$REHOOK"
+elif [ -n "$MOVED" ]; then  # the hook and MCP programs moved into bin/: point the agents you connected at them
+  python3 "$APP/bin/connect_agents.py" --refresh >/dev/null 2>&1 && echo "🤖 Pointed your connected agents at the new files."
 fi
 [ -n "$REKEY" ] && (cd "$APP" && python3 -c "from wibblet import voice; voice.set_hotkey(True)") >/dev/null 2>&1
 
@@ -221,5 +227,5 @@ echo "   Try:  fun   •   fun brain   •   start page http://127.0.0.1:7777"
 if [ -n "${WIBBLET_VIA_LAUNCHER:-}" ]; then
   echo "   Change your mind any time: wibblet setup --pet | --widgets | --full    Remove: wibblet uninstall"
 else
-  echo "   Change your mind any time: ./install.sh --pet | --widgets | --full    Remove: ~/.wibblet/app/uninstall.sh"
+  echo "   Change your mind any time: scripts/install.sh --pet | --widgets | --full    Remove: ~/.wibblet/app/scripts/uninstall.sh"
 fi

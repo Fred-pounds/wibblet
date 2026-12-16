@@ -53,6 +53,26 @@ class TestStructure(unittest.TestCase):
                         missing.add(f"{os.path.relpath(path, ROOT)}: {name}")
         self.assertEqual(sorted(missing), [])
 
+    def test_top_level_is_tidy(self):
+        """Code lives in folders: the programs in bin/, the code in wibblet/, the scripts in scripts/."""
+        loose = [f for f in os.listdir(ROOT) if os.path.isfile(os.path.join(ROOT, f))
+                 and f not in {"README.md", "LICENSE", "CONTRIBUTING.md", ".gitignore"}]
+        self.assertEqual(loose, [])
+
+    def test_every_program_starts(self):
+        """Each bin/ starter finds its main() (each run with arguments that only print)."""
+        for name, args in (("fun.py", ["nope"]), ("launcher.py", ["version"]), ("snapshot.py", ["show"]),
+                           ("connect_agents.py", ["--status"])):
+            r = subprocess.run([sys.executable, os.path.join(ROOT, "bin", name), *args], capture_output=True,
+                               text=True, timeout=60, cwd="/", env=dict(os.environ, HOME=os.environ["WIBBLET_HOME"]))
+            self.assertEqual(r.returncode, 0, f"{name}: {r.stderr}")
+        for path in glob.glob(os.path.join(ROOT, "bin", "*.py")):
+            with open(path) as f:
+                tree = ast.parse(f.read())
+            mod = next(n.module for n in tree.body if isinstance(n, ast.ImportFrom) and n.module.startswith("wibblet"))
+            self.assertTrue(hasattr(importlib.import_module(mod), "main"), path)
+            self.assertTrue(os.access(path, os.X_OK), path)
+
     def test_no_missing_names(self):
         files = app_files()  # every module, tests included: no undefined names, no unused imports
         r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "check_names.py"), *files],

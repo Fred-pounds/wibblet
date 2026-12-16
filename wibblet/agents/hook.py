@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Hook for AI coding agents -> Ricky.   agent_hook.py AGENT [EVENT]   (event JSON on stdin)
+"""Hook for AI coding agents -> your wibblet.   bin/agent_hook.py AGENT [EVENT]   (event JSON on stdin)
 
 Works with the hook systems of Claude Code, Codex, Gemini CLI and Cursor (they all send one JSON
 object on stdin). A prompt starts a session on the agent board, a permission request makes Ricky
@@ -13,8 +12,7 @@ import os
 import sys
 import urllib.request
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wibblet import agents  # noqa: E402
+from wibblet import agents
 
 START = {"userpromptsubmit", "beforeagent", "beforesubmitprompt"}
 DONE = {"stop", "afteragent"}
@@ -94,5 +92,6 @@ def run(agent, event=""):
     sys.exit(0)
 
 
-if __name__ == "__main__":
-    run(sys.argv[1] if len(sys.argv) > 1 else "agent", sys.argv[2] if len(sys.argv) > 2 else "")
+def main(argv):
+    """argv: AGENT [EVENT] (bin/agent_hook.py's arguments)."""
+    run(argv[0] if argv else "agent", argv[1] if len(argv) > 1 else "")

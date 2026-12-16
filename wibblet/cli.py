@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """`fun` — the Wibblet command line.
 
   fun              show level, XP bar and today's quests
@@ -47,9 +46,7 @@ import random
 import subprocess
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from wibblet import core  # noqa: E402
-from wibblet import characters  # noqa: E402
+from wibblet import APP_DIR, characters, core
 _print = print
 
 
@@ -480,7 +477,7 @@ def undo_cmd(args):
 def agents_cmd(args):
     """fun agents [connect|disconnect [NAMES] | status | clear]"""
     from wibblet import agents
-    import connect_agents
+    from wibblet.agents import connect as connect_agents
     sub = args[0] if args else "board"
     if sub == "connect":
         connect_agents.main(args[1:])
@@ -651,8 +648,8 @@ def brain_cmd(args):
 
 
 # ---------------------------------------------------------------- small commands
-WIDGETS = r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py"
-PET = r"^(/usr/bin/)?python3 .*/\.wibblet/app/pet\.py"
+WIDGETS = r"^(/usr/bin/)?python3 .*/\.wibblet/app/bin/widgets\.py"
+PET = r"^(/usr/bin/)?python3 .*/\.wibblet/app/bin/pet\.py"
 
 
 def arg(args, i, default=""):
@@ -683,8 +680,7 @@ def quest_cmd(name):
 
 
 def arcade_cmd(_args):
-    here = os.path.dirname(os.path.realpath(__file__))
-    os.execvp(sys.executable, [sys.executable, os.path.join(here, "arcade.py")])
+    os.execvp(sys.executable, [sys.executable, os.path.join(APP_DIR, "bin", "arcade.py")])
 
 
 def log_cmd(_args):
@@ -1037,6 +1033,3 @@ def main(argv):
         return
     run(argv[2:])
 
-
-if __name__ == "__main__":
-    main(sys.argv)

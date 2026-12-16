@@ -1,16 +1,14 @@
-#!/usr/bin/env python3
 """Remembers your desktop look before Wibblet changes it, so uninstalling puts it back exactly.
 
-  snapshot.py save      record the current values (only the first time: never overwrites)
-  snapshot.py restore   set every recorded value back
-  snapshot.py show      print what's recorded
+  bin/snapshot.py save      record the current values (only the first time: never overwrites)
+  bin/snapshot.py restore   set every recorded value back
+  bin/snapshot.py show      print what's recorded
 
 Saved in ~/.wibblet/restore.json. Settings that don't exist on this desktop are skipped.
 """
 import json
 import os
 import subprocess
-import sys
 
 HOME = os.environ.get("WIBBLET_HOME") or os.path.expanduser("~/.wibblet")
 FILE = os.path.join(HOME, "restore.json")
@@ -73,8 +71,8 @@ def restore():
     return len(saved)
 
 
-if __name__ == "__main__":
-    cmd = sys.argv[1] if len(sys.argv) > 1 else "show"
+def main(argv):
+    cmd = argv[0] if argv else "show"
     if cmd == "save":
         print(f"Recorded {len(save())} desktop settings.")
     elif cmd == "restore":

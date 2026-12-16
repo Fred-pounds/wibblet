@@ -12,7 +12,7 @@ from wibblet import core
 class TestMcpServer(WibbletTest):
     def rpc(self, *msgs):
         inp = "".join(json.dumps(m) + "\n" for m in msgs)
-        out = subprocess.run([sys.executable, os.path.join(ROOT, "ricky_mcp.py")], input=inp,
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "bin", "mcp_server.py")], input=inp,
                              capture_output=True, text=True, timeout=30, env=os.environ.copy()).stdout
         return [json.loads(line) for line in out.splitlines() if line.strip()]
 

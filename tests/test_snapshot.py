@@ -1,10 +1,10 @@
-"""Uninstall puts the desktop back exactly: snapshot.py against a fake gsettings that remembers values."""
+"""Uninstall puts the desktop back exactly: wibblet/snapshot.py against a fake gsettings that remembers values."""
 import os
 import stat
 import tempfile
 
 from tests.base import WibbletTest
-import snapshot
+from wibblet import snapshot
 
 FAKE = '''#!/usr/bin/env python3
 import json, sys

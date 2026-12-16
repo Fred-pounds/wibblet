@@ -17,7 +17,7 @@ ITEMS=(
   "doodle|Doodle Pad|doodle|fun-play doodle|Rainbow drawing toy"
   "wheel|Break Wheel|wheel|fun-play wheel|Spin for a healthy break"
   "fortune|Fortune Cookie|fortune|fun-play fortune|Crack a cookie"
-  "stars|Star Catcher|stars|python3 $HOME/.wibblet/app/arcade.py|Terminal arcade game"
+  "stars|Star Catcher|stars|python3 $HOME/.wibblet/app/bin/arcade.py|Terminal arcade game"
   "quests|Quest Board|quests|fun-play start|Your level, quests and start page"
   "album|Sticker Album|album|fun-play album|Your stickers, weekly boss and wallpaper scenes"
   "write|My Writing|write|fun-play write|Your own diary, thoughts, poems, stories and blog drafts"
@@ -45,7 +45,7 @@ url="http://127.0.0.1:7777/play/${page}.html"
 [ "$page" = "write" ] && url="http://127.0.0.1:7777/write.html"
 up() { python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7777/api/state', timeout=1)" 2>/dev/null; }
 if ! up; then  # the web server lives inside the pet: wake it up
-  nohup python3 "$HOME/.wibblet/app/pet.py" >/dev/null 2>&1 &
+  nohup python3 "$HOME/.wibblet/app/bin/pet.py" >/dev/null 2>&1 &
   for _ in $(seq 20); do sleep 0.25; up && break; done
 fi
 if command -v google-chrome >/dev/null; then

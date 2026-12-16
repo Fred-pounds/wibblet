@@ -649,7 +649,7 @@ def apply_scene(place=None):
             xml = xml[:-4] + "-dark.xml"
             with open(xml, "w") as f:
                 f.write(xml_text)
-    snap = os.path.join(os.path.expanduser("~/.wibblet/app"), "snapshot.py")
+    snap = os.path.join(os.path.expanduser("~/.wibblet/app"), "bin", "snapshot.py")
     if os.path.exists(snap):  # remember the wallpaper before Wibblet (first time only)
         subprocess.run([sys.executable, snap, "save"], capture_output=True)
     for key in ("picture-uri", "picture-uri-dark"):

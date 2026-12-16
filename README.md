@@ -11,7 +11,7 @@ your desktop. Below we just say *your wibblet*; ours is a blue blob called Ricky
 ![Wibblet Land: a dark cartoon desktop with clock, quests, to-dos, games and a blue blob wibblet](docs/desktop.jpg)
 
 ```bash
-git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && ./install.sh
+git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && scripts/install.sh
 ```
 
 ## Why a wibblet?
@@ -54,7 +54,7 @@ puts your desktop back exactly as it was.
 
 > **Where it's going:** an *agent-first* desktop where you ask your wibblet to find files, run your
 > project or tidy things up, and it does it safely, visibly and undoably.
-> Read [VISION.md](VISION.md).
+> Read [VISION.md](docs/VISION.md).
 
 ## Requirements
 
@@ -88,7 +88,7 @@ pipx install ./wibblet-*.whl
 wibblet
 
 # From source
-git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && ./install.sh
+git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet && scripts/install.sh
 ```
 
 The first `wibblet` sets your wibblet up (in a terminal it asks there, from the app menu it shows a
@@ -104,7 +104,7 @@ The installer asks how much Wibblet you want:
 | `--widgets` **Your wibblet + widgets** | adds desktop cards, the fun terminal prompt, games in the app grid | wallpaper and theme unchanged |
 | `--full` **Full fun desktop** | adds the Wibblet Land wallpaper, cartoon cursor and folder icons, bubbly dock, VS Code buddy, Chrome new tab | made over (and fully restored on uninstall) |
 
-Change your mind any time by running `./install.sh --pet`, `--widgets` or `--full` again;
+Change your mind any time by running `scripts/install.sh --pet`, `--widgets` or `--full` again;
 moving to a smaller choice removes the extras. On first start your wibblet opens a short setup window
 (your name, city, look, brain); it's in the menu later as **⚙️ Settings**. Log out and back in
 once so GNOME loads your wibblet's small helper extension.
@@ -304,7 +304,7 @@ fun agents disconnect         # take your wibblet out again (settings files are 
 | Cursor | not yet | ✔ |
 
 Only the first few words of each prompt are kept, only on your computer, and only for a day.
-Any other MCP client can run your wibblet's server over stdio: `python3 ~/.wibblet/app/ricky_mcp.py`.
+Any other MCP client can run your wibblet's server over stdio: `python3 ~/.wibblet/app/bin/mcp_server.py`.
 Its tools:
 
 | Tool | What it does |
@@ -337,8 +337,8 @@ and needs a shared friend code.
 ## Uninstall
 
 ```bash
-~/.wibblet/app/uninstall.sh           # remove Wibblet, keep your XP, diary and to-dos (or: wibblet uninstall)
-~/.wibblet/app/uninstall.sh --purge   # also move ~/.wibblet (data and saved keys) to the Trash
+~/.wibblet/app/scripts/uninstall.sh           # remove Wibblet, keep your XP, diary and to-dos (or: wibblet uninstall)
+~/.wibblet/app/scripts/uninstall.sh --purge   # also move ~/.wibblet (data and saved keys) to the Trash
 ```
 
 Before Wibblet changes your wallpaper, theme, dock or cursor it records how they were
@@ -349,7 +349,7 @@ for good: your data stays, or goes to the Trash with `--purge`.
 
 Ideas, bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for
 how to run Wibblet from source without touching your own Wibblet, the "safe paws" rules, and a
-list of good first tasks. The roadmap is in [VISION.md](VISION.md).
+list of good first tasks. The roadmap is in [VISION.md](docs/VISION.md).
 
 ### Plugins
 
@@ -361,30 +361,41 @@ fun plugins                                # list · fun plugins on|off|remove N
 ```
 
 A plugin is one `plugin.py` file; see [examples/plugins/hello](examples/plugins/hello/plugin.py)
-and the notes at the top of [plugins.py](plugins.py). Plugins are code that runs as you, so
+and the notes at the top of [wibblet/plugins.py](wibblet/plugins.py). Plugins are code that runs as you, so
 each one stays off until you turn it on, and a broken one is skipped and logged to
 `~/.wibblet/plugins.log`.
 
 ### Where things live
 
-The programs you run sit at the top of the repo. Everything they import is in the `wibblet/` package.
+```
+bin/          the programs you run: each is a few lines that start a main() in wibblet/
+wibblet/      all the code (a Python package), plus the start page and VERSION
+scripts/      install.sh, uninstall.sh and wibblet.bash (the fun terminal prompt)
+desktop/      the fun desktop: wallpapers, art, sounds, cursor, folders; system/ for login and boot
+addons/       the GNOME Shell helper, the VS Code buddy and the Chrome new tab
+examples/     an example plugin
+tests/  tools/  packaging/  docs/
+```
 
 | Path | What it is |
 |---|---|
-| `pet.py`, `widgets.py`, `fun.py`, `arcade.py` | start the pet, the desktop cards, the `fun` command and the terminal game |
-| `ricky_mcp.py`, `agent_hook.py`, `claude_hook.py`, `connect_agents.py` | the MCP server and the agent hooks (Claude Code, Codex, Gemini CLI), and connecting/undoing them |
-| `launcher.py`, `install.sh`, `uninstall.sh`, `snapshot.py`, `wake_listener.py` | install and remove, remember your desktop look, the "Hey Ricky" listener |
+| `bin/pet.py`, `widgets.py`, `fun.py`, `arcade.py` | start the pet, the desktop cards, the `fun` command and the terminal game |
+| `bin/mcp_server.py`, `agent_hook.py`, `connect_agents.py` | the MCP server, the agent hook (Claude Code, Codex, Gemini CLI), and connecting/undoing them |
+| `bin/launcher.py`, `snapshot.py`, `wake_listener.py` | the `wibblet` command (.deb and pipx), remember your desktop look, the "Hey Ricky" listener |
 | `wibblet/core.py` | XP, quests, to-dos, story, settings: the shared state |
 | `wibblet/pet/` | your wibblet the pet: `pet.py` (window, moods, timers), `look.py` (drawing), `smarts.py` (brain, diary), `menu.py`, `server.py` (local API + start page), `chat.py`, `music.py`, and a `*_ui.py` window per feature |
 | `wibblet/widgets/` | the desktop layer: one file per card in `cards/`, plus `sky.py`, `popups.py`, `focus.py`, `manager.py` |
 | `wibblet/ai/` | `providers.py` (Gemini, Claude, OpenAI-compatible: OpenAI, Groq, OpenRouter, Ollama, LM Studio, custom), `brain.py` (persona, diary, journal, budget), `doer.py` (the agent loop: fenced tools, confirm cards, `fun undo`) |
-| `wibblet/writing.py` | My Writing: your private diary and its lock (the page is `startpage/write.html`) |
+| `wibblet/writing.py` | My Writing: your private diary and its lock (the page is `wibblet/startpage/write.html`) |
 | `wibblet/voice.py`, `wibblet/voice_dsp.py` | push-to-talk: record, stop on silence, local or opt-in cloud speech-to-text |
 | `wibblet/characters.py` | choose your pet: blob, cat, bunny, frog or sprout, and its name |
 | `wibblet/plugins.py`, `wibblet/legacy.py` | the plugin loader (quests, lines, cards, events), and the old module names older plugins still use; examples in `examples/plugins/` |
-| `wibblet/review.py`, `study.py`, `phone.py`, `sorter.py`, `friends.py`, `agents.py`, `world.py`, `gallery_sync.py` | weekly review, study plans, phone reminders, Downloads tidy, friends mode, the agent board, the Journey, the gallery |
-| `startpage/` | the start page, My Writing and the browser games |
-| `desktop/`, `system/`, `extension/`, `vscode/`, `chrome/` | wallpapers and art, login/boot theming, GNOME extension, editor and browser add-ons |
+| `wibblet/agents/` | the agent board, the hook, connecting agents (`connect.py`) and the MCP server (`mcp_server.py`) |
+| `wibblet/cli.py`, `arcade.py`, `launcher.py`, `snapshot.py`, `wake_listener.py` | what the `bin/` programs of the same names run (`cli.py` is `fun`) |
+| `wibblet/review.py`, `study.py`, `phone.py`, `sorter.py`, `friends.py`, `world.py`, `gallery_sync.py` | weekly review, study plans, phone reminders, Downloads tidy, friends mode, the Journey, the gallery |
+| `wibblet/startpage/` | the start page, My Writing and the browser games |
+| `desktop/`, `desktop/system/` | wallpapers and art, sounds, cursor, folder icons; login screen and boot animation |
+| `addons/gnome-extension/`, `addons/vscode/`, `addons/chrome/` | the GNOME Shell helper, the VS Code buddy, the Chrome new tab and theme |
 | `tests/`, `tools/`, `packaging/`, `docs/` | tests, developer tools, the .deb and pipx builds, pictures and the promo kit |
 
 ### Tests

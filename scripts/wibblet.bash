@@ -2,11 +2,11 @@
 [[ $- == *i* ]] || return
 
 WIBBLET_APP="$HOME/.wibblet/app"
-alias fun='python3 "$WIBBLET_APP/fun.py"'
+alias fun='python3 "$WIBBLET_APP/bin/fun.py"'
 
 # --- mascot greeting (only in the first shell level, not in nested shells/IDEs that ask)
 if [[ -z "$WIBBLET_QUIET" && "$SHLVL" -le 2 ]]; then
-  python3 "$WIBBLET_APP/fun.py" greet 2>/dev/null
+  python3 "$WIBBLET_APP/bin/fun.py" greet 2>/dev/null
 fi
 
 # --- git commits earn XP
@@ -14,7 +14,7 @@ git() {
   command git "$@"
   local rc=$?
   if [[ $rc -eq 0 && "$1" == "commit" ]]; then
-    python3 "$WIBBLET_APP/fun.py" _commit 2>/dev/null
+    python3 "$WIBBLET_APP/bin/fun.py" _commit 2>/dev/null
   fi
   return $rc
 }

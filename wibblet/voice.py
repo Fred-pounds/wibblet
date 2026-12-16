@@ -367,5 +367,5 @@ def wake_ready():
 
 
 def wake_command(names):
-    return [_venv_python(), os.path.join(APP_DIR, "wake_listener.py"), "--names", ",".join(names),
+    return [_venv_python(), os.path.join(APP_DIR, "bin", "wake_listener.py"), "--names", ",".join(names),
             "--models", os.path.join(VOICE_DIR, "models"), "--command-model", config()["model"]]

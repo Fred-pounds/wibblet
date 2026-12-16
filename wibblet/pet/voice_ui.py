@@ -142,7 +142,7 @@ def ears_dialog(pet):
 
 # ---------------------------------------------------------------- "Hey Ricky"
 class Wake:
-    """Keeps wake_listener.py running while the wake word is on (and stops it when it's off)."""
+    """Keeps bin/wake_listener.py running while the wake word is on (and stops it when it's off)."""
 
     def __init__(self, pet):
         self.pet, self.proc, self.names, self.fails, self.said_ready = pet, None, None, [], False

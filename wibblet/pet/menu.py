@@ -162,7 +162,7 @@ class MenuMixin:
             self.say(f"👾 Drainzilla HP {b['hp']}%\nIt's draining us! Find a charger!", 5)
 
     def launch_arcade(self):
-        cmd = [sys.executable, os.path.join(wibblet.APP_DIR, "arcade.py")]
+        cmd = [sys.executable, os.path.join(wibblet.APP_DIR, "bin", "arcade.py")]
         from wibblet.pet.sensors import terminal
         full = terminal(cmd)
         if full:

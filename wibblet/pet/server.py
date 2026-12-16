@@ -24,7 +24,7 @@ PET = None  # the Ricky window, for the local server's reactions
 # ---------------------------------------------------------------- web server
 class StartPageHandler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
-        super().__init__(*a, directory=os.path.join(wibblet.APP_DIR, "startpage"), **kw)
+        super().__init__(*a, directory=os.path.join(wibblet.PACKAGE_DIR, "startpage"), **kw)
 
     def log_message(self, *a):
         pass
@@ -187,7 +187,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
         if self.path.split("?")[0] == "/dark.css":  # dark mode for every page (empty when it's off)
             body = b""
             if core.settings().get("dark", True):
-                with open(os.path.join(wibblet.APP_DIR, "startpage", "dark.css"), "rb") as f:
+                with open(os.path.join(wibblet.PACKAGE_DIR, "startpage", "dark.css"), "rb") as f:
                     body = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/css")
@@ -227,7 +227,7 @@ class StartPageHandler(SimpleHTTPRequestHandler):
                 if text and PET:
                     GLib.idle_add(lambda: PET.announce(text, body.get("trick", "jump"), bool(body.get("notify"))) and False)
                 return self._json({"ok": bool(text)})
-            if self.path.startswith(("/api/agent", "/api/claude")):  # agent hooks (agent_hook.py)
+            if self.path.startswith(("/api/agent", "/api/claude")):  # agent hooks (agents/hook.py)
                 if self.path.startswith("/api/claude"):
                     body.setdefault("label", "Claude")  # hooks from before the agent board
                 if PET:

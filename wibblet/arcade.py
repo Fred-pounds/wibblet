@@ -1,13 +1,9 @@
-#!/usr/bin/env python3
 """Star Catcher: a 60-second terminal arcade break. Catch stars, dodge rocks."""
 import curses
-import os
 import random
-import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
-from wibblet import core  # noqa: E402
+from wibblet import core
 
 ROUND = 60
 BASKET = "\\___/"
@@ -118,6 +114,3 @@ def main():
         print(f"  ✨ {m}")
     print()
 
-
-if __name__ == "__main__":
-    main()

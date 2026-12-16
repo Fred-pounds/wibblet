@@ -1,4 +1,4 @@
-"""The desktop widgets: the cards, the sky layer and the pop-ups (started by widgets.py).
+"""The desktop widgets: the cards, the sky layer and the pop-ups (started by bin/widgets.py).
 
 Importing this package sets up GTK first, so every module can just `from gi.repository import ...`."""
 import os

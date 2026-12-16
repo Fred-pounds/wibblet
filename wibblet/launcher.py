@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """wibblet: set up your wibblet, keep it up to date, or start it.
 
     wibblet                     first time: set your wibblet up (asks how much fun you want)
@@ -7,7 +6,7 @@
     wibblet uninstall [--purge] put your desktop back exactly as it was (--purge: also your pet's data)
     wibblet version
 
-This is what the .deb (/usr/bin/wibblet) and the pipx package run. Everything it needs goes in
+This is what the .deb (/usr/bin/wibblet) and the pipx package run, through bin/launcher.py. Everything it needs goes in
 your own home folder (~/.wibblet), so each person on the computer gets their own wibblet.
 """
 import os
@@ -15,7 +14,7 @@ import shutil
 import subprocess
 import sys
 
-SRC = os.path.dirname(os.path.abspath(__file__))
+SRC = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the bundled app: bin/, wibblet/, scripts/
 WIBBLET = os.path.expanduser("~/.wibblet")
 APP = os.path.join(WIBBLET, "app")
 MODES = (("pet", "Just the pet", "The pet, chat, to-dos, quests and the fun command. Your desktop stays as it is."),
@@ -41,11 +40,22 @@ def version_tuple(v):
 
 
 def bundled():
-    return _read(os.path.join(SRC, "VERSION")) or "0"
+    return _read(os.path.join(SRC, "wibblet", "VERSION")) or "0"
 
 
 def installed():
-    return _read(os.path.join(APP, "VERSION")) if os.path.isfile(os.path.join(APP, "pet.py")) else ""
+    if os.path.isfile(os.path.join(APP, "bin", "pet.py")):
+        return _read(os.path.join(APP, "wibblet", "VERSION"))
+    if os.path.isfile(os.path.join(APP, "pet.py")):  # installed before 1.1 moved the files into folders
+        return _read(os.path.join(APP, "VERSION"))
+    return ""
+
+
+def uninstaller():
+    for script in (os.path.join(APP, "scripts", "uninstall.sh"), os.path.join(APP, "uninstall.sh")):
+        if os.path.exists(script):
+            return script
+    return None
 
 
 def saved_mode():
@@ -95,7 +105,7 @@ def choose_mode_gui(default="widgets"):
 
 
 def run_install(mode=None):
-    args = ["bash", os.path.join(SRC, "install.sh")] + ([f"--{mode}"] if mode else [])
+    args = ["bash", os.path.join(SRC, "scripts", "install.sh")] + ([f"--{mode}"] if mode else [])
     return subprocess.call(args, env=dict(os.environ, WIBBLET_VIA_LAUNCHER="1"))
 
 
@@ -118,8 +128,8 @@ def main(argv=None):
         print(f"wibblet {bundled()}" + (f" (installed for you: {installed()})" if installed() else ""))
         return 0
     if cmd == "uninstall":
-        script = os.path.join(APP, "uninstall.sh")
-        if not os.path.exists(script):
+        script = uninstaller()
+        if not script:
             print("Wibblet isn't installed for you, so there's nothing to undo.")
             return 0
         return subprocess.call(["bash", script] + [a for a in argv[1:] if a == "--purge"])
@@ -144,6 +154,3 @@ def main(argv=None):
         return run_install(saved_mode() or "widgets")  # install.sh restarts him
     return start()
 
-
-if __name__ == "__main__":
-    sys.exit(main())

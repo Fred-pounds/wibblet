@@ -12,9 +12,9 @@ its own port so it doesn't fight an installed Wibblet:
 git clone https://github.com/Fred-pounds/wibblet.git && cd wibblet
 export WIBBLET_HOME=/tmp/wibblet-dev WIBBLET_PORT=7790 WIBBLET_PET_URL=http://127.0.0.1:7790
 python3 tools/demo_profile.py      # optional: a made-up user with to-dos, quests and a diary
-python3 pet.py                     # your wibblet
-python3 widgets.py                 # the desktop cards (in another terminal)
-python3 fun.py                     # the CLI
+bin/pet.py                         # your wibblet
+bin/widgets.py                     # the desktop cards (in another terminal)
+bin/fun.py                         # the CLI
 ```
 
 ## Tests
@@ -33,10 +33,15 @@ For README pictures, use `tools/demo_profile.py` and `tools/shoot.py` in a neste
 
 ## Where things live
 
-See the table in the [README](README.md#where-things-live). In short: the programs you run (`pet.py`,
-`widgets.py`, `fun.py`, the hooks) sit at the top, and everything they import is in `wibblet/`:
-`wibblet/pet/` is the pet, `wibblet/widgets/` the desktop cards, `wibblet/core.py` the XP/quests/to-dos,
-`wibblet/ai/` the AI, `wibblet/plugins.py` the add-on system. `startpage/` has the web pages and games.
+See the table in the [README](README.md#where-things-live). In short: all the code is in the `wibblet/`
+package. `wibblet/pet/` is the pet, `wibblet/widgets/` the desktop cards, `wibblet/core.py` the
+XP/quests/to-dos, `wibblet/ai/` the AI, `wibblet/agents/` the agent board and MCP server,
+`wibblet/plugins.py` the add-on system and `wibblet/startpage/` the web pages and games.
+
+The programs you run are in `bin/`, and each one only starts a `main()` from `wibblet/`. To add one,
+write the `main()` in the package and copy any `bin/` file. The installer and uninstaller are in
+`scripts/`, and the GNOME, VS Code and Chrome add-ons in `addons/`. Nothing else goes at the top of the
+repo, and a test checks this.
 
 Inside `wibblet/`, always import with the full name (`from wibblet import core`,
 `from wibblet.pet.chat import ChatWindow`). The tests check that every import points at a real module
@@ -45,7 +50,7 @@ and that none is unused.
 ## The "safe paws" rules
 
 Wibblet runs on people's own computers, so a few rules are not up for debate. Read the full
-version in [VISION.md](VISION.md#design-principles-the-safe-paws-rules).
+version in [VISION.md](docs/VISION.md#design-principles-the-safe-paws-rules).
 
 - **Never delete for good.** Move to the Trash (`gio trash`) and keep an undo.
 - **Ask before anything you can't take back.** Reading is fine; changing things needs a click.
@@ -55,7 +60,7 @@ version in [VISION.md](VISION.md#design-principles-the-safe-paws-rules).
   Errors never print a key.
 - **Never read window titles, file contents or screenshots** for activity tracking: only the
   *kind* of app.
-- **Every desktop change is undoable.** Record the old value first (`snapshot.py`) so the
+- **Every desktop change is undoable.** Record the old value first (`wibblet/snapshot.py`) so the
   uninstaller can put it back.
 
 ## Style
@@ -87,7 +92,7 @@ and read the top of [wibblet/plugins.py](wibblet/plugins.py). Share yours in an 
 | Try Wibblet on KDE, XFCE, Cinnamon or MATE and report what works | issues | tiny |
 | A flavour pack for your country (local slang + public holidays) | `wibblet/ai/brain.py` `FLAVOURS`, `wibblet/pet/config.py` `holiday()` | small |
 | A plugin: football scores card, prayer times, water tracker, study timer stats... | `examples/plugins/` | small |
-| A new mini-game | `startpage/play/` (copy `bubble.html`) | medium |
+| A new mini-game | `wibblet/startpage/play/` (copy `bubble.html`) | medium |
 | A new place on the Journey | `desktop/places.py` | medium |
 | Your wibblet without a compositor: shape the window so there's no black box on plain X11 | `wibblet/pet/pet.py` | medium |
 | Move your wibblet's lines into one file, ready for translations | `wibblet/pet/config.py` `LINES` | medium |

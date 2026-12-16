@@ -21,7 +21,7 @@ if [ "$1" = "--remove" ]; then
 fi
 
 # remember the look before Wibblet (only the first time) so uninstall can put it back
-python3 "$HOME/.wibblet/app/snapshot.py" save >/dev/null 2>&1 || true
+python3 "$HOME/.wibblet/app/bin/snapshot.py" save >/dev/null 2>&1 || true
 if command -v xcursorgen >/dev/null; then
   python3 "$HERE/cursor.py" "$THEME" >/dev/null
   cur="$(gsettings get org.gnome.desktop.interface cursor-theme | tr -d "'")"

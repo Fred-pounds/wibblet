@@ -61,7 +61,7 @@ class ArcadeWidget(Widget):
                 GLib.timeout_add(160, lambda: setattr(self, "pressed", None) or self.app.redraw(self) or False)
                 if gid == "stars":
                     from wibblet.pet.sensors import terminal
-                    cmd = terminal(["python3", os.path.join(wibblet.APP_DIR, "arcade.py")]) or ["false"]
+                    cmd = terminal(["python3", os.path.join(wibblet.APP_DIR, "bin", "arcade.py")]) or ["false"]
                 else:
                     cmd = [os.path.expanduser("~/.local/bin/fun-play"), gid]
                 try:

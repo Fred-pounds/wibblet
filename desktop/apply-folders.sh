@@ -14,7 +14,7 @@ if [ "$1" = "--remove" ]; then
   echo "Folder icons back to $before."; exit 0
 fi
 # remember the look before Wibblet (only the first time) so uninstall can put it back
-python3 "$HOME/.wibblet/app/snapshot.py" save >/dev/null 2>&1 || true
+python3 "$HOME/.wibblet/app/bin/snapshot.py" save >/dev/null 2>&1 || true
 
 current="$(gsettings get $KEY)"
 base="$(echo "$current" | tr -d "'")"

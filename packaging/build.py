@@ -5,7 +5,7 @@
     python3 packaging/build.py deb        wibblet_<version>_all.deb   (sudo apt install ./that.deb)
     python3 packaging/build.py wheel      wibblet-<version>-py3-none-any.whl   (pipx install ./that.whl)
 
-Both carry the same app tree and the `wibblet` launcher (launcher.py), which installs Wibblet into each
+Both carry the same app tree and the `wibblet` launcher (bin/launcher.py), which installs Wibblet into each
 user's home on first run. Only the standard library and dpkg-deb are needed. Set WIBBLET_MAINTAINER
 ("Name <email>") for the .deb's Maintainer field.
 """
@@ -21,7 +21,7 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIST = os.path.join(ROOT, "dist")
 LEAVE_OUT = ("tests/", "tools/", "docs/", "packaging/", ".github/", "dist/")
-LEAVE_OUT_FILES = (".gitignore", "CONTRIBUTING.md", "VISION.md")
+LEAVE_OUT_FILES = (".gitignore", "CONTRIBUTING.md")
 WHEEL_NAME = "wibblet"  # PyPI name: wibblet
 DEPENDS = ("python3 (>= 3.10), python3-gi, python3-gi-cairo, gir1.2-gtk-3.0, gir1.2-pango-1.0, "
            "libglib2.0-bin, libnotify-bin")
@@ -29,7 +29,7 @@ SUMMARY = "Your personal desktop pet that gets things done"
 
 
 def version():
-    with open(os.path.join(ROOT, "VERSION")) as f:
+    with open(os.path.join(ROOT, "wibblet", "VERSION")) as f:
         return f.read().strip()
 
 
@@ -48,7 +48,7 @@ def files():
 
 
 def executable(rel):
-    return rel.endswith(".sh") or rel == "launcher.py" or os.access(os.path.join(ROOT, rel), os.X_OK)
+    return rel.endswith(".sh") or rel.startswith("bin/") or os.access(os.path.join(ROOT, rel), os.X_OK)
 
 
 def icon(path, size=256):
@@ -74,7 +74,7 @@ Keywords=pet;ricky;todo;quests;agent;
 
 BIN = """#!/bin/sh
 # Wibblet launcher: sets your wibblet up on first run, then starts it.
-exec python3 /usr/share/wibblet/launcher.py "$@"
+exec python3 /usr/share/wibblet/bin/launcher.py "$@"
 """
 
 POSTINST = """#!/bin/sh
@@ -144,7 +144,7 @@ TREE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tree")
 
 def main():
     py = "/usr/bin/python3" if os.path.exists("/usr/bin/python3") else (shutil.which("python3") or sys.executable)
-    sys.exit(subprocess.call([py, os.path.join(TREE, "launcher.py"), *sys.argv[1:]]))
+    sys.exit(subprocess.call([py, os.path.join(TREE, "bin", "launcher.py"), *sys.argv[1:]]))
 '''
 
 

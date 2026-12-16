@@ -83,7 +83,7 @@ undoably). If an idea does neither, it waits.
 - [ ] Issue templates (bug report, idea), plus 5 labelled `good first issue`s for new contributors
 - [ ] Pin an issue "Want Wibblet on Mac or Windows? 👍 this", so everyone who asks becomes the
       launch list for the port
-- [ ] Post the launch (plan and captions in [docs/promo/LAUNCH.md](docs/promo/LAUNCH.md))
+- [ ] Post the launch (plan and captions in [docs/promo/LAUNCH.md](promo/LAUNCH.md))
 
 ### 🔜 Next: Windows and macOS, then even more done (the next 1–2 months)
 - [ ] **Windows and macOS, first.** Most people who want a wibblet aren't on Linux. Keep the Python

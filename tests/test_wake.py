@@ -11,9 +11,7 @@ from tests.test_voice import quiet, tone
 from wibblet import core
 from wibblet import voice
 from wibblet import voice_dsp
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import wake_listener  # noqa: E402
+from wibblet import wake_listener
 
 
 def read_json(path):

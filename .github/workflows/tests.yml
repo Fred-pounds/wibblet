@@ -17,7 +17,7 @@ jobs:
             xvfb x11-utils dbus-x11 gsettings-desktop-schemas
 
       - name: Check shell scripts parse
-        run: for f in install.sh uninstall.sh desktop/*.sh system/*.sh; do bash -n "$f"; done
+        run: for f in scripts/*.sh desktop/*.sh desktop/system/*.sh; do bash -n "$f"; done
 
       - name: Look for undefined names and unused imports
         run: python3 tools/check_names.py $(git ls-files '*.py')

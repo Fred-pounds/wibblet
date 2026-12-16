@@ -24,7 +24,7 @@ sys.path.insert(0, ROOT)
 _conf = os.path.join(tempfile.gettempdir(), "wibblet-promo-fonts.conf")
 with open(_conf, "w") as f:
     f.write(f'<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
-            f'<dir>{ROOT}/startpage/fonts</dir></fontconfig>')
+            f'<dir>{ROOT}/wibblet/startpage/fonts</dir></fontconfig>')
 os.environ["FONTCONFIG_FILE"] = _conf
 
 import wibblet.pet  # noqa: E402,F401  (sets up gi versions)

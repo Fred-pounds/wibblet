@@ -9,9 +9,9 @@ import unittest
 from unittest import mock
 
 from tests.base import WibbletTest
-import agent_hook
 from wibblet import agents
-import connect_agents
+from wibblet.agents import connect as connect_agents
+from wibblet.agents import hook as agent_hook
 
 
 class TestHook(WibbletTest):
@@ -120,11 +120,11 @@ class TestConnect(unittest.TestCase):
         self.assertFalse(st["claude"]["hooks"] or st["cursor"]["mcp"])  # not installed: left alone
         codex = self.read(".codex/hooks.json")["hooks"]
         self.assertEqual(codex["Stop"][0]["hooks"][0]["command"], "other-tool hook")
-        self.assertTrue(codex["Stop"][1]["hooks"][0]["command"].endswith("agent_hook.py codex Stop"))
+        self.assertTrue(codex["Stop"][1]["hooks"][0]["command"].endswith("/bin/agent_hook.py codex Stop"))
         gem = self.read(".gemini/settings.json")
         self.assertEqual(gem["security"], self.gemini["security"])
         self.assertEqual(gem["hooks"]["AfterAgent"][0]["hooks"][0]["timeout"], 5000)
-        self.assertEqual(gem["mcpServers"]["wibblet"]["args"][-1].rsplit("/", 1)[-1], "ricky_mcp.py")
+        self.assertTrue(gem["mcpServers"]["wibblet"]["args"][-1].endswith("/bin/mcp_server.py"))
         with mock.patch("sys.stdout", io.StringIO()):  # twice is the same as once
             connect_agents.main(["codex"])
         self.assertEqual(len(self.read(".codex/hooks.json")["hooks"]["Stop"]), 2)
@@ -147,8 +147,23 @@ class TestConnect(unittest.TestCase):
         gem = self.read(".gemini/settings.json")
         cmds = [h["command"] for g in gem["hooks"]["AfterAgent"] for h in g["hooks"]]
         self.assertEqual(len(cmds), 1)
-        self.assertIn("/.wibblet/app/agent_hook.py", cmds[0])
+        self.assertIn("/.wibblet/app/bin/agent_hook.py", cmds[0])
         self.assertEqual(sorted(gem["mcpServers"]), ["other", "wibblet"])
+
+    def test_refresh_moves_hooks_from_the_old_layout(self):
+        """Before 1.1 the programs sat loose in ~/.wibblet/app; an update points connected agents at bin/."""
+        old = "python3 /home/someone/.wibblet/app/agent_hook.py gemini AfterAgent"
+        self.write(".gemini/settings.json", dict(self.gemini, hooks={"AfterAgent": [{"hooks": [
+            {"type": "command", "command": old}]}]},
+            mcpServers={"wibblet": {"command": "python3", "args": ["/home/someone/.wibblet/app/ricky_mcp.py"]}}))
+        with mock.patch("sys.stdout", io.StringIO()):
+            connect_agents.main(["--refresh"])
+        gem = self.read(".gemini/settings.json")
+        cmds = [h["command"] for g in gem["hooks"]["AfterAgent"] for h in g["hooks"]]
+        self.assertEqual(len(cmds), 1)
+        self.assertIn("/.wibblet/app/bin/agent_hook.py gemini AfterAgent", cmds[0])
+        self.assertTrue(gem["mcpServers"]["wibblet"]["args"][-1].endswith("/bin/mcp_server.py"))
+        self.assertEqual(self.read(".codex/hooks.json"), self.codex_hooks)  # never connected: left alone
 
     def test_unknown_agent(self):
         with mock.patch("sys.stdout", io.StringIO()) as out:

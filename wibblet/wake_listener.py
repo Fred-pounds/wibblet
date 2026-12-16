@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """The "Hey Ricky" wake word. Runs only while you've turned it on, on the speech engine's own Python
 (~/.wibblet/voice/venv), started and stopped by the pet.
 
@@ -7,17 +6,14 @@ offline model on its first seconds, and throws the audio away unless it starts w
 Nothing is saved or sent anywhere. Prints one JSON line per wake:
     {"wake": true, "text": "remind me to call mum"}   (text: what you said after the name, if anything)
 
-Usage: wake_listener.py --names Ricky,Mochi --models DIR [--command-model base]
+Usage: bin/wake_listener.py --names Ricky,Mochi --models DIR [--command-model base]
 """
 import argparse
 import json
-import os
 import subprocess
-import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wibblet.voice_dsp import CHUNK, RATE, WARMUP, level, recorder_cmd, tidy_audio, wake_match  # noqa: E402
+from wibblet.voice_dsp import CHUNK, RATE, WARMUP, level, recorder_cmd, tidy_audio, wake_match
 
 PRE_ROLL = 3          # chunks (0.3 s) kept from before the speech started
 END_QUIET = 0.7       # seconds of quiet that end a burst
@@ -117,6 +113,3 @@ def main():
     finally:
         mic.terminate()
 
-
-if __name__ == "__main__":
-    sys.exit(main())

@@ -260,7 +260,7 @@ class BrainMixin:
         return False
 
     def agent_event(self, ev):
-        """An AI agent finished a long job or needs you (from agent_hook.py)."""
+        """An AI agent finished a long job or needs you (from agents/hook.py)."""
         kind = ev.get("kind")
         who = str(ev.get("label") or "Your agent")[:20]
         what = str(ev.get("what") or ev.get("text") or "")[:60]

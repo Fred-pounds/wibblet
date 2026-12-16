@@ -86,7 +86,7 @@ class TestPlans(WibbletTest):
             study.suggest_topics("Calculus")
 
     def test_mcp_tool(self):
-        import ricky_mcp
+        from wibblet.agents import mcp_server as ricky_mcp
         exam = (D.today() + datetime.timedelta(days=4)).isoformat()
         with mock.patch.object(ricky_mcp, "_post"):
             out = ricky_mcp.t_make_study_plan({"name": "Stats", "date": exam, "topics": ["Mean", "Variance"]})

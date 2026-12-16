@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Ricky's MCP connector: lets Claude (Claude Code, the Claude desktop app) use Ricky as your personal agent.
 
 Claude can read your day (to-dos, deadlines, calendar, quests, focus), add / finish / remove to-dos,
@@ -13,8 +12,7 @@ import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wibblet import core  # noqa: E402
+from wibblet import core
 
 VERSION = core.VERSION
 PET_URL = os.environ.get("WIBBLET_PET_URL", "http://127.0.0.1:7777")  # Ricky's local server
@@ -286,6 +284,3 @@ def main():
         for r in (req if isinstance(req, list) else [req]):
             handle(r)
 
-
-if __name__ == "__main__":
-    main()

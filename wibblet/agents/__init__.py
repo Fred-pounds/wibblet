@@ -1,6 +1,6 @@
 """What your AI agents are doing right now: Claude Code, Codex, Gemini CLI...
 
-Each agent's hooks call agent_hook.py, which records sessions here (~/.wibblet/agents.json):
+Each agent's hooks call bin/agent_hook.py (agents/hook.py), which records sessions here (~/.wibblet/agents.json):
     working    you sent a prompt and the agent is on it
     needs_you  it's waiting for your permission or answer
     done       it finished (Ricky dances if it took a while)

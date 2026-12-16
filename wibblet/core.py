@@ -12,7 +12,7 @@ import sys
 import time
 from contextlib import contextmanager
 
-from wibblet import APP_DIR
+from wibblet import PACKAGE_DIR
 
 HOME = os.environ.get("WIBBLET_HOME") or os.path.expanduser("~/.wibblet")  # tests point this elsewhere
 STATE_FILE = os.path.join(HOME, "state.json")
@@ -21,7 +21,7 @@ LEVEL_FILE = os.path.join(HOME, "level")  # tiny cache read by the bash prompt
 
 PET_NAME = "Ricky"
 try:
-    with open(os.path.join(APP_DIR, "VERSION")) as _f:
+    with open(os.path.join(PACKAGE_DIR, "VERSION")) as _f:
         VERSION = _f.read().strip()
 except OSError:
     VERSION = "dev"
@@ -832,8 +832,7 @@ def apply_dark(on):
     """Switch dark mode: setting, system colour scheme, wallpaper sky, and restart the widgets."""
     set_setting("dark", bool(on))
     try:  # remember the look before Wibblet first changes it
-        sys.path.insert(0, APP_DIR)  # snapshot.py is a program next to pet.py
-        import snapshot
+        from wibblet import snapshot
         snapshot.save()
     except Exception:
         pass
@@ -843,7 +842,7 @@ def apply_dark(on):
     if os.path.exists(wp) and settings().get("install_mode", "full") == "full":  # only the fun desktop owns the wallpaper
         subprocess.Popen([sys.executable, wp, "--apply"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                          start_new_session=True)
-    subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/widgets\.py$"])
+    subprocess.run(["pkill", "-f", r"^(/usr/bin/)?python3 .*/\.wibblet/app/bin/widgets\.py$"])
     fw = os.path.expanduser("~/.local/bin/fun-widgets")
     if os.path.exists(fw):
         time.sleep(0.8)

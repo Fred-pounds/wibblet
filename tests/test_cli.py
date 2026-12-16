@@ -6,7 +6,7 @@ from unittest import mock
 from tests.base import WibbletTest
 
 from wibblet import core
-import fun
+from wibblet import cli as fun
 
 
 class TestCli(WibbletTest):

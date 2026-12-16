@@ -86,5 +86,5 @@ class TestReview(WibbletTest):
         self.assertGreaterEqual(core.read_state()["daily"][today]["xp"], 35)
 
     def test_mcp_tool(self):
-        import ricky_mcp
+        from wibblet.agents import mcp_server as ricky_mcp
         self.assertIn("Went well", ricky_mcp.t_get_week_review({"fresh": True}))

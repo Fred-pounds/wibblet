@@ -1,10 +1,10 @@
-#!/usr/bin/env python3
-"""Connect Ricky to your AI agents (or undo it).
+"""Connect your wibblet to your AI agents (or undo it). Run it as bin/connect_agents.py or `fun agents`.
 
   connect_agents.py                    every agent found on this computer
   connect_agents.py claude codex       just these
-  connect_agents.py --undo [NAMES]     take Ricky out again
+  connect_agents.py --undo [NAMES]     take your wibblet out again
   connect_agents.py --status           what's connected
+  connect_agents.py --refresh          reconnect the agents already connected (after an update moves files)
 
 For each agent this adds two things:
   hooks    so Ricky knows when it starts, finishes or needs you (the agent board)
@@ -24,15 +24,14 @@ import os
 import re
 import shutil
 import subprocess
-import sys
 
 APP = os.environ.get("WIBBLET_APP") or os.path.expanduser("~/.wibblet/app")
-HOOK = f"python3 {APP}/agent_hook.py"
-OLD_HOOK = f"python3 {APP}/claude_hook.py"
-MCP = ["python3", f"{APP}/ricky_mcp.py"]
+HOOK = f"python3 {APP}/bin/agent_hook.py"
+MCP = ["python3", f"{APP}/bin/mcp_server.py"]
 NAME = "wibblet"           # what agents call the tools (mcp__wibblet__add_todos ...)
 OLD_NAMES = ("ricky",)     # from when the project was called Funbox: removed on sight
-OURS = re.compile(r"python3 \S*/\.(?:wibblet|funbox)/app/(?:agent|claude)_hook\.py")
+# every hook command Wibblet has ever written, so old ones are replaced, never doubled
+OURS = re.compile(r"python3 \S*/\.(?:wibblet|funbox)/app/(?:bin/)?(?:agent|claude)_hook\.py")
 H = os.path.expanduser
 
 
@@ -56,7 +55,7 @@ def save(path, data):
 
 
 def ours(group):
-    return any(str(h.get("command", "")).startswith((HOOK, OLD_HOOK)) or OURS.match(str(h.get("command", "")))
+    return any(str(h.get("command", "")).startswith(HOOK) or OURS.match(str(h.get("command", "")))
                for h in group.get("hooks", []))
 
 
@@ -169,7 +168,7 @@ def status():
     return {
         "claude": {"hooks": has_hooks(H("~/.claude/settings.json")), "mcp": claude_mcp},
         "codex": {"hooks": has_hooks(H("~/.codex/hooks.json")),
-                  "mcp": bool(re.search(r"^\[mcp_servers\.\"?ricky\"?\]", codex_cfg, re.M))},
+                  "mcp": bool(re.search(r"^\[mcp_servers\.\"?(?:wibblet|ricky)\"?\]", codex_cfg, re.M))},
         "gemini": {"hooks": has_hooks(H("~/.gemini/settings.json")),
                    "mcp": NAME in load(H("~/.gemini/settings.json")).get("mcpServers", {})},
         "cursor": {"hooks": False, "mcp": NAME in load(H("~/.cursor/mcp.json")).get("mcpServers", {})},
@@ -185,6 +184,12 @@ def main(argv):
             print(f"  {name:8} {'found' if found() else 'not found':10} hooks {'✔' if s['hooks'] else '·'}  "
                   f"MCP {'✔' if s['mcp'] else '·'}")
         return 0
+    if "--refresh" in argv:
+        st = status()
+        names = [n for n in AGENTS if st[n]["hooks"] or st[n]["mcp"]]
+        if not names:
+            return 0
+        argv = names
     names = [a for a in argv if not a.startswith("-")]
     bad = [n for n in names if n not in AGENTS]
     if bad:
@@ -207,6 +212,3 @@ def main(argv):
         print("  Restart running agents so they pick it up. Undo any time: fun agents disconnect")
     return 0
 
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
